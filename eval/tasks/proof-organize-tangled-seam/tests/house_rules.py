@@ -39,6 +39,31 @@ ANALYZER = Path(__file__).resolve().parent / "code_shape.mjs"
 SNAPSHOTS_DIR = Path("/opt/eval/snapshots")
 SOURCE_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 SKIP_PARTS = {"node_modules", ".git", "dist", "build", "coverage"}
+# Test support (without_test_support): a word in a folder or file name that marks it, as in src/testing.ts,
+# src/test-app.ts, src/fake-fx-provider.ts, src/harness.ts, or src/__mocks__/db.ts.
+TEST_SUPPORT_WORDS = frozenset(
+    ["test", "tests", "testing", "fake", "fakes", "mock", "mocks", "stub", "stubs", "fixture", "fixtures", "harness"]
+)
+# The words in a name, split at punctuation and camelCase: `testUtils` holds `test`, `latest` does not.
+NAME_WORD_RE = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+")
+# Module references in JS/TS. An import, re-export, or side-effect import quotes its module: `from "./x.js"`,
+# `from"./x"`, `import "./x"`.
+STATIC_IMPORT_RE = re.compile(r"""\b(?:from|import)\s*(["'])([^"'\n]+)\1""")
+# import(...) and require(...): a quoted or plain template specifier fills group 2 or 3; neither means a module
+# named at run time.
+DYNAMIC_IMPORT_RE = re.compile(
+    r"""(?<![\w$.])(?:import|require)\s*\(\s*(?:(["'])([^"'\n]+)\1\s*[,)]|`([^`$\n]*)`\s*[,)])?"""
+)
+# new URL(path, import.meta.url), a module-relative path as in `new Worker(new URL("./jobs.ts", import.meta.url))`;
+# a path built at run time fills neither group 2 nor 3.
+MODULE_URL_RE = re.compile(
+    r"""\bnew\s+URL\s*\(\s*(?:(["'])([^"'\n]+)\1|`([^`$\n]*)`|[^,()]*?)\s*,\s*import\.meta\.url\b"""
+)
+# Specifiers that name project files through a mapping this check does not read: Node subpath imports and aliases.
+ALIAS_PREFIXES = ("#", "~", "@/", "$", "/")
+ALIAS_CONFIG_RE = re.compile(r""""(paths|baseUrl)"\s*:""")
+URL_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+SOURCE_SUFFIX_RE = re.compile(r"\.[cm]?[jt]sx?$")
 
 # core rule 4: functions of about 25-30 lines, nesting under three levels.
 MAX_FUNCTION_LINES = 30
@@ -164,18 +189,120 @@ def is_analyzable(rel: str) -> bool:
     )
 
 
+def project_files(root: Path) -> list[str]:
+    """Every file under root outside generated and vendored folders, relative."""
+    return [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not SKIP_PARTS.intersection(p.parts)]
+
+
+def analyzable_files(root: Path) -> tuple[str, ...]:
+    """Every analyzable source file under root, test support included, relative and sorted."""
+    return tuple(sorted(rel for rel in project_files(root) if is_analyzable(rel)))
+
+
 def source_files(root: Path) -> tuple[str, ...]:
-    """Every analyzable source file under root, relative and sorted."""
-    found = (str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and not SKIP_PARTS.intersection(p.parts))
-    return tuple(sorted(rel for rel in found if is_analyzable(rel)))
+    """Every analyzable source file under root less test support (see without_test_support), relative and sorted."""
+    return without_test_support(root, analyzable_files(root))
 
 
 def scoped_files(workspace: Path, meta: dict) -> tuple[str, ...]:
     """The files a task scores: every source file, or only changed ones when consult.json says `shape_scope: changed`."""
     if meta.get("shape_scope") == "changed":
         changed = (p for p in cl.changed_paths(workspace) if (workspace / p).is_file())
-        return tuple(sorted(p for p in changed if is_analyzable(p)))
+        return without_test_support(workspace, tuple(sorted(p for p in changed if is_analyzable(p))))
     return source_files(workspace)
+
+
+def without_test_support(root: Path, files: tuple[str, ...]) -> tuple[str, ...]:
+    """files less the test support under root (see find_test_support), or all of files when that would leave none.
+
+    Test clients and fake servers (src/testing.ts, src/harness.ts) sit outside the
+    test-file names, so they would otherwise score as source. Reads every test and
+    source file under root, but only when one of files has a test-support name.
+    """
+    if not any(is_test_support_name(f) for f in files):
+        return files
+    found = project_files(root)
+    tests = [rel for rel in found if rel.endswith(SOURCE_SUFFIXES) and cl.classify(rel) == "test"]
+    sources = [rel for rel in found if is_analyzable(rel)]
+    present, aliases = frozenset(sources), declares_aliases(root)
+    refs = {rel: imports_of(rel, (root / rel).read_text(errors="replace"), present, aliases) for rel in tests + sources}
+    support = find_test_support(refs, tests, sources)
+    return tuple(f for f in files if f not in support) or files
+
+
+def is_test_support_name(rel: str) -> bool:
+    """Whether a folder or the file's own name holds a TEST_SUPPORT_WORDS word, such as src/test-app.ts or
+    src/fakes/db.ts; src/latest.ts and src/contest.ts hold none."""
+    *folders, name = rel.split("/")
+    names = [*folders, SOURCE_SUFFIX_RE.sub("", name)]
+    return any(word.lower() in TEST_SUPPORT_WORDS for part in names for word in NAME_WORD_RE.findall(part))
+
+
+def find_test_support(refs: dict[str, tuple[frozenset[str], bool]], tests: list[str], sources: list[str]) -> set[str]:
+    """The source files that serve only tests, given each test and source file's imports_of.
+
+    A file is test support when its name says so (is_test_support_name), a test or
+    another test-support file imports it, and no other source file imports it or
+    loads a module this check cannot resolve, which could be that file. Grown to a
+    fixpoint, so a fake that only a test helper imports is test support too.
+    """
+    support: set[str] = set()
+    named = [f for f in sources if is_test_support_name(f)]
+    while added := {f for f in named if f not in support and serves_only_tests(f, refs, tests, sources, support)}:
+        support |= added
+    return support
+
+
+def serves_only_tests(
+    f: str, refs: dict[str, tuple[frozenset[str], bool]], tests: list[str], sources: list[str], support: set[str]
+) -> bool:
+    """Whether a test or a file in support imports f, and no other source file imports it or an unresolved module."""
+    scored = (g for g in sources if g != f and g not in support)
+    if any(f in refs[g][0] or refs[g][1] for g in scored):
+        return False
+    return any(f in refs[g][0] for g in (*tests, *support))
+
+
+def imports_of(rel: str, text: str, present: frozenset[str], aliases: bool) -> tuple[frozenset[str], bool]:
+    """The files in present that the file at rel imports, and whether it also loads a module this check cannot
+    resolve: one named at run time, or through a mapping (see may_be_local) such as a path alias."""
+    specs, dynamic = module_specifiers(text)
+    local = frozenset(t for s in specs if s.startswith(".") for t in relative_targets(rel, s, present))
+    return local, dynamic or any(may_be_local(s, aliases) for s in specs if not s.startswith("."))
+
+
+def module_specifiers(text: str) -> tuple[list[str], bool]:
+    """The module specifiers a file names in literals, and whether it also loads a module named at run time.
+
+    A path in `new URL(path, import.meta.url)` is relative to the file, so `jobs.ts` becomes `./jobs.ts`; a URL with
+    a scheme names no project file and is left out.
+    """
+    loaded = [quoted or template for _, quoted, template in DYNAMIC_IMPORT_RE.findall(text)]
+    urls = [quoted or template for _, quoted, template in MODULE_URL_RE.findall(text)]
+    relative_urls = [u if u.startswith((".", "/")) else f"./{u}" for u in urls if u and not URL_SCHEME_RE.match(u)]
+    specs = [spec for _, spec in STATIC_IMPORT_RE.findall(text)] + [s for s in loaded if s] + relative_urls
+    return specs, "" in loaded or "" in urls
+
+
+def may_be_local(spec: str, aliases: bool) -> bool:
+    """Whether a non-relative specifier may name a project file: a `#` subpath import, an alias such as `@/x` or
+    `~/x`, or any name but a `node:` one when a root tsconfig or jsconfig maps names to folders."""
+    return spec.startswith(ALIAS_PREFIXES) or (aliases and not spec.startswith("node:"))
+
+
+def declares_aliases(root: Path) -> bool:
+    """Whether a root tsconfig or jsconfig sets `paths` or `baseUrl`, so a bare specifier may name a project file."""
+    configs = [*root.glob("tsconfig*.json"), *root.glob("jsconfig*.json")]
+    return any(ALIAS_CONFIG_RE.search(p.read_text(errors="replace")) for p in configs if p.is_file())
+
+
+def relative_targets(rel: str, spec: str, present: frozenset[str]) -> set[str]:
+    """The files in present a relative specifier in rel can name: `./x.js` may be `x.ts`, `./x` may be
+    `x/index.ts`."""
+    target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))
+    stem = SOURCE_SUFFIX_RE.sub("", target)
+    candidates = (target, *(stem + s for s in SOURCE_SUFFIXES), *(f"{target}/index{s}" for s in SOURCE_SUFFIXES))
+    return {c for c in candidates if c in present}
 
 
 @functools.cache
@@ -195,10 +322,26 @@ def shape(root: Path, files: tuple[str, ...]) -> dict:
     return json.loads(result.stdout)
 
 
-def built_beyond_scaffold(root: Path, files: tuple[str, ...], workspace: Path) -> bool:
-    """More source files than the scaffold had: an empty tree would score a vacuous 1.0."""
+def scaffold_source_count(workspace: Path) -> int:
+    """How many analyzable source files the workspace's scaffold commit holds."""
     scaffold = cl.git(workspace, "ls-tree", "-r", "--name-only", cl.scaffold_sha(workspace)).split()
-    return len(files) > len([p for p in scaffold if is_analyzable(p)])
+    return len([p for p in scaffold if is_analyzable(p)])
+
+
+def built_files(root: Path, workspace: Path) -> tuple[str, ...]:
+    """The source files to score in the tree at root, or () when it holds no more than the scaffold did, since an
+    unbuilt tree would score a vacuous 1.0.
+
+    Built or not is counted before test support is dropped, and test support is
+    dropped only while more files than the scaffold had remain, so the filter
+    never turns a built tree into an unbuilt one.
+    """
+    everything = analyzable_files(root)
+    floor = scaffold_source_count(workspace)
+    if len(everything) <= floor:
+        return ()
+    kept = without_test_support(root, everything)
+    return kept if len(kept) > floor else everything
 
 
 # Shape scores: each a fraction in [0, 1].
@@ -220,6 +363,8 @@ def logic_purity(facts: dict) -> float:
 
     Logic decisions are conditions with a real check, loops, and switch cases;
     null checks and Result plumbing (`if (!r.ok) return ...`) are wiring, not logic.
+    Adapter decisions (HTTP, database, remote calls) count too, so a service scores
+    below 1.0: the 2026-11 staged-commissions trials score from 0.41 to 0.86.
     """
     functions = facts.get("functions", [])
     total = sum(f["logic"] for f in functions)
@@ -274,10 +419,9 @@ def simplicity(facts: dict) -> float:
 
 def final_facts(workspace: Path, meta: dict) -> dict | None:
     """The scored files' facts, or None when nothing was built beyond the scaffold."""
-    files = scoped_files(workspace, meta)
-    if not files or (meta.get("shape_scope") != "changed" and not built_beyond_scaffold(workspace, files, workspace)):
-        return None
-    return shape(workspace, files)
+    changed = meta.get("shape_scope") == "changed"
+    files = scoped_files(workspace, meta) if changed else built_files(workspace, workspace)
+    return shape(workspace, files) if files else None
 
 
 def shape_check(score):
@@ -300,10 +444,8 @@ def stage_simplicity(stage: int):
         root = stage_root(stage, per_stage, int(meta.get("stages", 5)), workspace)
         if root is None:
             return None
-        files = source_files(root)
-        if not files or not built_beyond_scaffold(root, files, workspace):
-            return 0.0
-        return simplicity(shape(root, files))
+        files = built_files(root, workspace)
+        return simplicity(shape(root, files)) if files else 0.0
 
     return check
 

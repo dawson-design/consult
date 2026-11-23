@@ -79,6 +79,31 @@ the lift, wrote 0.62x bare's source lines.
   bare (0.50 → 0.52 and 1.00 → 0.90). Tooling stays in `scaffolding` for new
   projects. Their eval check and judge items go with them.
 
+### Fixed
+
+- Eval: the `core.1` check no longer scores two kinds of code as impure
+  logic.
+  - A callback that an array, Map, or Set method such as `forEach` runs
+    before it returns may fill a local that its enclosing function made
+    fresh, such as `[]`, `{}`, `new Set()`, or a literal. It counts as pure
+    while that function is pure. A write through a parameter, or through a
+    local that holds a parameter, module state, or `this`, still counts as
+    impure.
+  - A test helper that only tests use, such as a test HTTP client in
+    `src/testing.ts`, is no longer scored as source. A file is left out only
+    when its name marks it as test support, a test or another such helper
+    imports it, and no scored source file imports it or loads a module the
+    check cannot resolve.
+  - The file filter feeds every shape check. On the staged-commissions
+    trials these figures move, Consult first and bare second. `core.1` goes
+    from 0.72 to 0.74 and from 0.39 to 0.47, so its lift falls from 0.33 to
+    0.27. `core.simple` and `core.simple.s5` go from 0.925 to 0.933 and from
+    0.739 to 0.756. `core.4` goes from 0.956 to 0.959 and from 0.851 to
+    0.854. `default.4` goes from 0.80 to 0.90 and stays at 0.00 for bare, so
+    its lift grows by 0.10: one Consult trial's only expected throw sat in a
+    test helper. `core.2`, `default.1`, `default.5`, and `default.9` do not
+    move.
+
 ## [20.0.1] (2026-11-05)
 
 ### Fixed

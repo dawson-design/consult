@@ -178,6 +178,183 @@ class AnalyzerFactTests(unittest.TestCase):
 
         self.assertEqual(facts["sharedMutable"], [{"file": "src/a.ts", "name": "hits"}])
 
+    def callbacks_pure(self, source: str) -> list[bool]:
+        return [f["pure"] for f in self.analyze(source)["functions"] if f["name"] == "<callback>"]
+
+    def test_an_array_callback_filling_its_callers_own_arrays_keeps_both_pure(self):
+        # placeCommission's shape in a 2026-11-22 houseStyle trial.
+        source = (
+            "export function place(orders: { design: string }[], known: Set<string>) {\n"
+            "  const refusals: string[] = [];\n"
+            "  const seen = new Set<string>();\n"
+            "  orders.forEach(({ design }) => {\n"
+            "    if (seen.has(design) || !known.has(design)) refusals.push(design);\n"
+            "    seen.add(design);\n"
+            "  });\n"
+            "  return refusals;\n"
+            "}"
+        )
+        facts = self.analyze(source)
+
+        self.assertEqual({f["name"]: f["pure"] for f in facts["functions"]}, {"place": True, "<callback>": True})
+        self.assertEqual(hr.logic_purity(facts), 1.0)
+
+    def test_an_array_callback_filling_any_fresh_local_is_pure(self):
+        source = (
+            "export function tally(xs: number[]) {\n"
+            "  const seen = new Set<number>(), byKey = new Map<number, number>(), list = [] as number[];\n"
+            "  const counts = {} as Record<string, number>;\n"
+            "  let total = 0, lowest = -Infinity, label = `n`;\n"
+            "  let best: number | undefined;\n"
+            "  xs.forEach((x) => {\n"
+            "    if (x <= 3) return;\n"
+            "    seen.add(x); byKey.set(x, x); list.push(x); counts[String(x)] = x;\n"
+            "    total += x; lowest = x; label = `${x}`; best = x;\n"
+            "  });\n"
+            "  return { seen, byKey, list, counts, total, lowest, label, best };\n"
+            "}"
+        )
+
+        self.assertEqual(self.callbacks_pure(source), [True])
+
+    def test_an_array_callback_writing_outside_data_through_a_local_name_is_impure(self):
+        # Each local holds a parameter, part of one, module state, or `this`, not a value made here.
+        source = (
+            "const cache = new Map<string, number>();\n"
+            "type Order = { total: number; lines: { amount: number }[] };\n"
+            "export function addLong({ items }: { items: string[] }, xs: string[]) {\n"
+            "  xs.forEach((x) => { if (x.length > 3) items.push(x); });\n"
+            "}\n"
+            "export function fill(out: string[], xs: string[]) {\n"
+            "  const acc = out;\n"
+            "  xs.forEach((x) => { if (x.length > 3) acc.push(x); });\n"
+            "}\n"
+            "export function warm(keys: string[]) {\n"
+            "  const c = cache;\n"
+            "  keys.forEach((k) => { if (k.length > 3) c.set(k, 1); });\n"
+            "}\n"
+            "export class Tally {\n"
+            "  total = 0;\n"
+            "  addAll(xs: number[]) { const self = this; xs.forEach((x) => { if (x > 3) self.total += x; }); }\n"
+            "}\n"
+            "export function retotal(orders: Order[]) {\n"
+            "  for (const order of orders) order.lines.forEach((l) => { if (l.amount > 0) order.total += l.amount; });\n"
+            "}\n"
+            "export function first(orders: Order[], amounts: number[]) {\n"
+            "  const o = orders[0];\n"
+            "  amounts.forEach((a) => { if (a > 10) o.total += a; });\n"
+            "}"
+        )
+
+        self.assertEqual(self.callbacks_pure(source), [False] * 6)
+
+    def test_an_array_callback_writing_its_callers_parameter_is_impure_even_with_a_fresh_default(self):
+        source = (
+            "export function fillParam(out: string[], xs: string[]) {\n"
+            "  xs.forEach((x) => { if (x.length > 3) out.push(x); });\n"
+            "}\n"
+            "export function collect(xs: string[], out: string[] = []) {\n"
+            "  xs.forEach((x) => { if (x.length > 3) out.push(x); });\n"
+            "  return out;\n"
+            "}"
+        )
+
+        self.assertEqual(self.callbacks_pure(source), [False, False])
+
+    def test_an_array_callback_in_an_impure_function_scores_as_the_same_for_of_loop_does(self):
+        callback = 'rows.forEach((r) => { if (r.total > 100 && r.region === "EU") big.push(r); });'
+        handler = (
+            'import { readFile } from "node:fs/promises";\n'
+            "type Row = { total: number; region: string };\n"
+            "export async function report(path: string) {\n"
+            '  const rows: Row[] = JSON.parse(await readFile(path, "utf8"));\n'
+            "  const big: Row[] = [];\n"
+            f"  {callback}\n"
+            "  return big;\n"
+            "}"
+        )
+        loop = handler.replace(
+            callback, 'for (const r of rows) { if (r.total > 100 && r.region === "EU") big.push(r); }'
+        )
+        facts = self.analyze(handler)
+
+        self.assertIn("mutates-outer", self.function(facts, "<callback>")["reasons"])
+        self.assertEqual(hr.logic_purity(facts), hr.logic_purity(self.analyze(loop)))
+
+    def test_a_callback_that_may_run_after_the_call_returns_is_impure(self):
+        # A plain call, a method that stores the function, and collection-named methods on custom types.
+        source = (
+            "type Cursor = { forEach(cb: (d: number) => void): void };\n"
+            "type Bus = { map(cb: (e: string) => void): void };\n"
+            "export function later(schedule: (f: () => void) => void) {\n"
+            "  let n = 0;\n"
+            "  schedule(() => { n++; });\n"
+            "  return n;\n"
+            "}\n"
+            "export function queue() {\n"
+            "  let n = 0;\n"
+            "  const jobs: (() => void)[] = [];\n"
+            "  jobs.push(() => { n++; });\n"
+            "  return jobs;\n"
+            "}\n"
+            "export function watch(cursor: Cursor) {\n"
+            "  let total = 0;\n"
+            "  cursor.forEach((d) => { if (d > 10) total += d; });\n"
+            "  return total;\n"
+            "}\n"
+            "export function listen(bus: Bus) {\n"
+            "  const log: string[] = [];\n"
+            '  bus.map((e) => { if (e.startsWith("x")) log.push(e); });\n'
+            "  return log;\n"
+            "}"
+        )
+
+        self.assertEqual(self.callbacks_pure(source), [False] * 4)
+
+    def test_maps_sets_tuples_typed_arrays_and_optional_arrays_run_callbacks_inline(self):
+        source = (
+            "export function invert(m: Map<string, number>) {\n"
+            "  const out = new Map<number, string>();\n"
+            "  m.forEach((v, k) => { if (v > 0) out.set(v, k); });\n"
+            "  return out;\n"
+            "}\n"
+            "export function evens(xs?: readonly number[]) {\n"
+            "  const out: number[] = [];\n"
+            "  xs?.forEach((x) => { if (x % 2 === 0) out.push(x); });\n"
+            "  return out;\n"
+            "}\n"
+            "export function sum(p: [number, number], s: Set<number>, b: Uint8Array, u: number[] | Set<number>) {\n"
+            "  let n = 0;\n"
+            "  p.forEach((x) => { if (x > 1) n += x; });\n"
+            "  s.forEach((x) => { if (x > 1) n += x; });\n"
+            "  b.forEach((x) => { if (x > 1) n += x; });\n"
+            "  u.forEach((x) => { if (x > 1) n += x; });\n"
+            "  return n;\n"
+            "}\n"
+            "export function swaps(xs: number[]) {\n"
+            "  let n = 0;\n"
+            "  const ys = [...xs].sort((a, b) => { if (a > b) n++; return a - b; });\n"
+            "  return { ys, n };\n"
+            "}\n"
+            "export function big(xs: number[]) {\n"
+            "  const out: number[] = [];\n"
+            "  xs.forEach(((x) => { if (x > 3) out.push(x); }));\n"
+            "  return out;\n"
+            "}"
+        )
+
+        self.assertEqual(self.callbacks_pure(source), [True] * 8)
+
+    def test_an_array_callback_that_writes_module_state_is_impure(self):
+        source = (
+            "const seen: string[] = [];\n"
+            "export function note(designs: string[]) { designs.forEach((d) => { if (d) seen.push(d); }); }"
+        )
+        facts = self.analyze(source)
+
+        self.assertIn("mutates-outer", self.function(facts, "<callback>")["reasons"])
+        self.assertEqual(facts["sharedMutable"], [{"file": "src/a.ts", "name": "seen"}])
+
     def test_rethrowing_the_caught_error_is_not_an_expected_failure(self):
         source = (
             "export function f(g: () => void) { try { g(); } catch (error) { throw error; } }\n"
@@ -215,6 +392,178 @@ class AnalyzerFactTests(unittest.TestCase):
             (union["discriminant"], union["variants"], union["specificVariants"], union["result"]),
             ("status", 3, 2, False),
         )
+
+
+def write_tree(root: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text)
+    return root
+
+
+def commit_all(root: Path, message: str) -> None:
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "-c", "user.name=t", "-c", "user.email=t@x", "commit", "-qm", message)
+
+
+class TestSupportTests(unittest.TestCase):
+    """A test helper only tests use, such as a test HTTP client in src/testing.ts, is not scored as source."""
+
+    # A service whose test client only its tests import.
+    SERVICE = {
+        "src/main.ts": 'import { serve } from "./server.js";\nserve();',
+        "src/server.ts": "export function serve() {}",
+        "src/testing.ts": 'import { serve } from "./server.js";\nexport const call = () => serve();',
+        "src/api.test.ts": 'import { call } from "./testing.js";\ncall();',
+    }
+    SCORED = ("src/main.ts", "src/server.ts")
+    ALL = ("src/main.ts", "src/server.ts", "src/testing.ts")
+
+    def source_files(self, files: dict[str, str]) -> tuple[str, ...]:
+        with tempfile.TemporaryDirectory() as tmp:
+            return hr.source_files(write_tree(Path(tmp), files))
+
+    def with_main(self, line: str) -> dict[str, str]:
+        return {**self.SERVICE, "src/main.ts": f'import {{ serve }} from "./server.js";\n{line}\nserve();'}
+
+    def test_a_test_helper_only_tests_import_is_left_out(self):
+        self.assertEqual(self.source_files(self.SERVICE), self.SCORED)
+
+    def test_a_test_support_name_is_a_whole_word_in_a_folder_or_file_name(self):
+        named = (
+            "src/testing.ts",
+            "src/test-app.ts",
+            "src/fake-fx-provider.ts",
+            "src/fx/test-provider.ts",
+            "src/harness.ts",
+            "src/testUtils.ts",
+            "src/__mocks__/db.ts",
+            "src/fixtures/orders.ts",
+            "src/stub.server.ts",
+        )
+        unnamed = ("src/latest.ts", "src/contest.ts", "src/protest/index.ts", "src/testimonials.ts", "src/pricing.ts")
+
+        self.assertEqual([r for r in named if not hr.is_test_support_name(r)], [])
+        self.assertEqual([r for r in unnamed if hr.is_test_support_name(r)], [])
+
+    def test_tested_source_without_a_test_support_name_stays_scored(self):
+        # A first version of this filter dropped each of these when package.json named another entry point.
+        # The service's test client is there so the name check runs at all; it alone is left out.
+        files = {
+            **self.SERVICE,
+            "package.json": json.dumps({"scripts": {"start": "node src/main.ts", "worker": "node src/worker.ts"}}),
+            "src/pricing.ts": "export const price = (p: number) => p;",
+            "src/worker.ts": "export function run() {}",
+            "src/migrate.ts": "export function migrate() {}",
+            "src/pricing.test.ts": 'import { price } from "./pricing.ts";',
+            "src/worker.test.ts": 'import { run } from "./worker.ts";',
+            "src/migrate.test.ts": 'import { migrate } from "./migrate.ts";',
+        }
+
+        self.assertEqual(
+            self.source_files(files),
+            ("src/main.ts", "src/migrate.ts", "src/pricing.ts", "src/server.ts", "src/worker.ts"),
+        )
+
+    def test_a_test_support_file_no_test_imports_stays_scored(self):
+        files = {**self.SERVICE, "src/fake-clock.ts": "export const now = () => 0;"}
+
+        self.assertEqual(self.source_files(files), ("src/fake-clock.ts", *self.SCORED))
+
+    def test_a_fake_only_a_test_helper_imports_is_left_out_too(self):
+        files = {
+            **self.SERVICE,
+            "src/testing.ts": 'import { fake } from "./fake-db.ts";\nexport const call = () => fake();',
+            "src/fake-db.ts": "export function fake() {}",
+        }
+
+        self.assertEqual(self.source_files(files), self.SCORED)
+
+    def test_a_test_helper_scored_source_imports_stays_scored(self):
+        lines = (
+            'import{call}from"./testing.ts";',
+            'export { call } from "./testing.js";',
+            'const { call } = await import("./testing.ts");',
+            'new Worker(new URL("testing.ts", import.meta.url));',
+        )
+        for line in lines:
+            with self.subTest(line=line):
+                self.assertEqual(self.source_files(self.with_main(line)), self.ALL)
+
+    def test_an_import_in_source_this_check_cannot_resolve_leaves_test_support_scored(self):
+        lines = (
+            'import { place } from "@/orders/place.ts";',
+            'import { place } from "#orders/place.ts";',
+            "const routes = await import(`./routes/${name}.ts`);",
+            "const plugin = require(name);",
+            "new Worker(new URL(file, import.meta.url));",
+        )
+        for line in lines:
+            with self.subTest(line=line):
+                self.assertEqual(self.source_files(self.with_main(line)), self.ALL)
+
+    def test_a_bare_import_may_be_local_when_tsconfig_maps_paths(self):
+        files = {
+            **self.with_main('import { place } from "orders/place";'),
+            "tsconfig.json": '{"compilerOptions": {"paths": {}}}',
+        }
+
+        self.assertEqual(self.source_files(files), self.ALL)
+        self.assertEqual(self.source_files(self.with_main('import { z } from "zod";')), self.SCORED)
+
+    def test_a_module_url_to_a_data_file_or_a_request_url_leaves_the_filter_on(self):
+        # Every 2026-11 staged-commissions trial reads its catalogue this way.
+        line = 'const c = new URL("../catalogue.json", import.meta.url), u = new URL(req.url, "http://x");'
+
+        self.assertEqual(self.source_files(self.with_main(line)), self.SCORED)
+
+    def test_a_directory_import_reaches_its_index_file(self):
+        files = {
+            "src/main.ts": "export const port = 3000;",
+            "src/testing/index.ts": "export const call = () => 1;",
+            "src/api.test.ts": 'import { call } from "./testing";',
+        }
+
+        self.assertEqual(self.source_files(files), ("src/main.ts",))
+
+    def test_a_test_helper_that_names_its_own_path_is_still_test_support(self):
+        helper = '// Use: import { call } from "./testing.js";\nexport const call = () => 1;'
+
+        self.assertEqual(self.source_files({**self.SERVICE, "src/testing.ts": helper}), self.SCORED)
+
+    def test_the_last_scored_file_is_never_left_out(self):
+        files = {
+            "src/testing.ts": "export const call = () => 1;",
+            "src/api.test.ts": 'import { call } from "./testing.ts";',
+        }
+
+        self.assertEqual(self.source_files(files), ("src/testing.ts",))
+
+    def test_a_malformed_package_json_changes_nothing(self):
+        for text in ('{"scripts": {"start": "node src/main.ts",}}', '{"scripts": null, "main": "src/main.ts"}', "[]"):
+            with self.subTest(package=text):
+                self.assertEqual(self.source_files({**self.SERVICE, "package.json": text}), self.SCORED)
+
+    def test_the_changed_scope_leaves_out_test_support_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = write_tree(Path(tmp), {"src/main.ts": "export const port = 3000;"})
+            commit_all(root, "scaffold")
+            write_tree(root, self.SERVICE)
+
+            self.assertEqual(hr.scoped_files(root, {"shape_scope": "changed"}), self.SCORED)
+
+    def test_dropping_test_support_never_makes_a_built_tree_count_as_unbuilt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = write_tree(Path(tmp), {"src/main.ts": "export const port = 3000;"})
+            commit_all(root, "scaffold")
+            helper_only = {k: v for k, v in self.SERVICE.items() if k != "src/server.ts"}
+            write_tree(root, {**helper_only, "src/main.ts": "export const port = 3000;"})
+            with_helper_only = hr.built_files(root, root)
+            write_tree(root, self.SERVICE)
+
+            self.assertEqual(with_helper_only, ("src/main.ts", "src/testing.ts"))
+            self.assertEqual(hr.built_files(root, root), self.SCORED)
 
 
 class PathAndNameTests(unittest.TestCase):

@@ -69,7 +69,8 @@ function analyze(root, relFiles) {
     walk(sf, ctx, null, 0);
   }
   propagateImpurity(facts, recordsByNode, edges);
-  facts.functions = facts.functions.map(({ node, calls, ...rest }) => rest);
+  inheritEnclosingImpurity(facts.functions);
+  facts.functions = facts.functions.map(({ node, calls, writesLocalsOf, ...rest }) => rest);
   return facts;
 }
 
@@ -283,16 +284,94 @@ function noteMutation(target, ctx, fn, viaMethod = false) {
     return;
   }
   const decl = declarationOf(root, ctx);
-  if (!decl) return;
-  const fnNode = fn.node;
-  const isMember = viaMethod || target !== root;
-  if (ts.isParameter(decl) && decl.parent === fnNode) {
+  if (decl) noteBindingWrite(decl, root, ctx, fn, viaMethod || target !== root);
+}
+
+/** A write to a named binding: the function's own parameter, its own local, a caller's fresh local, or outer state. */
+function noteBindingWrite(decl, root, ctx, fn, isMember) {
+  if (ts.isParameter(decl) && decl.parent === fn.node) {
     if (isMember) fn.reasons.push("mutates-param");
     return;
   }
-  if (isInside(decl, fnNode)) return;
+  if (isInside(decl, fn.node)) return;
+  const owner = freshLocalOwner(decl, fn.node, ctx);
+  if (owner) {
+    fn.writesLocalsOf = owner;
+    return;
+  }
   fn.reasons.push("mutates-outer");
   if (isModuleLevel(decl)) ctx.facts.sharedMutable.push({ file: relOfDecl(decl, ctx), name: root.getText() });
+}
+
+// Collection methods that run a callback argument before they return; `push` or `set` stores a function instead.
+const INLINE_CALLBACK_RE =
+  /^(forEach|map|flatMap|filter|reduce|reduceRight|some|every|find|findIndex|findLast|findLastIndex|sort|toSorted)$/;
+// Receivers those methods belong to. A custom type's `forEach`, a stream, or an iterator helper may run it later.
+const COLLECTION_TYPE_RE = /^(Readonly)?(Array|Map|Set)$|^(Big)?(Int|Uint|Float)(8|16|32|64)(Clamped)?Array$/;
+const FRESH_CONSTRUCTOR_RE = /^(Weak)?(Map|Set)$|^Array$/;
+
+/**
+ * The record of the function whose fresh local an inline collection callback writes, or null.
+ *
+ * `orders.forEach((o) => refusals.push(o))` runs before its caller goes on, so filling
+ * the caller's own `refusals = []` is the caller's local work (isFreshLocal says
+ * which locals count). The callback is pure only while that caller is; see
+ * inheritEnclosingImpurity. The receiver must type as an array, tuple, Map, Set, or
+ * typed array, so an `any` receiver, as in plain JavaScript, gets no exemption.
+ */
+function freshLocalOwner(decl, fnNode, ctx) {
+  const call = callTakingCallback(fnNode);
+  if (!call || !INLINE_CALLBACK_RE.test(call.expression.name.text)) return null;
+  if (!isCollection(call.expression.expression, ctx)) return null;
+  let outer = call.parent;
+  while (outer && !FUNCTION_KINDS.has(outer.kind)) outer = outer.parent;
+  return outer && isInside(decl, outer) && isFreshLocal(decl) ? ctx.recordsByNode.get(outer) ?? null : null;
+}
+
+/** The method call that takes the function as an argument, through parentheses: `xs.forEach(((x) => ...))`. */
+function callTakingCallback(fnNode) {
+  let argument = fnNode;
+  while (ts.isParenthesizedExpression(argument.parent)) argument = argument.parent;
+  const call = argument.parent;
+  const isMethodCall = ts.isCallExpression(call) && ts.isPropertyAccessExpression(call.expression);
+  return isMethodCall && call.arguments.includes(argument) ? call : null;
+}
+
+/** Whether every type the receiver can have, null aside, is an array, tuple, Map, Set, or typed array. */
+function isCollection(receiver, ctx) {
+  try {
+    const type = ctx.checker.getNonNullableType(ctx.checker.getTypeAtLocation(receiver));
+    const members = type.isUnion() ? type.types : [type];
+    return members.every((t) => ctx.checker.isArrayType(t) || ctx.checker.isTupleType(t)
+      || COLLECTION_TYPE_RE.test(t.getSymbol()?.name ?? ""));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A plain name from a `const`, `let`, or `var` statement that starts as a new value:
+ * `[]`, `{}`, `new Map()`, `new Set()`, a literal, or nothing. A parameter (even
+ * `out = []`), a destructured name, a loop variable, and an alias such as
+ * `const acc = out`, `const self = this`, or `const o = orders[0]` hold data from
+ * outside the function.
+ */
+function isFreshLocal(decl) {
+  if (!ts.isVariableDeclaration(decl) || !ts.isIdentifier(decl.name)) return false;
+  if (!ts.isVariableStatement(decl.parent.parent)) return false;
+  return !decl.initializer || isFreshValue(decl.initializer);
+}
+
+/** Whether an initializer makes a new value: a literal, `[]`, `{}`, or a new Map, Set, WeakMap, WeakSet, or Array. */
+function isFreshValue(node) {
+  while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)
+    || ts.isNonNullExpression(node) || ts.isTypeAssertionExpression(node)) node = node.expression;
+  if (ts.isArrayLiteralExpression(node) || ts.isObjectLiteralExpression(node)) return true;
+  if (ts.isLiteralExpression(node) || ts.isTemplateExpression(node)) return true;
+  if (ts.isNewExpression(node)) return ts.isIdentifier(node.expression) && FRESH_CONSTRUCTOR_RE.test(node.expression.text);
+  if (ts.isPrefixUnaryExpression(node)) return isFreshValue(node.operand);
+  if (ts.isIdentifier(node)) return /^(undefined|Infinity|NaN)$/.test(node.text);
+  return node.kind === K.TrueKeyword || node.kind === K.FalseKeyword || node.kind === K.NullKeyword;
 }
 
 function enclosingClass(node) {
@@ -398,6 +477,20 @@ function propagateImpurity(facts, recordsByNode, edges) {
     }
   }
   for (const record of facts.functions) record.pure = record.reasons.length === 0;
+}
+
+/**
+ * A callback that writes its caller's fresh locals (freshLocalOwner) takes the caller's
+ * verdict, so a `forEach` in an I/O handler scores as the same loop written with
+ * `for...of` does. Records are in source pre-order, so a caller's verdict is final
+ * before its callbacks are read.
+ */
+function inheritEnclosingImpurity(functions) {
+  for (const record of functions) {
+    if (!record.pure || !record.writesLocalsOf || record.writesLocalsOf.pure) continue;
+    record.reasons.push("mutates-outer");
+    record.pure = false;
+  }
 }
 
 /** File-level facts: imports, classes, types, throws, env reads, and declared names. */
