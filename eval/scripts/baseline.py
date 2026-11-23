@@ -16,6 +16,9 @@ from pathlib import Path
 
 EVAL_DIR = Path(__file__).resolve().parent.parent
 BASELINES_DIR = EVAL_DIR / "runs" / "baselines"
+# run.py writes this into each job dir: task name -> task_hash of its environment/ as the job started. rescore.py
+# compares it with today's environment/ before rebuilding a trial's workspace from it.
+ENVIRONMENT_DIGESTS = "environment-digests.json"
 
 
 def task_hash(task_dir: Path) -> str:

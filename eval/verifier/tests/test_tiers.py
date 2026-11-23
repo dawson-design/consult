@@ -215,6 +215,7 @@ class SkillSnapshotTests(unittest.TestCase):
         self.root = Path(self._tmp.name)
         self.source = self.root / "skills"
         shutil.copytree(run.SKILLS_DIR, self.source)
+        self.harbor_fails = False
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -223,24 +224,17 @@ class SkillSnapshotTests(unittest.TestCase):
         if config_path.name.endswith("-stub.job.json"):
             skill_md = self.source / "proof" / "SKILL.md"
             skill_md.write_bytes(skill_md.read_bytes().replace(b"description: ", b"description: Edited. ", 1))
-        return self.root / "runs" / json.loads(config_path.read_text())["job_name"]
+        job_dir = self.root / "runs" / json.loads(config_path.read_text())["job_name"]
+        if self.harbor_fails:
+            raise subprocess.CalledProcessError(1, ["harbor", "run"])
+        return job_dir
 
     def arm_skills(self, arm: str) -> str:
         config = json.loads(next((self.root / "runs").glob(f"*-{arm}.job.json")).read_text())
         return config["agents"][0]["skills"][0]
 
-    def test_a_skill_edit_during_the_run_reaches_neither_arm(self):
-        argv = [
-            "run.py",
-            "--suite",
-            "rules",
-            "--agent",
-            "claude-code",
-            "--arms",
-            "bare,stub,consult",
-            "--skip-preflight",
-            "--no-lift",
-        ]
+    def run_arms(self, arms: str) -> None:
+        argv = ["run.py", "--suite", "rules", "--agent", "claude-code", "--arms", arms, "--skip-preflight", "--no-lift"]
         with (
             mock.patch.multiple(
                 run,
@@ -254,6 +248,19 @@ class SkillSnapshotTests(unittest.TestCase):
             redirect_stdout(io.StringIO()),
         ):
             run.main()
+
+    def test_each_job_records_its_tasks_environment_digests_before_harbor_runs(self):
+        # Written first, the digests survive an arm that fails or is interrupted.
+        self.harbor_fails = True
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_arms("bare")
+        job_dir = next((self.root / "runs").glob("*-bare"))
+        digests = json.loads((job_dir / baseline.ENVIRONMENT_DIGESTS).read_text())
+        expected = baseline.task_hash(run.EVAL_DIR / "tasks" / "api-error-contract" / "environment")
+        self.assertEqual(digests, {"api-error-contract": expected})
+
+    def test_a_skill_edit_during_the_run_reaches_neither_arm(self):
+        self.run_arms("bare,stub,consult")
         self.assertEqual(
             frontmatter(self.arm_skills("consult"), "proof"), frontmatter(self.arm_skills("stub"), "proof")
         )

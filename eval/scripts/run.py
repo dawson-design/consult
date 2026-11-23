@@ -44,6 +44,10 @@ today's full pack (compared by the snapshot's content hash), so the lift
 report's comparison against that arm is the full pack against the ablation and
 nothing else. Any skill edit after that baseline blocks ablations until a fresh
 full-pack baseline is saved. An ablation never saves a baseline.
+
+Each arm's job dir gets environment-digests.json, a hash of each task's
+environment/ as that arm started, so rescore.py can tell whether a later edit
+changed the scaffold the agent saw.
 """
 
 from __future__ import annotations
@@ -422,8 +426,19 @@ def main() -> int:
         config = build_job(args, arm, stamp, tasks, agent, settings, skills)
         config_path = RUNS_DIR / f"{config['job_name']}.job.json"
         config_path.write_text(json.dumps(config, indent=2))
+        record_environments(RUNS_DIR / config["job_name"], tasks)
         job_dirs[arm] = start_job(config_path, args.harbor_args, host_env)
     return report(args, job_dirs, reuse, key)
+
+
+def record_environments(job_dir: Path, tasks: list[str]) -> None:
+    """Write each task's environment/ digest into the job dir as the arm starts, so rescore.py can tell whether a
+    later edit changed the scaffold. It goes in before Harbor runs, so a failed or interrupted arm keeps it, and
+    per arm, since arms run one after another for hours. Harbor (0.24) runs in an existing job dir that has no
+    config.json yet; only a config.json would make it resume one."""
+    job_dir.mkdir(parents=True, exist_ok=True)
+    digests = {t: baseline.task_hash(EVAL_DIR / "tasks" / t / "environment") for t in tasks}
+    (job_dir / baseline.ENVIRONMENT_DIGESTS).write_text(json.dumps(digests, indent=2))
 
 
 if __name__ == "__main__":
