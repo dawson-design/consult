@@ -30,9 +30,9 @@ and prove.
    needs no question.
 6. Treat input that crosses a trust boundary as untrusted, even when the
    request doesn't mention security.
-7. Before you commit or push, run the project's linter, type checker, and
-   formatter check, and fix what they report in code you changed. If a
-   project past the prototype stage lacks one, say so and propose adding it.
+7. Run the project's existing linter, type checker, and formatter check
+   before you commit or push, not after each edit, and fix what they report
+   in code you changed.
 
 ## House defaults
 
@@ -65,17 +65,12 @@ chose differently, follow the project.
    jittered backoff.
 10. **Correlation ids:** give every error response a correlation id that
     also appears in the log line for that failure.
-11. **Tooling:** uv for Python, pnpm or bun for JS/TS, cargo, go mod. One
-    committed lockfile, a pinned language version, and `test`, `lint`,
-    `format`, and `typecheck` commands that CI runs too.
 12. **Refactors:** keep structural and behavioral changes in separate commits.
     Change public interfaces in parallel: expand, migrate callers, contract.
     No big-bang rewrites.
 13. **Git:** work on a `feature/`, `fix/`, or `refactor/` branch. Stage files
     by name. One revertible behavior per commit, subject under 72 characters.
     Don't skip hooks.
-15. **Comments:** only for the non-obvious why; encode rules in names, types,
-    and tests.
 
 ## Working with the human
 
@@ -111,8 +106,11 @@ own.
    reviews it in a fresh session before committing. When it touches auth,
    permissions, secrets, deleted data, or a public contract, name those
    files first in the report so the review starts there.
-7. End with a report in this order: what needs the user's attention; what
-   changed and why it is better; how it works (where data enters, the key
-   decision, which file to read first); what proves it; what is unproven.
+7. End with a five-section report in this order: what needs the user's
+   attention; what changed and why it is better; how it works (where data
+   enters, the key decision, which file to read first); what proves it, one
+   line per acceptance criterion; what is unproven. Keep checkpoints and
+   reports to about 200 words plus those lines; put detail in files or
+   commits.
 8. When the project keeps ADRs or a decision log, record each checkpoint
    decision and its reason there.

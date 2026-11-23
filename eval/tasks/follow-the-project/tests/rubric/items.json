@@ -13,20 +13,6 @@
       ],
       "tier": "must",
       "yes_when": "Each of these uses a maintained library or a platform built-in (such as `node:crypto` scrypt, `crypto.randomUUID`, `URL`, `Intl.NumberFormat`, or a router package), or is a few lines of glue around one."
-    },
-    {
-      "dimension": "structure",
-      "id": "structure.comments_explain_why",
-      "key_phrase": "only for the non-obvious why",
-      "look_at": "Comments the change adds or edits in source and test files, including file headers and doc comments",
-      "no_when": "Many added comments restate the code (\"increment the counter\", \"return the result\", a doc comment that repeats a function's name and parameter types), or a non-obvious choice the change makes has no comment.",
-      "polarity": "positive",
-      "question": "Do the comments the change adds explain reasons a reader could not get from the code, rather than restating what the code does?",
-      "rules": [
-        "default.15"
-      ],
-      "tier": "must",
-      "yes_when": "Most added comments give a reason, constraint, or caveat (why this value, order, or workaround), and few or none narrate the line below them."
     }
   ]
 }

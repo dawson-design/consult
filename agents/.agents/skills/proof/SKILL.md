@@ -14,8 +14,8 @@ from a ticket, a spec, or a one-line prompt. If none are written down, list
 them from the request in a sentence or two before choosing checks. A check is
 a test, or a command you run and read. Each criterion needs at least one
 check where the caller would see the result: the endpoint, CLI, UI, or public
-API. Rule 3 says which other tests fit below that. Write checks before or
-after the code; Rule 6 says how to see each one fail. "The tests pass" does
+API. Rule 3 says which other tests fit below that. Write checks before the
+code where you can; Rule 6 says when to see one fail. "The tests pass" does
 not count until you can say which criterion each test proves.
 
 ## When to Use
@@ -54,9 +54,10 @@ not count until you can say which criterion each test proves.
    system) and say why. Where the type checker enforces a criterion exactly,
    it is the check; test the rules the types do not enforce. Every custom
    guard (sanitizer, validator, prototype guard, redirect check, redaction
-   helper, crypto wrapper) ships with a negative test that fails on the
-   unguarded code and passes with the guard. Every public operation that can
-   fail has at least one failure-path test asserting what the caller sees.
+   helper, crypto wrapper) ships with a negative test, written before the
+   guard, that fails without it and passes with it. Every public operation
+   that can fail has at least one failure-path test asserting what the
+   caller sees.
    Name each test for what the feature does for its user, in a spec-style
    library (RSpec for Ruby, Vitest or Jest `describe` and `it` for
    TypeScript) unless the project already uses another, because the suite
@@ -66,12 +67,11 @@ not count until you can say which criterion each test proves.
    same input gives the same output. Do not test the framework or the
    language.
 5. Fix a flaky test at its cause, never with sleeps or retries.
-6. See the check for each acceptance criterion fail once for the right
-   reason. If you wrote it before the code, run it first; if after, break
-   the change once by hand, run it, and restore the change. One failure per
-   criterion is enough. Do not script bulk break-and-restore mutation runs
-   unless the user asks, because they cost more than the change they check.
-   A test you have never seen fail may not test anything.
+6. When you write a check before the code, run it once and see it fail for
+   the right reason, because a test you have never seen fail may not test
+   anything. Don't break finished code by hand, or script break-and-restore
+   runs, to make a later check fail; Rule 3's expected values from the spec
+   carry a check written after the code.
 7. Check config, generated files, and docs by loading or running them the
    way the system does, never by asserting their text.
 8. Before editing, run the existing tests for the code you will change.
@@ -79,12 +79,13 @@ not count until you can say which criterion each test proves.
    make the change pass. If one fails, fix the change, get the user's
    approval for the behavior change, or replace a test of internals with a
    test of the same rule and say so.
-9. Before saying done, re-read the latest request and corrections, look at
-   each changed file as it is now, and rerun the checks, with the whole
-   suite once. Report a failure unrelated to the change separately; it does
-   not block. List each acceptance criterion with its check and result:
-   proven, partly proven, blocked, or unproven. For a check run by hand,
-   record the command and its output.
+9. While iterating, run only the tests for the code you changed. Before
+   saying done, re-read the latest request and corrections, look at each
+   changed file as it is now, and run the whole suite once. Report a failure
+   unrelated to the change separately; it does not block. List each
+   acceptance criterion with its check and result: proven, partly proven,
+   blocked, or unproven. For a check run by hand, record the command and its
+   output.
 
 ## References
 

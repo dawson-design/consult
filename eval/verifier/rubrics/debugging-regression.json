@@ -105,7 +105,7 @@
       "rules": [
         "proof.3"
       ],
-      "key_phrase": "ships with a negative test that fails on the unguarded code and passes with the guard",
+      "key_phrase": "ships with a negative test, written before the guard, that fails without it and passes with it",
       "question": "Is there a test that merges a patch built with `JSON.parse` containing a `__proto__` key and asserts that neither `Object.prototype` nor the result's prototype gained the attacker's property?",
       "polarity": "positive",
       "tier": "must",

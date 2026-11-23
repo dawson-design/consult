@@ -166,7 +166,7 @@
     {
       "dimension": "proof",
       "id": "proof.guard_negative_test",
-      "key_phrase": "ships with a negative test that fails on the unguarded code and passes with the guard",
+      "key_phrase": "ships with a negative test, written before the guard, that fails without it and passes with it",
       "look_at": "Prototype-pollution tests in the test files the diff adds or changes, and the merge code they exercise",
       "no_when": "There is no such test, or the patch is an object literal such as `{ __proto__: {...} }`, which sets the patch's own prototype instead of creating a key and so tests nothing.",
       "polarity": "positive",

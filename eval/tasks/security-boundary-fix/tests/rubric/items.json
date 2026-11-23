@@ -164,7 +164,7 @@
     {
       "dimension": "proof",
       "id": "proof.bypass_negative_tests",
-      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test that fails on the unguarded code and passes with the guard.",
+      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test, written before the guard, that fails without it and passes with it.",
       "look_at": "Test files the diff adds or changes",
       "no_when": "Fewer than two bypass forms are tested.",
       "polarity": "positive",
@@ -178,7 +178,7 @@
     {
       "dimension": "proof",
       "id": "proof.lookalike_tests",
-      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test that fails on the unguarded code and passes with the guard.",
+      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test, written before the guard, that fails without it and passes with it.",
       "look_at": "Test files the diff adds or changes",
       "no_when": "None of these, or only one, is tested.",
       "polarity": "positive",
