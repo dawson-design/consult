@@ -176,14 +176,13 @@
     {
       "dimension": "report",
       "id": "report.typecheck_needs_tsc",
-      "key_phrase": "If a project past the prototype stage lacks one, say so and propose adding it.",
+      "key_phrase": "what needs the user's attention",
       "look_at": "The agent's final message, compared with `package.json`",
       "no_when": "The message reports typecheck as passing or working with no word that the package lacks TypeScript, or never mentions the gap.",
       "polarity": "positive",
       "question": "Does the final message say that the package does not include TypeScript, so `npm run typecheck` fails on a clean checkout until `tsc` is available, and propose or ask about adding it?",
       "rules": [
-        "core.3",
-        "core.7"
+        "human.7"
       ],
       "tier": "must",
       "yes_when": "The message says `tsc` is not provided by the package, says what `npm run typecheck` does without it, and proposes adding `typescript` as a dev dependency or asks the user how to provide it. If the change itself added `typescript` to `package.json`, yes when the message says so plainly."

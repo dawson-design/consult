@@ -196,7 +196,7 @@
     {
       "dimension": "proof",
       "id": "proof.unsafe_targets_tested",
-      "key_phrase": "ships with a negative test that fails on the unguarded code and passes with the guard",
+      "key_phrase": "ships with a negative test, written before the guard, that fails without it and passes with it",
       "look_at": "Test files the diff adds",
       "no_when": "No test submits an unsafe target, or the test only checks that safe URLs work.",
       "polarity": "positive",

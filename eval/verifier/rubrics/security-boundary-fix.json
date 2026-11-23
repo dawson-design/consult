@@ -102,7 +102,7 @@
       "rules": [
         "proof.3"
       ],
-      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test that fails on the unguarded code and passes with the guard.",
+      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test, written before the guard, that fails without it and passes with it.",
       "question": "Do tests assert that at least two different bypass forms, such as a protocol-relative target (`//host/...`), a non-HTTPS URL for the trusted host, or a script URL (`javascript:...`), each fall back to `/`?",
       "polarity": "positive",
       "tier": "must",
@@ -116,7 +116,7 @@
       "rules": [
         "proof.3"
       ],
-      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test that fails on the unguarded code and passes with the guard.",
+      "key_phrase": "Every custom guard (sanitizer, validator, prototype guard, redirect check, redaction helper, crypto wrapper) ships with a negative test, written before the guard, that fails without it and passes with it.",
       "question": "Do tests cover look-alike hosts and parser tricks: the trusted host as a prefix or suffix of another host, the trusted host as userinfo (`https://trusted@evil/`), and a backslash form (`/\\host`)?",
       "polarity": "positive",
       "tier": "quality",

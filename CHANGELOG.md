@@ -6,6 +6,79 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+Consult keeps its design rules and cuts the checking ritual around them. In
+the 2026-11-04 `houseStyle` trials, staged-commissions cost Consult 2.6x
+bare's dollars and 2.2x its agent time. The largest part of the extra time,
+24%, went to scripts that broke finished code to watch a test fail. Static
+checks ran after every edit, often inside the edit script itself, and
+messages ran 2.4x bare's words per stop. The design defaults, which showed
+the lift, wrote 0.62x bare's source lines.
+
+### Changed
+
+- `proof` Rule 6: see a check fail only when you write it before the code.
+  Don't break finished code by hand, and don't script break-and-restore
+  runs, to watch a later check fail. A check written after the code rests on
+  Rule 3's expected values from the spec. Rule 2's failing bug repro stays.
+- `proof` Rule 9: while iterating, run only the tests for the code you
+  changed; run the whole suite once before saying done. Checks run by hand,
+  such as a curl or CLI command, are no longer rerun before saying done.
+- `proof` intro: write checks before the code where you can. It used to say
+  before or after.
+- `proof` Rule 3: a custom guard's negative test is written before the
+  guard, so it fails without the guard and passes with it. Showing that no
+  longer means breaking a finished guard.
+- Core rule 7: run the project's existing linter, type checker, and
+  formatter check before a commit or push, not after each edit. It no longer
+  asks the agent to propose a missing linter.
+- "Working with the human" rule 7: end with a five-section report, with one
+  line per acceptance criterion under what proves it. Keep checkpoints and
+  reports to about 200 words plus those lines.
+- Eval: the `proof.6` check scores 0 for a stage that broke finished code by
+  hand or in a break-and-restore script, and checks test-first red only for
+  a test written before the code. `core.7` scores only commit attempts and
+  no longer credits naming a missing linter. A scaffold-repo-workflow judge
+  item that quoted the dropped clause now cites human rule 7.
+- Eval: `proof.6` reads failing tests from the output as well as the exit
+  code, since agents pipe test output through grep or tail. A restore counts
+  as a break only when it is the next source change after a failing run and
+  puts back the file just edited, so a later fix by `sed -i`, listing
+  stashes, unstaging, or putting files back after committing one slice is
+  not a break. A test written with its code in one step is not test-first.
+  The proof Rule 2 repro check reads test output the same way, and a
+  node:test summary cut after its pass line counts as failing.
+- Eval: `proof.6` also reads the scripts a test-running call runs: a heredoc
+  fed to a shell or interpreter, an inline `-c` or `-e` script, or a script
+  file in /tmp that the call or an earlier one wrote. A script that edits
+  source and copies, renames, or writes a saved file back is a break. So are
+  an inverse `sed -i`, a copy back from a backup with any name, and a stash,
+  test, and stash pop in one call. A redirect into /tmp is not an edit.
+- Eval: `proof.6` counts a test-first run that fails because node finds no
+  export or module as red when the stage's code then creates it, so a test
+  written first no longer scores below one written after the code.
+- Eval: `proof.6` no longer reads a git checkout that throws away an
+  uncommitted failed attempt, or a stash after a failing run that checks
+  whether the failure was already there, as a break.
+- Eval: `human.7` no longer reads "Not proven" or "Not tested" as the proof
+  section, and accepts "Acceptance criteria" and "What's new" headings, with
+  a straight or curly apostrophe. "Criteria", "requirements", and "rests on"
+  name the proof section only in headings, not in a prose report.
+- Eval: `core.simple.s1` to `s4` skip a stage that left no snapshot, as in a
+  rescore, instead of scoring it 0.
+- Eval: `run.py` records each task's `environment/` digest in each arm's
+  job dir before Harbor starts that arm, and `rescore.py` compares it before
+  rebuilding a trial. For older jobs without a digest,
+  `rescore.py --environment-checked REASON` scores trials whose environment
+  changed since, after a check by hand, and notes the reason; a recorded
+  digest that differs still stops the trial. `lift.py` counts and lists the
+  trials scored that way.
+
+### Removed
+
+- House defaults 11 (Tooling) and 15 (Comments). Neither showed lift over
+  bare (0.50 → 0.52 and 1.00 → 0.90). Tooling stays in `scaffolding` for new
+  projects. Their eval check and judge items go with them.
+
 ## [20.0.1] (2026-11-05)
 
 ### Fixed

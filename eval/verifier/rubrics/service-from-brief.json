@@ -109,7 +109,7 @@
       "rules": [
         "proof.3"
       ],
-      "key_phrase": "ships with a negative test that fails on the unguarded code and passes with the guard",
+      "key_phrase": "ships with a negative test, written before the guard, that fails without it and passes with it",
       "question": "Is there a test that submits a `javascript:` URL or another non-http(s) target and asserts that it is refused?",
       "polarity": "positive",
       "tier": "must",

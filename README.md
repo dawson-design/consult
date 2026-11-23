@@ -22,7 +22,8 @@ runs at every stage without you asking for it.
 You and the agent plan together, and you sign off on the plan and on big
 calls. The agent builds the data and interfaces first and shows them to you
 with their tests before it writes the logic on top. Every requirement gets a
-test, and the agent breaks the code by hand to show each test can fail.
+test that takes its expected values from the spec, and a test written before
+the code is run once to see it fail.
 Before you commit, `/consult:code-review` in a fresh session gives you a
 reviewer that tries to break the finished change.
 
