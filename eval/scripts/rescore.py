@@ -4,6 +4,7 @@
   uv run --project eval eval/scripts/rescore.py runs/<job> [runs/<job> ...]
                         [--tasks a,b] [--concurrency 4] [--dry-run]
                         [--rejudge [--yes] [--suffix rejudged]]
+                        [--environment-checked REASON]
 
 Per trial it rebuilds the final workspace: the task image's /app scaffold
 with the final step's judge-bundle.md applied. It then runs the task's current
@@ -18,12 +19,19 @@ Output goes to <job>-rescored/, in the layout lift.py reads, with rescore.md
 and rescore.json listing old and new values per trial. A trial is not scored
 when the original run recorded no reward (a crashed judge leaves no judge
 score to keep), when its bundle is missing, truncated, or does not apply,
-when a file under the task's environment/ changed after the trial started,
-when the verifier fails, or when the verifier's rebuilt judge-bundle.md
-differs from the original. Such a trial's result.json carries a RescoreError,
-so lift.py lists it as a failed trial. The bundle holds only the agent's
-changes, so the bundle comparison cannot see a scaffold edit. The
-environment/ check covers that.
+when the task's environment/ changed since the trial ran, when the verifier
+fails, or when the verifier's rebuilt judge-bundle.md differs from the
+original. Such a trial's result.json carries a RescoreError, so lift.py lists
+it as a failed trial. The bundle holds only the agent's changes, so the bundle
+comparison cannot see a scaffold edit. The environment/ check covers that: it
+compares the digest run.py recorded in the job's environment-digests.json, or,
+for a job without one, the trial's start time with environment/'s last change.
+
+--environment-checked REASON scores trials whose environment/ changed anyway,
+for when you have checked that the scaffold the agent saw matches today's (the
+same instructions and the same files the agent read, for example). It applies
+only to jobs without a recorded digest; a digest that differs still stops the
+trial. REASON goes into each such trial's notes, and lift.py lists those trials.
 
 --dry-run builds the images, rebuilds every workspace, and prints the flags.
 It runs no verifier and writes nothing.
@@ -60,6 +68,7 @@ EVAL_DIR = Path(__file__).resolve().parent.parent
 TASKS_DIR = EVAL_DIR / "tasks"
 sys.path.insert(0, str(EVAL_DIR / "scripts"))
 sys.path.insert(0, str(EVAL_DIR / "verifier" / "shared"))
+import baseline
 import consult_lib as cl
 import lift
 from bundle import Bundle, RebuildError, parse_bundle
@@ -92,6 +101,7 @@ class Trial:
     steps: tuple[str, ...]
     result: dict
     suffix: str = "rescored"
+    environment_checked: str | None = None
 
     @property
     def name(self) -> str:
@@ -197,7 +207,34 @@ def original_flags(trial: Trial, rejudge: bool = False) -> list[str]:
 
 
 def environment_flags(trial: Trial) -> list[str]:
-    """The scaffold is built from the current environment/, so a path changed since the trial started may differ."""
+    """The scaffold is built from the current environment/, so one changed since the trial ran may differ.
+    None when --environment-checked waives the check (environment_waived): environment_notes records it."""
+    return [] if environment_waived(trial) else environment_changes(trial)
+
+
+def environment_notes(trial: Trial) -> list[str]:
+    """The --environment-checked reason, for a trial whose environment/ changed since it ran."""
+    if environment_waived(trial) and environment_changes(trial):
+        return [f"{lift.ENVIRONMENT_CHECKED_NOTE}{trial.environment_checked}"]
+    return []
+
+
+def environment_waived(trial: Trial) -> bool:
+    """--environment-checked covers only a job with no recorded digest, where the time check can only say that
+    environment/ changed. A recorded digest that differs proves the scaffold changed, so it always flags."""
+    return bool(trial.environment_checked) and recorded_digest(trial) is None
+
+
+def environment_changes(trial: Trial) -> list[str]:
+    """Why the current environment/ may not be the one the trial saw: its digest differs from the one run.py
+    recorded for the job, or, with no recorded digest, it changed after the trial started."""
+    recorded = recorded_digest(trial)
+    if recorded is not None:
+        if recorded == baseline.task_hash(TASKS_DIR / trial.task / "environment"):
+            return []
+        return [
+            f"tasks/{trial.task}/environment differs from the one the run recorded: the scaffold is not the one the agent saw"
+        ]
     started = trial.result.get("started_at")
     if not started:
         return ["result.json has no started_at: cannot tell whether the task environment changed since the run"]
@@ -209,6 +246,12 @@ def environment_flags(trial: Trial) -> list[str]:
             )
         ]
     return []
+
+
+def recorded_digest(trial: Trial) -> str | None:
+    """The environment/ digest run.py wrote for this trial's task when the job started; None for older jobs."""
+    path = trial.job / baseline.ENVIRONMENT_DIGESTS
+    return json.loads(path.read_text()).get(trial.task) if path.is_file() else None
 
 
 def environment_changed_at(task: str) -> float:
@@ -449,15 +492,17 @@ def verifier_flags(trial: Trial, verifier_dir: Path, rejudge: bool = False) -> l
 # ------------------------------------------------------------------- trials
 
 
-def load_trial(trial_dir: Path, suffix: str = "rescored") -> Trial:
+def load_trial(trial_dir: Path, suffix: str = "rescored", environment_checked: str | None = None) -> Trial:
     result = json.loads((trial_dir / "result.json").read_text())
     task = (result.get("task_name") or trial_dir.name.split("__")[0]).split("/")[-1]
     steps = tuple(s["step_name"] for s in result.get("step_results") or [])
-    return Trial(job=trial_dir.parent, dir=trial_dir, task=task, steps=steps, result=result, suffix=suffix)
+    return Trial(trial_dir.parent, trial_dir, task, steps, result, suffix, environment_checked)
 
 
-def load_job(job_dir: Path, tasks: set[str], suffix: str = "rescored") -> list[Trial]:
-    trials = [load_trial(p.parent, suffix) for p in sorted(job_dir.glob("*/result.json"))]
+def load_job(
+    job_dir: Path, tasks: set[str], suffix: str = "rescored", environment_checked: str | None = None
+) -> list[Trial]:
+    trials = [load_trial(p.parent, suffix, environment_checked) for p in sorted(job_dir.glob("*/result.json"))]
     return [t for t in trials if not tasks or t.task in tasks]
 
 
@@ -506,6 +551,7 @@ def rescore_trial(trial: Trial, scaffold: Path, rejudge: bool = False) -> dict:
     dest = trial.out_dir / trial.name
     final_dest = copy_trial(trial, dest)
     flags, notes = verify(trial, scaffold, final_dest, rejudge)
+    notes = [*environment_notes(trial), *notes]
     if flags:
         new = None
     elif rejudge:
@@ -524,7 +570,7 @@ def dry_run_trial(trial: Trial, scaffold: Path, rejudge: bool = False) -> list[s
     with tempfile.TemporaryDirectory(prefix="consult-rescore-") as tmp:
         workspace = Path(tmp) / "app"
         flags = rebuild(trial, scaffold, workspace, rejudge)
-        notes = [] if flags else dependency_notes(workspace)
+        notes = [] if flags else [*environment_notes(trial), *dependency_notes(workspace)]
     print(f"{trial.job.name}/{trial.name}: {'; '.join(flags + notes) or 'rebuilds cleanly'}", flush=True)
     return flags
 
@@ -601,6 +647,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--rejudge", action="store_true", help="run the rubric judges again (bills the subscription)")
     parser.add_argument("--yes", action="store_true", help="with --rejudge: make the judge calls")
     parser.add_argument("--suffix", default=None, help="output dir suffix (default rescored, or rejudged)")
+    parser.add_argument(
+        "--environment-checked",
+        metavar="REASON",
+        help="in jobs with no recorded digest, score trials whose environment/ changed since they ran, noting "
+        "REASON: how you checked it matches",
+    )
     args = parser.parse_args(argv)
     if args.rejudge and args.concurrency not in (None, 1):
         parser.error("--rejudge runs one trial at a time: the runner already makes two judge calls at once")
@@ -616,7 +668,11 @@ def select_trials(args: argparse.Namespace) -> list[Trial]:
     unknown = sorted(t for t in tasks if not (TASKS_DIR / t / "tests").is_dir())
     if unknown:
         raise SystemExit(f"--tasks names no task under {TASKS_DIR}: {', '.join(unknown)}")
-    trials = list(chain.from_iterable(load_job(job, tasks, args.suffix) for job in dict.fromkeys(args.jobs)))
+    trials = list(
+        chain.from_iterable(
+            load_job(job, tasks, args.suffix, args.environment_checked) for job in dict.fromkeys(args.jobs)
+        )
+    )
     if args.rejudge:
         # A task without a rubric would reach lift.py as an unscored trial and count as 0 in both arms.
         skipped = sorted({t.task for t in trials if not rubric_path(t.task).is_file()})

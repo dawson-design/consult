@@ -6,8 +6,9 @@
 
 Lift = mean Consult reward - mean bare reward per task, over the tasks the
 Consult job ran. Trials without a reward (agent or verifier failure) count as
-0 and are listed separately. Writes runs/lift/<consult-job-name>.json and .md
-next to the table it prints.
+0 and are listed separately. So are trials that rescore.py scored with
+--environment-checked, with the reason given. Writes
+runs/lift/<consult-job-name>.json and .md next to the table it prints.
 
 Consult aims to raise the floor, so each arm also reports its floor rate: the
 share of trials that failed verification or scored below FLOOR_REWARD. Suite
@@ -142,6 +143,8 @@ MULTI_STAGE_COST_GATE = 2.0
 COST_ARMS = ("bare", "consult")
 # A task's brief count when cost_gate is not given one: a single change.
 ONE_BRIEF = {"briefs": 1, "source": "default"}
+# rescore.py's note on a trial it scored, with --environment-checked, although its environment/ changed since the run.
+ENVIRONMENT_CHECKED_NOTE = "environment/ changed since the run; checked: "
 JUDGE_EXCLUDED_NOTE = (
     "Rewards exclude the model judges for some tasks: their trials did not all carry the same model scores"
     " (a job without the judge, an older judge, or a failed judge call), so those tasks are scored on"
@@ -160,9 +163,31 @@ def load_trials(job_dir: Path) -> dict[str, list[dict]]:
         entry = {"reward": rewards.get("reward"), "rewards": rewards, "trial": result_path.parent.name}
         if result.get("exception_info"):
             entry["error"] = result["exception_info"].get("exception_type") or "error"
+        entry["environment_checked"] = environment_checked(result)
         entry.update(trial_evidence(result_path.parent, result, rewards))
         by_task[task].append(entry)
     return by_task
+
+
+def environment_checked(result: dict) -> str | None:
+    """The reason rescore.py --environment-checked noted for scoring a trial whose environment/ changed since the
+    run, or None for a trial scored on the scaffold it ran against."""
+    notes = (result.get("rescore") or {}).get("notes") or []
+    reasons = (
+        note.removeprefix(ENVIRONMENT_CHECKED_NOTE) for note in notes if note.startswith(ENVIRONMENT_CHECKED_NOTE)
+    )
+    return next(reasons, None)
+
+
+def checked_by_hand(*arms: dict[str, list[dict]]) -> list[dict]:
+    """Each trial scored although its environment/ changed since the run, with the reason given for it."""
+    return [
+        {"trial": e["trial"], "reason": e["environment_checked"]}
+        for arm in arms
+        for entries in arm.values()
+        for e in entries
+        if e.get("environment_checked")
+    ]
 
 
 def trial_evidence(trial_dir: Path, result: dict, rewards: dict) -> dict:
@@ -447,6 +472,7 @@ def model_dimension_sets(entries: list[dict]) -> set[frozenset[str]]:
 def summarize(bare: dict[str, list[dict]], consult: dict[str, list[dict]]) -> dict:
     tasks = sorted(consult)
     bare, consult, judge_excluded = align({t: bare.get(t, []) for t in tasks}, consult)
+    environment_checked = checked_by_hand(bare, consult)
     rows = []
     for task in tasks:
         b, c = bare.get(task, []), consult.get(task, [])
@@ -475,6 +501,7 @@ def summarize(bare: dict[str, list[dict]], consult: dict[str, list[dict]]) -> di
         "suite_lift": suite["reward"],
         "suite": suite,
         "judge_excluded": judge_excluded,
+        "environment_checked": environment_checked,
         "cost": {m: compare_cost(bare, consult, m) for m in COST_METRICS},
         "gate": gate,
         "gate_verdict": gate_verdict(gate),
@@ -827,11 +854,21 @@ def render_markdown(summary: dict, bare_dir: Path, consult_dir: Path) -> str:
             lines.append(f"- {row['task']}: {dims}")
         if row["failed"]:
             lines.append(f"- {row['task']}: no reward for {', '.join(row['failed'])}")
+    lines += render_environment_checked(summary["environment_checked"])
     sections = render_cost(summary["cost"]) + render_gate(summary["gate"], summary["gate_verdict"])
     sections += render_stages(summary["stages"])
     sections += render_activity(summary["activity"])
     sections += render_rules(summary["rules"]) + render_skills(summary["skills"])
     return "\n".join(lines + sections) + "\n"
+
+
+def render_environment_checked(checked: list[dict]) -> list[str]:
+    if not checked:
+        return []
+    reasons = "; ".join(dict.fromkeys(c["reason"] for c in checked))
+    trials = ", ".join(c["trial"] for c in checked)
+    about = f"Scored although their task's environment/ changed since the run, checked by hand ({reasons})"
+    return ["", f"{about}: {len(checked)} trials: {trials}"]
 
 
 def render_cost(cost: dict[str, dict]) -> list[str]:

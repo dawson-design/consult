@@ -25,6 +25,7 @@ EVAL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(EVAL_DIR / "scripts"))
 sys.path.insert(0, str(EVAL_DIR / "verifier" / "shared"))
 
+import baseline
 import consult_lib
 import lift
 import rescore
@@ -306,6 +307,38 @@ class RescoredJobTests(JobTestCase):
         entry = lift.load_trials(self.out)["consult/api-error-contract"][0]
         self.assertEqual((entry["error"], entry["reward"]), ("RescoreError", None))
         self.assertIn("environment", json.loads((self.out / "rescore.json").read_text())["trials"][0]["flags"][0])
+
+    def test_a_recorded_environment_digest_that_matches_today_lets_an_older_trial_be_scored(self):
+        self.single_step("api-error-contract__a", self.bundle, started_at="2000-01-01T00:00:00.000000Z")
+        digest = baseline.task_hash(rescore.TASKS_DIR / "api-error-contract" / "environment")
+        (self.job / baseline.ENVIRONMENT_DIGESTS).write_text(json.dumps({"api-error-contract": digest}))
+        self.assertEqual(self.run_cli(), 0)
+        self.assertEqual(lift.load_trials(self.out)["consult/api-error-contract"][0]["reward"], 1.0)
+
+    def test_a_recorded_environment_digest_that_differs_from_today_is_not_scored(self):
+        self.single_step("api-error-contract__a", self.bundle)
+        (self.job / baseline.ENVIRONMENT_DIGESTS).write_text(json.dumps({"api-error-contract": "0" * 64}))
+        for checked in ([], ["--environment-checked", "checked a different task"]):
+            with self.subTest(checked=checked):
+                # A recorded digest proves the scaffold changed, so a check by hand cannot waive it.
+                self.assertEqual(self.run_cli(*checked), 1)
+                trial = json.loads((self.out / "rescore.json").read_text())["trials"][0]
+                self.assertIn("differs", trial["flags"][0])
+                self.assertEqual(trial["notes"], [])
+
+    def test_a_changed_environment_checked_by_hand_is_scored_and_lift_lists_it(self):
+        self.single_step("api-error-contract__a", self.bundle, started_at="2000-01-01T00:00:00.000000Z")
+        self.assertEqual(self.run_cli("--environment-checked", "same instructions and scaffold files"), 0)
+        trial = json.loads((self.out / "rescore.json").read_text())["trials"][0]
+        self.assertEqual(trial["flags"], [])
+        self.assertIn("checked: same instructions and scaffold files", trial["notes"][0])
+        rescored = lift.load_trials(self.out)
+        entry = rescored["consult/api-error-contract"][0]
+        self.assertEqual(entry["environment_checked"], "same instructions and scaffold files")
+        summary = lift.summarize(rescored, rescored)
+        self.assertEqual(len(summary["environment_checked"]), 2)
+        report = lift.render_markdown(summary, self.out, self.out)
+        self.assertIn("checked by hand (same instructions and scaffold files): 2 trials: api-error-contract__a", report)
 
     def test_verifier_outputs_the_host_user_cannot_write_are_replaced(self):
         self.single_step("api-error-contract__a", self.bundle)
