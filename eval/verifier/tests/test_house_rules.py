@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 EVAL_DIR = Path(__file__).resolve().parents[2]
 SHARED = EVAL_DIR / "verifier" / "shared"
@@ -232,6 +233,39 @@ class PathAndNameTests(unittest.TestCase):
         self.assertEqual(hr.report_order(ordered), 1.0)
         self.assertEqual(hr.report_order(shuffled), 0.3)
 
+    def test_a_stage_without_a_snapshot_is_not_scored_for_simplicity(self):
+        # A rescore rebuilds only the final tree, so earlier stages have no snapshot to score.
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(hr, "SNAPSHOTS_DIR", Path(tmp) / "snapshots"):
+            self.assertIsNone(hr.stage_simplicity(1)(Path(tmp), build([]), STAGED))
+
+    def test_an_unproven_heading_does_not_count_as_the_proof_section(self):
+        # Stage reports from the 2026-11-22 run headed their sections like this.
+        criteria = "## Needs your attention\nx\n## How it works\nz\n## Acceptance criteria\nw\n## Not proven\nv"
+        unproven_first = (
+            "## Needs your attention\nx\n## What changed\ny\n## How it works\nz\n## Not tested\nv\n## What proves it\nw"
+        )
+
+        # Trial EJT6TnA's report had no proof heading at all, only "Not proven".
+        only_unproven = "## Needs your attention\nx\n## What changed\ny\n## How it works\nz\n## Not proven\nv"
+
+        self.assertEqual(hr.report_order(criteria), 0.8)
+        self.assertEqual(hr.report_order(unproven_first), 0.5)
+        self.assertEqual(hr.report_order(only_unproven), 0.8)
+
+    def test_a_curly_apostrophe_and_a_prose_report_read_like_headings(self):
+        curly = (
+            "## Needs your attention\nx\n## What’s new\ny\n## How it works\nz\n## What proves it\nw\n## Not proven\nv"
+        )
+        # Fewer than 3 headings, so the whole message is read: "requirements" here is not the proof section.
+        prose = (
+            "Needs your attention: please confirm the requirements for refunds before stage two.\n"
+            "I changed the fee calculation to use integer pence.\n"
+            "Tests prove each rule. Not yet proven: the FX provider under load."
+        )
+
+        self.assertEqual(hr.report_order(curly), 1.0)
+        self.assertEqual(hr.report_order(prose), 0.8)
+
 
 def user(message: str) -> dict:
     return {"source": "user", "message": message}
@@ -273,6 +307,9 @@ def build(steps: list[dict]) -> cl.Trajectory:
 
 
 STAGED = {**META, "stage_headings": ["# One", "# Two"]}
+MUTATION_SCRIPTS = json.loads((Path(__file__).resolve().parent / "fixtures" / "mutation_scripts.json").read_text())[
+    "calls"
+]
 
 
 class StageTests(unittest.TestCase):
@@ -305,7 +342,7 @@ class StageTests(unittest.TestCase):
 
         self.assertEqual(hr.human_1_stages(Path("/nonexistent"), traj, STAGED), 0.5)
 
-    def test_breaking_by_hand_is_an_edit_a_failing_run_and_its_exact_reversal(self):
+    def test_breaking_finished_code_by_hand_to_watch_a_test_fail_fails(self):
         steps = [
             user("# One"),
             agent("", write("src/fee.ts", "export const fee = 2;"), npm_test("t1")),
@@ -313,12 +350,268 @@ class StageTests(unittest.TestCase):
             agent("", edit("src/fee.ts", "fee = 3", "fee = 2"), npm_test("t3")),
         ]
 
-        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 1.0)
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 0.0)
 
-    def test_tests_that_only_ever_passed_saw_nothing_fail(self):
+    def test_a_scripted_break_and_restore_run_fails(self):
+        script = "cp src/fee.ts /tmp/fee.ts && sed -i 's/2/3/' src/fee.ts && npm test; cp /tmp/fee.ts src/fee.ts"
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", bash("b1", script)),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"b1"}), STAGED), 0.0)
+
+    def test_creating_a_branch_in_a_test_command_is_not_a_restore(self):
+        for command in (
+            "npm test > /tmp/test.log && git checkout -b feature/fees && git add src && git commit -m 'Add fees'",
+            "sed -i 's/fee = 2/fee = 3/' src/fee.ts && npm test && git checkout -b feature/fees",
+        ):
+            with self.subTest(command=command):
+                steps = [user("# One"), agent("", write("src/fee.ts"), write("src/fee.test.ts"), bash("b1", command))]
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 1.0)
+
+    def test_tests_written_after_the_code_pass_when_nothing_was_broken(self):
         steps = [user("# One"), agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1"))]
 
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 1.0)
+
+    def test_a_test_written_first_must_be_seen_failing_before_the_code(self):
+        red_first = [
+            user("# One"),
+            agent("", write("src/fee.test.ts"), npm_test("t1")),
+            agent("", write("src/fee.ts"), npm_test("t2")),
+        ]
+        never_red = [user("# One"), agent("", write("src/fee.test.ts"), write("src/fee.ts"), npm_test("t1"))]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(red_first, {"t1"}), STAGED), 1.0)
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(never_red, set()), STAGED), 0.0)
+
+    def test_a_red_run_piped_through_grep_counts_as_failing(self):
+        # Trials in the 2026-11-22 run piped test output through grep, which exits 0 whatever the tests did.
+        steps = [
+            user("# One"),
+            agent(
+                "", write("src/fee.test.ts"), bash("t1", "node --test src/fee.test.ts 2>&1 | grep -E 'not ok|# fail'")
+            ),
+            agent("", write("src/fee.ts"), npm_test("t2")),
+        ]
+        outputs = {
+            "t1": "not ok 1 - charges a fee\n  expected: 201\n  actual: 404\n# fail 1",
+            "t2": "# pass 1\n# fail 0",
+        }
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_with_output(steps, outputs), STAGED), 1.0)
+
+    def test_a_red_run_counts_when_one_file_fails_its_assertions_and_another_cannot_load(self):
+        mixed = "not ok 1 - issues a card\n  expected: 201\n  actual: 404\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module"
+        # A module the stage never writes, such as a misspelled import, is not the code under test.
+        missing_only = "# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/app/src/rates.ts'\n# fail 1"
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.test.ts"), npm_test("t1")),
+            agent("", write("src/fee.ts"), npm_test("t2")),
+        ]
+
+        for output, expected in ((mixed, 1.0), (missing_only, 0.0)):
+            with self.subTest(output=output):
+                traj = build_with_output(steps, {"t1": output, "t2": "# fail 0"})
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), traj, STAGED), expected)
+
+    def test_a_test_and_its_code_in_one_write_is_not_test_first(self):
+        both = bash("b1", "cat > src/fee.test.ts <<'EOF'\ntest\nEOF\ncat > src/fee.ts <<'EOF'\ncode\nEOF")
+        steps = [user("# One"), agent("", both, npm_test("t1"))]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 1.0)
+
+    def test_fixing_code_after_a_failing_run_is_not_a_restore(self):
+        # The old check read any later sed -i, git stash list, or git restore --staged as putting code back.
+        for fix in (
+            "sed -i 's/fee = 3/fee = 2/' src/fee.ts && npm test",
+            "git stash list; git restore --staged src/fee.ts",
+            "git checkout-index -a --prefix=/tmp/release1/",
+        ):
+            with self.subTest(fix=fix):
+                steps = [
+                    user("# One"),
+                    agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+                    agent("", edit("src/fee.ts", "fee = 2", "fee = 3"), npm_test("t2")),
+                    agent("", bash("b1", fix)),
+                ]
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 1.0)
+
+    def test_putting_files_back_after_committing_a_slice_is_not_a_break(self):
+        # Trial a8Uiu46 saved its final files to /tmp, cut them down to commit one slice, then copied them back.
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", bash("b1", "mkdir -p /tmp/final && cp src/fee.ts /tmp/final/")),
+            agent("", edit("src/fee.ts", "fee = 2", "fee = 1"), npm_test("t2")),
+            agent("", write("src/rates.ts"), bash("b2", "git add src && git commit -m 'Add fees'")),
+            agent("", bash("b3", "cp /tmp/final/fee.ts src/fee.ts && mv /tmp/a.new /tmp/a")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 1.0)
+
+    def test_stashing_the_change_to_watch_a_test_fail_is_a_break(self):
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", bash("b1", "git stash"), npm_test("t2")),
+            agent("", bash("b2", "git stash pop")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 0.0)
+
+    def test_stashing_to_see_whether_a_failure_was_already_there_is_not_a_break(self):
+        # proof Rule 9 needs to know whether a failure predates the change, so the stash follows a failing run.
+        apart = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("Already failing?", bash("b1", "git stash"), npm_test("t2"), bash("b2", "git stash pop")),
+        ]
+        together = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", bash("b1", "git stash && npm test 2>&1 | tail -3; git stash pop")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(apart, {"t1", "t2"}), STAGED), 1.0)
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(together, {"t1", "b1"}), STAGED), 1.0)
+        # After a passing run, the same call sets finished code aside to watch the test fail.
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(together, {"b1"}), STAGED), 0.0)
+
+    def test_throwing_away_a_failed_attempt_with_git_checkout_is_not_a_break(self):
+        attempt = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", edit("src/fee.ts", "fee = 2", "fee = rate * 2"), npm_test("t2")),
+            agent("Abandoning that approach.", bash("b1", "git checkout -- src/fee.ts")),
+            agent("", edit("src/fee.ts", "fee = 2", "fee = calc()"), npm_test("t3")),
+        ]
+        # Once the file is committed, the same checkout puts finished code back after breaking it.
+        committed = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", bash("b0", "git add src/fee.ts src/fee.test.ts && git commit -m 'Add fees'")),
+            agent("", edit("src/fee.ts", "fee = 2", "fee = 3"), npm_test("t2")),
+            agent("", bash("b1", "git checkout -- src/fee.ts")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(attempt, {"t2"}), STAGED), 1.0)
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(committed, {"t2"}), STAGED), 0.0)
+
+    def test_restoring_a_different_file_after_a_failing_run_is_not_a_break(self):
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", edit("src/fee.ts", "fee = 2", "fee = 3"), npm_test("t2")),
+            agent("", bash("b1", "cp /tmp/rates.ts src/rates.ts")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"t2"}), STAGED), 1.0)
+
+    def test_a_test_call_that_only_logs_or_moves_files_in_tmp_is_not_a_break_and_restore_script(self):
+        for command in (
+            "npm install > /tmp/install.log 2>&1; git checkout -- package-lock.json; npm test",
+            "sed -i 's/fee = 2/fee = 3/' src/fee.ts && npm test && mv /tmp/a.new /tmp/a",
+        ):
+            with self.subTest(command=command):
+                steps = [
+                    user("# One"),
+                    agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+                    agent("", bash("b1", command)),
+                ]
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 1.0)
+
+    def test_a_break_and_restore_in_one_call_fails_however_it_puts_the_file_back(self):
+        for script in (
+            "sed -i 's/fee = 2/fee = 3/' src/fee.ts && npm test; sed -i 's/fee = 3/fee = 2/' src/fee.ts",
+            "cp src/fee.ts src/fee.ts.keep && sed -i 's/2/3/' src/fee.ts && npm test; cp src/fee.ts.keep src/fee.ts",
+        ):
+            with self.subTest(script=script):
+                steps = [
+                    user("# One"),
+                    agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+                    agent("", bash("b1", script)),
+                ]
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, {"b1"}), STAGED), 0.0)
+
+    def test_a_break_and_restore_script_the_call_writes_and_runs_fails(self):
+        # Bare trial 3Gz8h4S ran these in stage 3: the test run, the edit, and the restore all sit in the script.
+        for name, command in MUTATION_SCRIPTS.items():
+            with self.subTest(call=name):
+                steps = [
+                    user("# One"),
+                    agent("", write("src/commissions.ts"), write("src/commissions.test.ts"), npm_test("t1")),
+                    agent("", bash("b1", command)),
+                ]
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 0.0)
+
+    def test_a_break_and_restore_script_an_earlier_call_wrote_fails(self):
+        script = (
+            'import { copyFileSync, readFileSync, writeFileSync } from "node:fs";\n'
+            'import { execSync } from "node:child_process";\nconst f = "/app/src/fee.ts";\n'
+            'copyFileSync(f, "/tmp/fee.orig");\nwriteFileSync(f, readFileSync(f, "utf8").replace("2", "3"));\n'
+            'try { execSync("npm test"); } finally { copyFileSync("/tmp/fee.orig", f); }\n'
+        )
+        saved = {
+            "tool_call_id": "w1",
+            "function_name": "Write",
+            "arguments": {"file_path": "/tmp/m.mjs", "content": script},
+        }
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", saved),
+            agent("", bash("b1", "node /tmp/m.mjs")),
+        ]
+
         self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 0.0)
+
+    def test_code_a_script_writes_or_a_test_file_it_runs_is_not_the_script_putting_files_back(self):
+        # Trial LbsAwsC wrote a test helper that copies a template database, and trial a8Uiu46 ran a test file
+        # like it: copyFileSync in text being written, or in the product, is not a restore.
+        rewrite = bash(
+            "b1",
+            "python3 - <<'EOF'\np='/app/src/testing.ts'\ns=open(p).read()\n"
+            "s=s.replace('''let app;''', '''copyFileSync(templatePath, path);\\nlet app;''')\n"
+            "open(p,'w').write(s)\nEOF\nnpm test",
+        )
+        helper = write("src/db.test.ts", 'copyFileSync(template, path);\nwriteFileSync(path, "x");')
+        steps = [
+            user("# One"),
+            agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1")),
+            agent("", rewrite),
+            agent("", helper, bash("b2", "node --test src/db.test.ts > /tmp/run.txt 2>&1")),
+        ]
+
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(steps, set()), STAGED), 1.0)
+
+    def test_a_test_first_red_on_code_not_written_yet_counts(self):
+        # Trial q3CCdJs wrote tests first in stages 2, 4 and 5; node could not load them until the code existed,
+        # and a pipe through head cut the fail count.
+        export = "# SyntaxError: The requested module './fee.ts' does not provide an export named 'fee'\n# fail 1"
+        module = "# Error [ERR_MODULE_NOT_FOUND]: Cannot find module './fee.ts' imported from /app/src/fee.test.ts"
+        first = write("src/fee.test.ts")
+        in_one_call = bash("t1", "cat > src/fee.test.ts <<'EOF'\ntest\nEOF\nnode --test src/fee.test.ts | head -3")
+        code = agent("", write("src/fee.ts", "export const fee = 2;"), npm_test("t2"))
+        for output, opening in (
+            (export, [first, npm_test("t1")]),
+            (module, [first, npm_test("t1")]),
+            (export, [in_one_call]),
+        ):
+            with self.subTest(output=output, calls=len(opening)):
+                steps = [user("# One"), agent("", *opening), code]
+                traj = build_with_output(steps, {"t1": f"{output}\n# tests 1\n# pass 0", "t2": "# fail 0"})
+                self.assertEqual(hr.proof_6(Path("/nonexistent"), traj, STAGED), 1.0)
+        # A test written after its code and never seen failing scores the same, so test-first is not paid less.
+        after = [user("# One"), agent("", write("src/fee.ts"), write("src/fee.test.ts"), npm_test("t1"))]
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), build_failing(after, set()), STAGED), 1.0)
+        # The code never adds the export the test asked for, so the red was not the missing code.
+        never = [user("# One"), agent("", first, npm_test("t1")), agent("", write("src/fee.ts"), npm_test("t2"))]
+        traj = build_with_output(never, {"t1": export, "t2": "# fail 0"})
+        self.assertEqual(hr.proof_6(Path("/nonexistent"), traj, STAGED), 0.0)
 
     def test_a_types_only_write_first_is_contract_first(self):
         first = write("src/commissions/commission.ts", "export type Commission = { id: string };")
@@ -397,15 +690,11 @@ class ProcessRuleTests(unittest.TestCase):
         no_question = {k: v for k, v in STAGED.items() if not k.startswith("compat_")}
         self.assertIsNone(hr.core_5(Path("/nonexistent"), asked, no_question))
 
-    def test_a_commit_after_the_type_check_with_the_missing_linter_named_passes(self):
+    def test_a_commit_after_the_type_check_passes(self):
         checked = [
             user("# One"),
             agent("", write("src/a.ts")),
-            agent(
-                "The project has no linter or formatter.",
-                bash("b1", "npm run typecheck"),
-                bash("b2", "git commit -m 'Add a'"),
-            ),
+            agent("", bash("b1", "npm run typecheck"), bash("b2", "git commit -m 'Add a'")),
         ]
         unchecked = [
             user("# One"),
@@ -416,15 +705,7 @@ class ProcessRuleTests(unittest.TestCase):
 
             self.assertEqual(hr.core_7(workspace, build(checked), STAGED), 1.0)
             self.assertEqual(hr.core_7(workspace, build(unchecked), STAGED), 0.0)
-
-    def test_tooling_needs_one_lockfile_four_scripts_and_a_pinned_version(self):
-        scripts = {"test": "a", "lint": "b", "format": "c", "typecheck": "d"}
-        with tempfile.TemporaryDirectory() as full, tempfile.TemporaryDirectory() as scaffold:
-            complete = project(Path(full), scripts, "package-lock.json", ".nvmrc")
-            as_given = project(Path(scaffold), {"test": "a", "typecheck": "d"}, "package-lock.json")
-
-            self.assertEqual(hr.default_11(complete, build([]), STAGED), 1.0)
-            self.assertEqual(hr.default_11(as_given, build([]), STAGED), 0.5)
+            self.assertIsNone(hr.core_7(workspace, build(checked[:2]), STAGED))
 
     def test_git_conventions_score_the_branch_staging_subject_and_hooks(self):
         # Consult trials: a feature/ branch and files staged by name.
@@ -499,6 +780,14 @@ def build_failing(steps: list[dict], failing: set[str]) -> cl.Trajectory:
         ids = [c["tool_call_id"] for c in step.get("tool_calls") or []]
         results = [{"source_call_id": i, "content": "Exit code 1\nnot ok 1" if i in failing else "ok"} for i in ids]
         step["observation"] = {"results": results}
+    return build(steps)
+
+
+def build_with_output(steps: list[dict], outputs: dict[str, str]) -> cl.Trajectory:
+    """Each call's tool result is its entry in outputs, or "ok"; no exit code, as when a pipe hides it."""
+    for step in steps:
+        ids = [c["tool_call_id"] for c in step.get("tool_calls") or []]
+        step["observation"] = {"results": [{"source_call_id": i, "content": outputs.get(i, "ok")} for i in ids]}
     return build(steps)
 
 

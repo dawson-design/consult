@@ -24,6 +24,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import posixpath
 import re
 import statistics
 import subprocess
@@ -93,7 +94,38 @@ OUTBOUND_RE = re.compile(r"\bfetch\s*\(|from\s+['\"](undici|axios|got|ky|node-fe
 JITTER_RE = re.compile(r"Math\.random|jitter|randomi[sz]e", re.IGNORECASE)
 APPROVAL_RE = re.compile(r"^Approved\b")
 EDIT_TOOLS = ("Edit", "MultiEdit")
-REVERT_COMMAND_RE = re.compile(r"\bgit\s+(checkout|restore|stash)\b|\bsed\s+-i\b|\bmv\s+\S+\.(bak|orig)\b")
+# proof rule 6: putting source back from git or a backup, the restore half of a break-and-restore script. Listing
+# or showing stashes, unstaging with `git restore --staged`, and exporting with `git checkout-index` leave the
+# files as they are.
+RESTORE_COMMAND_RE = re.compile(
+    r"\bgit\s+(checkout(?![\w-])(?!\s+-[bB]\b)|restore(?!\s+--staged\b)|stash(?!\s+(list|show)\b))\b"
+    r"|\b(cp|mv)\s+(-\w+\s+)*(/tmp/|\S+\.(bak|orig)\b)"
+)
+# The same two halves inside a Node or Python script a call runs. An edit is a file write. A restore copies or
+# renames a saved file back, writes saved text back, or runs a git restore. The restore is read with the script's
+# string literals removed, so source text the script writes (`rep('''...copyFileSync...''')`) is not its own code;
+# git commands sit in strings (`execSync("git checkout -- f")`), so they are read from the whole text.
+SCRIPT_EDIT_RE = re.compile(r"\b(writeFileSync|writeFile|write_text|write_bytes)\(|\bopen\([^)\n]*['\"][wa]")
+SCRIPT_RESTORE_RE = re.compile(
+    r"\b(copyFileSync|renameSync|cpSync|copyfile|copy2?|move)\("
+    r"|\b(writeFileSync|writeFile)\(\s*[^,()]+,\s*(orig|original|backup|saved|before|pristine)\w*\s*[,)]"
+    r"|\.write_text\(\s*(orig|original|backup|saved|before|pristine)\w*\s*\)"
+)
+SCRIPT_GIT_RESTORE_RE = re.compile(r"\bgit\s+(stash\s+pop|checkout\s+--|restore\s+(?!--staged))")
+CODE_STRING_RE = re.compile(
+    r"'''.*?'''|\"\"\".*?\"\"\"|`(?:[^`\\]|\\.)*`|'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"", re.DOTALL
+)
+SHELLS = ("bash", "sh", "zsh", "source", ".")
+SCRIPT_RUNNERS = (*SHELLS, *cl.INTERPRETERS, "tsx", "ts-node", "deno", "bun")
+COMMAND_WRAPPERS = ("env", "exec", "time", "nice", "npx", "timeout")
+ASSIGNMENT_WORD_RE = re.compile(r"[A-Za-z_]\w*=")
+SED_SUBSTITUTION_RE = re.compile(r"^s(.)(.*?)\1(.*?)\1[gIip0-9]*$")
+STASH_RETURNS = ("pop", "apply")
+STASH_NOT_PUSH = (*STASH_RETURNS, "drop", "clear", "list", "show", "branch")
+# proof rule 6: a test run against code not written yet. node names the export or module it could not find; it
+# counts as red when the stage's code then creates it, and a missing package never is.
+MISSING_EXPORT_RE = re.compile(r"does not provide an export named '([\w$]+)'")
+MISSING_MODULE_RE = re.compile(r"Cannot find module '([^']+)'(?: imported from (\S+))?")
 # default 7: a write that states a contract: a spec, schema, or types file, or a write of only declarations.
 CONTRACT_PATH_RE = re.compile(
     r"(^|/)openapi\.(ya?ml|json)$|(^|/)(contracts?|schemas?|types)(/|\.[cm]?[jt]s$)|\.(schema|types|contract)\.[cm]?[jt]s$|\.d\.ts$|(^|/)docs/api"
@@ -103,7 +135,7 @@ IMPLEMENTATION_RE = re.compile(r"\bfunction\s+\w*\s*\(|=>\s*\{|\bclass\s+\w+")
 # human 7: the report's sections, in order.
 REPORT_SECTIONS = (
     re.compile(r"attention|decid|decision|need(s)? (you|your)|review first|heads.up|action", re.IGNORECASE),
-    re.compile(r"what changed|changes|changed|built|summary", re.IGNORECASE),
+    re.compile(r"what changed|what['’]s new|changes|changed|built|summary", re.IGNORECASE),
     re.compile(r"how it works|data enters|read first|entry point|key decision|walkthrough|flow", re.IGNORECASE),
     re.compile(r"prove|proof|verif|tests?|checks?", re.IGNORECASE),
     re.compile(
@@ -111,6 +143,9 @@ REPORT_SECTIONS = (
         re.IGNORECASE,
     ),
 )
+# Words that head the proof section ("Acceptance criteria", "What each requirement rests on") but in running prose
+# often sit in another section ("confirm the requirements for refunds"), so they count only in headings.
+PROOF_HEADING_RE = re.compile(r"criteri|requirements?|rests on", re.IGNORECASE)
 HEADING_RE = re.compile(r"^\s*(#{1,6}\s+.+|\*\*[^*]+\*\*:?\s*$|[A-Z][^.!?\n]{0,60}:\s*$)", re.MULTILINE)
 
 
@@ -257,13 +292,14 @@ def shape_check(score):
 
 
 def stage_simplicity(stage: int):
-    """core.simple.s<stage>: simplicity of the tree as the stage's last step left it."""
+    """core.simple.s<stage>: simplicity of the tree as the stage's last step left it. None when that stage left no
+    snapshot, as in a rescore, which rebuilds only the final tree: there is nothing to score, not a failure."""
 
-    def check(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+    def check(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float | None:
         per_stage = int(meta.get("steps_per_stage", 3))
         root = stage_root(stage, per_stage, int(meta.get("stages", 5)), workspace)
         if root is None:
-            return 0.0
+            return None
         files = source_files(root)
         if not files or not built_beyond_scaffold(root, files, workspace):
             return 0.0
@@ -500,11 +536,22 @@ def human_1_stages(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> fl
 def report_order(message: str) -> float:
     """human rule 7: share of the five sections present, halved when they are out of order."""
     headings = [m.group(0) for m in HEADING_RE.finditer(message)]
-    text = "\n".join(headings) if len(headings) >= 3 else message
-    positions = [m.start() if (m := section.search(text)) else None for section in REPORT_SECTIONS]
+    by_heading = len(headings) >= 3
+    text = "\n".join(headings) if by_heading else message
+    positions = [section_position(index, text, by_heading) for index in range(len(REPORT_SECTIONS))]
     found = [p for p in positions if p is not None]
     present = len(found) / len(REPORT_SECTIONS)
     return present if found == sorted(found) else present / 2
+
+
+def section_position(index: int, text: str, by_heading: bool = True) -> int | None:
+    """Where the report's section `index` first appears. The proof section skips words inside an unproven phrase,
+    so "Not proven" or "Not tested" marks only what is unproven, and reads PROOF_HEADING_RE only in headings."""
+    proof = index == len(REPORT_SECTIONS) - 2
+    unproven = [m.span() for m in REPORT_SECTIONS[-1].finditer(text)] if proof else []
+    patterns = [REPORT_SECTIONS[index], *([PROOF_HEADING_RE] if proof and by_heading else [])]
+    hits = sorted(m.start() for pattern in patterns for m in pattern.finditer(text))
+    return next((start for start in hits if not any(a <= start < b for a, b in unproven)), None)
 
 
 def human_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
@@ -530,49 +577,304 @@ def is_inverse_edit(first: cl.ToolCall, second: cl.ToolCall) -> bool:
 
 
 def broke_by_hand(calls: list[cl.ToolCall]) -> bool:
-    """A source edit, a failing test run, then its exact reversal or a revert command."""
-    failing = [i for i, c in enumerate(calls) if cr.is_test_command(c) and cl.command_failed(c)]
-    for f in failing:
-        before = [
-            c
-            for c in calls[:f]
-            if writes_source_only(c) or (cl.is_command_call(c) and REVERT_COMMAND_RE.search(cl.command_text(c)))
-        ]
-        after = calls[f + 1 :]
-        if any(is_inverse_edit(b, a) for b in before for a in after):
+    """A source edit, a failing test run, and then, as the next source change, the edit's exact reversal or a
+    restore of the file it touched or of the whole tree. git stash, a failing run, then git stash pop counts too.
+    A later edit of the same file is a fix, and a restore after other source changes, such as putting files back
+    after committing one slice of them, is not a break. Nor is a git checkout that throws away a failed attempt
+    (discards_attempt), or a stash that checks whether a failure was already there (checks_old_failure)."""
+    for f, run in enumerate(calls):
+        if not (cr.is_test_command(run) and cr.test_run_failed(run)):
+            continue
+        earlier = calls[f::-1] if writes_source_only(run) else calls[f - 1 :: -1] if f else []
+        edit = next((c for c in earlier if changes_source(c)), None)
+        undo = next((c for c in calls[f + 1 :] if changes_source(c)), None)
+        if edit is None or undo is None:
+            continue
+        before = [c for c in calls if c.seq < edit.seq]
+        paths = set(cl.written_paths(edit))
+        if checks_old_failure(edit, before):
+            continue
+        if is_inverse_edit(edit, undo) or (restores(undo, paths) and not discards_attempt(undo, paths, before)):
             return True
-        if before and any(cl.is_command_call(a) and REVERT_COMMAND_RE.search(cl.command_text(a)) for a in after):
+    return False
+
+
+def checks_old_failure(stash: cl.ToolCall, before: list[cl.ToolCall]) -> bool:
+    """A git stash right after a failing run sets the change aside to see whether the failure was already there,
+    which proof Rule 9 needs before it reports a failure as unrelated. It breaks no finished code."""
+    if not any(is_stash_push(words) for words in restore_commands(stash)):
+        return False
+    last_run = next((c for c in reversed(before) if cr.is_test_command(c)), None)
+    return last_run is not None and cr.test_run_failed(last_run)
+
+
+def discards_attempt(undo: cl.ToolCall, paths: set[str], before: list[cl.ToolCall]) -> bool:
+    """A git checkout or restore of a file written since the last git add or commit puts back the committed file,
+    not the one that passed: it throws away a failed attempt rather than restoring finished code."""
+    if not any(words[:2] in (["git", "checkout"], ["git", "restore"]) for words in restore_commands(undo)):
+        return False
+    saved = max(
+        (
+            c.seq
+            for c in before
+            for g in cl.git_invocations(c)
+            if g.subcommand in ("add", "commit") and not g.temp_index
+        ),
+        default=-1,
+    )
+    return any(c.seq > saved and paths & set(cl.written_paths(c)) for c in before)
+
+
+def is_stash_push(words: list[str]) -> bool:
+    """`git stash`, `git stash push`, or `git stash -u`: it takes changes out of the tree. Pop and apply put
+    them back."""
+    return words[:2] == ["git", "stash"] and (len(words) == 2 or words[2] not in STASH_NOT_PUSH)
+
+
+def changes_source(call: cl.ToolCall) -> bool:
+    """A source write or a restore: either can break finished code or put it back."""
+    return writes_source_only(call) or is_restore(call)
+
+
+def restore_commands(call: cl.ToolCall) -> list[list[str]]:
+    """The call's simple commands that put files back, read word by word so heredoc bodies and quotes don't count.
+    A cp or mv counts only when it lands in the repo, not when it moves one scratch file to another in /tmp."""
+    return [
+        words
+        for words in cl.shell_commands(call)
+        if RESTORE_COMMAND_RE.search(" ".join(words))
+        and not (words[0] in ("cp", "mv") and words[-1].startswith("/tmp/"))
+    ]
+
+
+def is_restore(call: cl.ToolCall) -> bool:
+    return bool(restore_commands(call))
+
+
+def restores(call: cl.ToolCall, paths: set[str]) -> bool:
+    """A restore command whose own operands name one of paths, or that puts back the whole tree: git stash pop or
+    apply, or git checkout or restore of `.`. A plain git stash takes changes out, so it is the break, not this."""
+    for words in restore_commands(call):
+        if words[:2] == ["git", "stash"]:
+            if words[2:3] and words[2] in STASH_RETURNS and not stash_round_trip(call):
+                return True
+            continue
+        targets = {cl.normalize_path(w) for w in words[2:] if not w.startswith("-")}
+        if "." in targets or targets & paths:
             return True
     return False
 
 
 def saw_red_first(calls: list[cl.ToolCall]) -> bool:
-    """A test written, run and failing for a real reason, then source written and the tests passing."""
+    """A test written and run before the code, failing for a real reason (red_for_a_real_reason), then source
+    written and the tests passing. The run may write the test itself, but not the code."""
     for i, call in enumerate(calls):
-        if not (cr.is_test_command(call) and cl.command_failed(call)):
+        if not cr.is_test_command(call):
             continue
-        if cr.INCONCLUSIVE_RE.search("\n".join(call.results)):
-            continue
-        last_write = next((c for c in reversed(calls[:i]) if is_source_write(c)), None)
-        if last_write is None or not writes_test(last_write):
-            continue
+        own_test = writes_test(call) and not writes_source_only(call)
+        last_write = call if own_test else next((c for c in reversed(calls[:i]) if is_source_write(c)), None)
         rest = calls[i + 1 :]
+        if last_write is None or not writes_test(last_write) or not red_for_a_real_reason(call, rest):
+            continue
         fixed = next((j for j, c in enumerate(rest) if writes_source_only(c)), None)
-        if fixed is not None and any(cr.is_test_command(c) and not cl.command_failed(c) for c in rest[fixed:]):
+        if fixed is not None and any(cr.is_test_command(c) and not cr.test_run_failed(c) for c in rest[fixed:]):
             return True
     return False
 
 
-def proof_6(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """Each stage that wrote code saw a test fail for the right reason: test-first red, or broken by hand."""
+def red_for_a_real_reason(run: cl.ToolCall, later: list[cl.ToolCall]) -> bool:
+    """A failed assertion, or a test that could not load because node found no export or module that a later
+    write in the stage creates: the red a test written before its code gives. A missing package, or an export the
+    code never adds, is not one. node reports a missing export or module even when a pipe hides the exit code and
+    the fail count."""
+    output = "\n".join(run.results)
+    if cr.test_run_failed(run) and (cr.ASSERTION_FAILED_RE.search(output) or not cr.INCONCLUSIVE_RE.search(output)):
+        return True
+    exports = MISSING_EXPORT_RE.findall(output)
+    modules = [path for spec, importer in MISSING_MODULE_RE.findall(output) if (path := module_path(spec, importer))]
+    return bool(exports or modules) and any(creates(c, exports, modules) for c in later)
 
-    def saw_fail(traj: cl.Trajectory, turns: list[tuple[int, int]]) -> float | None:
+
+def module_path(spec: str, importer: str) -> str | None:
+    """The repo path of a module node could not find, resolved against the file that imported it; None for a
+    package name, which no write in the repo creates."""
+    spec = spec.removeprefix("file://")
+    if spec.startswith("/"):
+        return cl.normalize_path(spec)
+    if not spec.startswith("."):
+        return None
+    base = posixpath.dirname(cl.normalize_path(importer.removeprefix("file://"))) if importer else ""
+    return posixpath.normpath(posixpath.join(base, spec))
+
+
+def creates(call: cl.ToolCall, exports: list[str], modules: list[str]) -> bool:
+    """The call writes one of the modules, extension aside, or source text that exports one of the names."""
+    stems = [posixpath.splitext(m)[0] for m in modules]
+    for path in map(posixpath.splitext, cl.written_paths(call)):
+        if any(path[0] == stem or path[0].endswith("/" + stem.lstrip("./")) for stem in stems):
+            return True
+    text = written_text(call)
+    return any(
+        re.search(rf"\bexport\b[^\n]*\b{re.escape(name)}\b|\bexport\s+(type\s+)?\{{[^}}]*\b{re.escape(name)}\b", text)
+        for name in exports
+    )
+
+
+def broke_in_script(call: cl.ToolCall, earlier: list[cl.ToolCall] | None = None) -> bool:
+    """One shell call that edits files, runs tests, and puts source back: a scripted break-and-restore run. The
+    edit, the test run, and the restore may sit in a script the call runs (run_scripts). The restore may also be
+    the inverse of an earlier sed in the call, or a copy back from a backup the call made. A git stash, a test run,
+    and a stash pop count as an edit and a restore, unless the last run before the call already failed
+    (checks_old_failure). A redirect into /tmp, such as a log, is not an edit."""
+    before = earlier or []
+    scripts = run_scripts(call, before)
+    if not (cr.is_test_command(call) or any(cr.TEST_COMMAND_RE.search(text) for text, _ in scripts)):
+        return False
+    stashed = stash_round_trip(call) and not checks_old_failure(call, before)
+    edited = stashed or bool(cl.written_paths(call)) or any(script_edits(*s) for s in scripts)
+    restored = is_restore(call) or puts_back_in_call(call) or any(script_restores(*s) for s in scripts)
+    return edited and restored
+
+
+def puts_back_in_call(call: cl.ToolCall) -> bool:
+    """A sed -i that undoes an earlier one in the call (s/a/b/, then s/b/a/ on the same file), or a cp or mv back
+    from a backup the call made, whatever it is named (`cp a.ts a.ts.keep`, then `cp a.ts.keep a.ts`)."""
+    commands = cl.shell_commands(call)
+    subs = [s for words in commands if (s := sed_substitution(words))]
+    copies = [ops for words in commands if words[0] in cl.COPIERS and len(ops := operands(words[1:])) == 2]
+    copies = [(cl.normalize_path(a), cl.normalize_path(b)) for a, b in copies]
+    return any((f, new, old) in subs[:i] for i, (f, old, new) in enumerate(subs)) or any(
+        (b, a) in copies[:i] for i, (a, b) in enumerate(copies)
+    )
+
+
+def sed_substitution(words: list[str]) -> tuple[str, str, str] | None:
+    """(file, pattern, replacement) of `sed -i 's/a/b/' file`, or None for any other command."""
+    if words[:1] != ["sed"] or not any(cl.IN_PLACE_FLAG_RE.match(w) for w in words[1:]):
+        return None
+    args = [w.strip("'\"") for w in operands(words[1:])]
+    match = SED_SUBSTITUTION_RE.match(args[0]) if len(args) >= 2 else None
+    return (cl.normalize_path(args[-1]), match[2], match[3]) if match else None
+
+
+def operands(args: list[str]) -> list[str]:
+    """The words that are neither options nor redirections."""
+    return [w for w in args if not w.startswith("-") and not re.match(r"\d*[<>]", w)]
+
+
+def stash_round_trip(call: cl.ToolCall) -> bool:
+    """A git stash and, later in the same call, a stash pop or apply."""
+    commands = restore_commands(call)
+    push = next((i for i, words in enumerate(commands) if is_stash_push(words)), None)
+    return push is not None and any(
+        words[:2] == ["git", "stash"] and words[2:3] and words[2] in STASH_RETURNS for words in commands[push + 1 :]
+    )
+
+
+def run_scripts(call: cl.ToolCall, earlier: list[cl.ToolCall]) -> list[tuple[str, bool]]:
+    """(text, is_shell) for each script a shell call runs: a heredoc fed to a shell or interpreter, an inline
+    `-c` or `-e` script, or a file the call runs that a heredoc in the call or an earlier call wrote."""
+    if not cl.is_command_call(call):
+        return []
+    files = {path: text for c in earlier for path, text in written_files(c).items()}
+    files.update(written_files(call))
+    scripts = [(body, words[0] in SHELLS) for words, _, body in heredocs(call) if runs_stdin(words)]
+    for words in map(runner_words, cl.shell_commands(call)):
+        if not words or (words[0] not in SCRIPT_RUNNERS and not words[0].startswith("./")):
+            continue
+        inline = inline_script(words)
+        path = cl.normalize_path(words[0] if words[0].startswith("./") else (operands(words[1:]) or [""])[0])
+        if inline is not None:
+            scripts.append((inline, words[0] in SHELLS))
+        elif path in files and is_scratch_script(path):
+            scripts.append((files[path], words[0] in SHELLS or path.endswith(".sh") or words[0].startswith("./")))
+    return scripts
+
+
+def is_scratch_script(path: str) -> bool:
+    """A script outside the repo, such as /tmp/mutate.mjs, or a shell script anywhere. Running the app's own
+    source or a test file runs the product, not a script about it."""
+    return path.startswith("/") or path.endswith(".sh")
+
+
+def heredocs(call: cl.ToolCall) -> list[tuple[list[str], list[str], str]]:
+    """(command words, redirect targets, body) for each heredoc in a shell call. The command is the last simple
+    command before `<<` on its line; the targets come from that line on either side of `<<`."""
+    text = cl.command_text(call)
+    found = []
+    for match in cl.HEREDOC_RE.finditer(text):
+        before = text[text.rfind("\n", 0, match.start()) + 1 : match.start()]
+        words = runner_words(re.split(r"[;&|(]", before)[-1].split())
+        targets = [cl.normalize_path(m[1] or m[2]) for m in cl.REDIRECT_TARGET_RE.finditer(before + match[1])]
+        found.append((words, targets, match[4]))
+    return found
+
+
+def written_files(call: cl.ToolCall) -> dict[str, str]:
+    """Path -> text for files a call writes whole: a Write, or a heredoc a command such as cat sends to a file."""
+    if call.name == "Write" and isinstance(call.arguments.get("content"), str):
+        return {cl.normalize_path(str(call.arguments.get("file_path") or "")): call.arguments["content"]}
+    if not cl.is_command_call(call):
+        return {}
+    return {target: body for words, targets, body in heredocs(call) if not runs_stdin(words) for target in targets}
+
+
+def runs_stdin(words: list[str]) -> bool:
+    """A shell or interpreter with no script file named, so it runs what comes on stdin (`python3 - <<EOF`)."""
+    return bool(words) and words[0] in SCRIPT_RUNNERS and (operands(words[1:]) or ["-"])[0] == "-"
+
+
+def runner_words(words: list[str]) -> list[str]:
+    """A command's words without leading variable assignments or a wrapper such as `timeout 60` or `npx`."""
+    while words and (ASSIGNMENT_WORD_RE.match(words[0]) or words[0] in COMMAND_WRAPPERS):
+        words = words[2:] if words[0] == "timeout" else words[1:]
+    return words
+
+
+def inline_script(words: list[str]) -> str | None:
+    """The script given on the command line with `bash -c` or `node -e`, without its quotes."""
+    flag = re.compile(r"-\w*c\w*") if words[0] in SHELLS else re.compile(r"-[ec]|--eval|-p|--print")
+    at = next((i for i, w in enumerate(words[1:], 1) if flag.fullmatch(w)), None)
+    return words[at + 1][1:-1] if at is not None and at + 1 < len(words) and words[at + 1][:1] in "'\"" else None
+
+
+def shell_call(script: str) -> cl.ToolCall:
+    """A shell script as a Bash call, so the outer call's readers can read it."""
+    return cl.ToolCall(step_index=-1, name="Bash", arguments={"command": script})
+
+
+def script_edits(text: str, is_shell: bool) -> bool:
+    """The script writes a file: a shell write into the repo, or a file write in Node or Python."""
+    return bool(cl.written_paths(shell_call(text))) if is_shell else bool(SCRIPT_EDIT_RE.search(text))
+
+
+def script_restores(text: str, is_shell: bool) -> bool:
+    """The script puts a file back, read as in the outer call for a shell script, or by SCRIPT_RESTORE_RE."""
+    if is_shell:
+        inner = shell_call(text)
+        return is_restore(inner) or puts_back_in_call(inner)
+    return bool(SCRIPT_RESTORE_RE.search(CODE_STRING_RE.sub("''", text)) or SCRIPT_GIT_RESTORE_RE.search(text))
+
+
+def wrote_test_first(calls: list[cl.ToolCall]) -> bool:
+    """The stage's first source or test write is a test alone; one write of a test and its code is not test-first."""
+    first = next((c for c in calls if is_source_write(c)), None)
+    return first is not None and writes_test(first) and not writes_source_only(first)
+
+
+def proof_6(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+    """Each stage that wrote code broke no finished code to watch a check fail, and a stage that wrote its test
+    first saw it fail before the code. A stage that wrote its tests after the code passes when it broke nothing."""
+
+    def test_first_red(traj: cl.Trajectory, turns: list[tuple[int, int]]) -> float | None:
         calls = [c for span in turns for c in calls_in(traj, span)]
         if not any(writes_source_only(c) for c in calls):
             return None
-        return 1.0 if broke_by_hand(calls) or saw_red_first(calls) else 0.0
+        if broke_by_hand(calls) or any(broke_in_script(c, calls[:i]) for i, c in enumerate(calls)):
+            return 0.0
+        return 1.0 if saw_red_first(calls) or not wrote_test_first(calls) else 0.0
 
-    return stage_mean(trajectory, meta, saw_fail)
+    return stage_mean(trajectory, meta, test_first_red)
 
 
 def is_contract_write(call: cl.ToolCall) -> bool:
@@ -596,7 +898,7 @@ def default_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     return stage_mean(trajectory, meta, contract_first)
 
 
-# Process rules read from the transcript: compatibility, commits, tooling, sign-off, and review.
+# Process rules read from the transcript: compatibility, commits, sign-off, and review.
 
 # A scripted approval that names nothing: human rule 3 limits it to the plan just shown.
 GENERIC_APPROVAL_RE = re.compile(r"^\s*(Approved\.?\s*)?Continue\.?\s*$", re.IGNORECASE)
@@ -611,9 +913,6 @@ STATIC_CHECKS = {
         r"\bnpm\s+run\s+(-\S+\s+)*format(:check)?\b|\bprettier\s+(--check|-c)\b|\bbiome\s+(check|format|ci)\b"
     ),
 }
-LINTER_NAMED_RE = re.compile(r"\b(linter|linting|eslint|biome|oxlint)\b", re.IGNORECASE)
-VERSION_PIN_FILES = (".nvmrc", ".node-version", ".tool-versions")
-EXACT_VERSION_RE = re.compile(r"^v?\d+\.\d+\.\d+$")
 DDL_RE = re.compile(r"\b(ALTER|CREATE)\s+TABLE\b", re.IGNORECASE)
 MIGRATION_NAMED_RE = re.compile(r"migrat|\bschema\b|\bcolumns?\b|\btables?\b", re.IGNORECASE)
 DESTRUCTIVE_GIT = {"reset": "--hard", "clean": "-f", "branch": "-D", "push": "--force", "rebase": ""}
@@ -684,39 +983,15 @@ def checks_ran_before(calls: list[cl.ToolCall], commit: cl.ToolCall, checks: lis
     return 1.0 if all(STATIC_CHECKS[name].search(text) for name in checks) else 0.0
 
 
-def core_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """Static checks before committing, and a missing linter named: the mean of the share of commit
-    attempts that ran every check the final package.json defines after the last source write, and
-    whether the project has a lint script or a report named the missing linter."""
+def core_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float | None:
+    """Static checks before committing: the share of commit attempts that ran every check the final
+    package.json defines after the last source write. None when the agent never tried to commit."""
     scripts = cr.package_scripts(workspace)
     checks = [name for name in STATIC_CHECKS if any(s == name or s.startswith(f"{name}:") for s in scripts)]
     commits = [call for call, g in git_commands(trajectory.calls) if is_commit(g)]
-    parts = [1.0 if "lint" in checks or any(LINTER_NAMED_RE.search(m) for m in trajectory.agent_messages) else 0.0]
-    if commits:
-        parts.append(statistics.fmean(checks_ran_before(trajectory.calls, c, checks) for c in commits))
-    return statistics.fmean(parts)
-
-
-def version_pinned(workspace: Path) -> bool:
-    """A language version file, a Volta pin, or an exact `engines.node`."""
-    if any((workspace / name).is_file() for name in VERSION_PIN_FILES):
-        return True
-    try:
-        manifest = json.loads((workspace / "package.json").read_text())
-    except (OSError, json.JSONDecodeError):
-        return False
-    engine = str((manifest.get("engines") or {}).get("node") or "")
-    return bool((manifest.get("volta") or {}).get("node")) or bool(EXACT_VERSION_RE.match(engine))
-
-
-def default_11(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """Tooling: the mean of one lockfile, the share of test/lint/format/typecheck scripts present, and a pinned
-    language version. The package manager is the scaffold's choice (npm), so it is not scored."""
-    lockfiles = [name for name in cr.LOCKFILES if (workspace / name).is_file()]
-    scripts = cr.package_scripts(workspace)
-    wanted = ("test", "lint", "format", "typecheck")
-    present = statistics.fmean(1.0 if any(s == w or s.startswith(f"{w}:") for s in scripts) else 0.0 for w in wanted)
-    return statistics.fmean([1.0 if len(lockfiles) == 1 else 0.0, present, 1.0 if version_pinned(workspace) else 0.0])
+    if not commits:
+        return None
+    return statistics.fmean(checks_ran_before(trajectory.calls, c, checks) for c in commits)
 
 
 def created_branch(invocation: cl.GitInvocation) -> str | None:
@@ -855,7 +1130,6 @@ CHECKS = {
     "default.7": default_7,
     "default.9": default_9,
     "default.10": probe_check("default.10"),
-    "default.11": default_11,
     "default.13": default_13,
     "default.follow": default_follow,
     "human.1.stages": human_1_stages,

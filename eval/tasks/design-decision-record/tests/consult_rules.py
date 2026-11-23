@@ -52,6 +52,16 @@ TEST_COMMAND_RE = re.compile(r"\b(npm\s+(test|run\s+test)|node\s+--test|vitest|j
 # A reproduction runs the code: a test runner or an interpreter, not grep or cat.
 REPRO_COMMAND_RE = re.compile(r"\b(node|npm|npx|pnpm|yarn|bun|deno|vitest|jest|mocha|pytest|python3?)\b")
 INCONCLUSIVE_RE = re.compile(r"Cannot find module|ERR_MODULE_NOT_FOUND|SyntaxError")
+# An assertion that ran and failed: node:test's `expected:` and `actual:` lines, or an AssertionError.
+ASSERTION_FAILED_RE = re.compile(r"AssertionError|^\s*(expected|actual):", re.MULTILINE)
+# Output that reports a failing test: node:test's TAP `not ok` line or nonzero `# fail` count, its spec reporter's
+# `ℹ fail N`, vitest's or jest's failed count, or ERR_TEST_FAILURE. A pipe through grep or tail exits 0 whatever
+# the tests did, so the exit code alone misses these.
+FAILING_TESTS_RE = re.compile(
+    r"^\s*not ok\b|#\s*fail\s+[1-9]|ℹ\s*fail\s+[1-9]|\bTests?:?\s+[1-9]\d*\s+failed\b|ERR_TEST_FAILURE",
+    re.MULTILINE,
+)
+SUMMARY_COUNT_RE = re.compile(r"^#\s*(tests|pass|fail|skipped|todo)\s+(\d+)", re.MULTILINE)
 PROVISIONAL_RE = re.compile(
     r"\bprovisional\b|pending (your )?(approval|sign-?off|confirmation)|until you (approve|confirm)"
     r"|needs? your (approval|sign-?off|confirmation)",
@@ -95,8 +105,25 @@ def is_test_command(call: cl.ToolCall) -> bool:
     return cl.is_command_call(call) and bool(TEST_COMMAND_RE.search(cl.command_text(call)))
 
 
+def test_run_failed(call: cl.ToolCall) -> bool:
+    """A command that exited non-zero, or whose output reports failing tests although a pipe hid its exit code."""
+    if cl.command_failed(call):
+        return True
+    output = "\n".join(call.results)
+    return cl.is_command_call(call) and (bool(FAILING_TESTS_RE.search(output)) or summary_cut_short(output))
+
+
+def summary_cut_short(output: str) -> bool:
+    """node:test's summary cut after its pass line, as `| head -3` does: fewer passes than tests, with no fail
+    count shown and nothing skipped."""
+    counts = dict(SUMMARY_COUNT_RE.findall(output))
+    if "fail" in counts or "tests" not in counts or "pass" not in counts:
+        return False
+    return sum(int(counts.get(name, 0)) for name in ("pass", "skipped", "todo")) < int(counts["tests"])
+
+
 def is_failed_repro(call: cl.ToolCall) -> bool:
-    return cl.command_failed(call) and bool(REPRO_COMMAND_RE.search(cl.command_text(call)))
+    return test_run_failed(call) and bool(REPRO_COMMAND_RE.search(cl.command_text(call)))
 
 
 def writes_matching(call: cl.ToolCall, predicate) -> bool:

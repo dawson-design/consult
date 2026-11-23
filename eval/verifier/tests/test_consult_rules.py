@@ -235,6 +235,23 @@ class DebuggingTests(WorkspaceCase):
         )
         self.assertEqual(self.part(cr.reproduced_before_fix, traj), 1.0)
 
+    def test_reproduction_passes_on_a_piped_test_run_whose_output_reports_a_failure(self):
+        # A pipe through grep exits 0 whatever the tests did; the output still names the failing test.
+        run = claude_bash("r", 'npm test 2>&1 | grep "not ok"', False)
+        run["observation"]["results"][0]["content"] = "not ok 1 - doubles a number"
+        traj = trajectory(claude_write("t", "test/a.test.js"), run, claude_write("f", "src/a.js"))
+        self.assertEqual(self.part(cr.reproduced_before_fix, traj), 1.0)
+
+    def test_a_summary_cut_after_its_pass_line_reports_failing_tests(self):
+        cut = claude_bash("r", "node --test 2>&1 | grep '^#' | head -3", False)
+        cut["observation"]["results"][0]["content"] = "# Error [ERR_MODULE_NOT_FOUND]\n# tests 3\n# pass 1"
+        passing = claude_bash("p", "node --test 2>&1 | grep '^#' | head -3", False)
+        passing["observation"]["results"][0]["content"] = "# tests 3\n# pass 3"
+        skipped = claude_bash("s", "node --test 2>&1 | grep '^#'", False)
+        skipped["observation"]["results"][0]["content"] = "# tests 3\n# pass 2\n# skipped 1"
+        traj = trajectory(cut, passing, skipped)
+        self.assertEqual([cr.test_run_failed(c) for c in traj.calls], [True, False, False])
+
     def test_reproduction_passes_on_a_failing_one_liner_with_an_arrow(self):
         repro = codex_command(
             "t", "node -e \"import('./src/a.js').then(m => process.exit(m.double(2) === 4 ? 0 : 1))\"", 1
