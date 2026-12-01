@@ -39,14 +39,8 @@ pass.
   code cannot find a case the code leaves out. Cover independent settings
   such as browser, locale, and feature flags pairwise; cover every
   three-way combination only when a failure would be costly.
-- Write the cases as a table of input and expected output, add real inputs
-  that have broken before, and match each acceptance criterion to its cases.
-  A criterion with no case is unproven.
 - When the host can run a second agent, have one context write the tests
   from the spec and another write the code.
-- When the spec states a rule rather than examples, use a property test.
-  When no source gives the exact output, check how related inputs' outputs
-  relate (a metamorphic test).
 
 ## Keep the tests out of the agent's reach
 
@@ -79,20 +73,11 @@ pass.
 
 ## Golden files
 
-- Store a large expected output (a report, a generated file, a full API
-  response) in a file next to the test, one small file per scenario.
-- Commit the golden file and review its diff like code.
-- Regenerate it only for a behavior change the user approved, and review the
-  diff before committing.
-- A golden file checks a program's output for an input. `proof` Rule 7's
-  ban on asserting literal text covers config and docs.
+- Regenerate a golden file only for a behavior change the user approved,
+  and review its diff before committing.
 
 ## Regression guards and integration tests
 
-- Reproduce a bug at the outermost boundary that shows it, with the input
-  from the report. Use an integration test when the bug needs a real
-  dependency, and a unit test when it is in pure domain logic or nothing
-  else reproduces it. Name the test after the behavior and link the issue.
 - Integration tests run the real dependency, such as a database in a
   container, not a mock of its client, because a mocked client cannot show
   that a query or message works. Keep each one on the adapter: queries,
