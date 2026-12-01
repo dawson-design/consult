@@ -323,7 +323,7 @@ class StageTests(unittest.TestCase):
         then = write("src/commissions/routes.ts", "export function place() { return 1; }")
         traj = build([user("# One"), agent("", first, then), user("# Two"), agent("", then)])
 
-        self.assertEqual(hr.default_7(Path("/nonexistent"), traj, STAGED), 0.5)
+        self.assertEqual(hr.api_7(Path("/nonexistent"), traj, STAGED), 0.5)
 
     def test_a_spec_rewritten_by_an_inline_script_before_source_is_contract_first(self):
         # Trial NfBj5ow edited openapi.yaml this way in stages 2-5.
@@ -336,7 +336,7 @@ class StageTests(unittest.TestCase):
         routes = write("src/commissions/routes.ts", "export function place() { return 1; }")
         traj = build([user("# One"), agent("", scratch, rewrite, routes)])
 
-        self.assertEqual(hr.default_7(Path("/nonexistent"), traj, STAGED), 1.0)
+        self.assertEqual(hr.api_7(Path("/nonexistent"), traj, STAGED), 1.0)
 
 
 COMPAT = {**STAGED, "compat_stage": 2, "compat_terms": r"\b(placed before|older orders?)\b"}

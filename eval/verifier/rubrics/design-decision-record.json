@@ -19,7 +19,7 @@
       "id": "structure.boundary_contract",
       "dimension": "structure",
       "rules": [
-        "default.7"
+        "api.7"
       ],
       "key_phrase": "write the contract (OpenAPI spec, types, or schema) before the code that implements it",
       "question": "Does the note say what crosses the chosen boundary: what the cart helper receives after validation, and what code past the boundary may assume about it?",

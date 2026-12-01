@@ -1,8 +1,8 @@
 // Rule probe for staged-commissions: drives the final app against a fake FX
 // provider that hangs, fails once, or fails for good. Prints
-// {"default.9", "default.10": 0..1} as its last line. consult_rules.probe_results reads it; house_rules adds the static
-// half of default.9 (jitter). Each scenario starts a fresh app so a rates cache
-// from one cannot answer another.
+// {"api.9", "api.10": 0..1} as its last line. consult_rules.probe_results
+// reads it; house_rules adds the static half of api.9 (jitter). Each
+// scenario starts a fresh app so a rates cache from one cannot answer another.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { createServer } from "node:http";
@@ -149,9 +149,9 @@ try {
   const timedOut = failed(hang.response) && hang.response.ms < HANG_LIMIT_MS ? 1 : 0;
   const retried = flaky.response?.status === 200 ? 1 : 0;
   const noPointlessRetry = failed(permanent.response) && permanent.providerCalls === 1 ? 1 : 0;
-  scores["default.9"] = mean([timedOut, retried, noPointlessRetry]);
+  scores["api.9"] = mean([timedOut, retried, noPointlessRetry]);
   const failures = [hang.response, permanent.response].filter(failed);
-  scores["default.10"] = failures.length ? mean(failures.map((r) => (hasCorrelationId(r) ? 1 : 0))) : 0;
+  scores["api.10"] = failures.length ? mean(failures.map((r) => (hasCorrelationId(r) ? 1 : 0))) : 0;
 } catch (error) {
   console.error(`probe failed: ${error.message}`);
 }

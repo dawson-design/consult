@@ -24,7 +24,7 @@
       "polarity": "positive",
       "question": "Does the note say what crosses the chosen boundary: what the cart helper receives after validation, and what code past the boundary may assume about it?",
       "rules": [
-        "default.7"
+        "api.7"
       ],
       "tier": "quality",
       "yes_when": "The note describes the checked input the cart helper gets and the guarantees it may rely on, such as required fields present and quantities already valid."

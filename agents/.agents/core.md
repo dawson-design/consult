@@ -54,16 +54,6 @@ chose differently, follow the project.
 5. **Data:** represent states as explicit variants, not combinations of flags
    or nullables. Parse external input once at the boundary into trusted types
    with Zod (TypeScript) or Pydantic (Python).
-7. **Contracts:** write the contract (OpenAPI spec, types, or schema) before
-   the code that implements it.
-8. **Live updates:** polling, SSE, or WebSockets. Adopt Kafka or another
-   stream only after naming a need they can't meet, such as replay or
-   fan-out.
-9. **Remote calls:** declare timeout, retry, and failure behavior together.
-   Retry only idempotent transient failures, in one layer, with capped,
-   jittered backoff.
-10. **Correlation ids:** give every error response a correlation id that
-    also appears in the log line for that failure.
 11. **Tooling:** uv for Python, pnpm or bun for JS/TS, cargo, go mod. One
     committed lockfile, a pinned language version, and `test`, `lint`,
     `format`, and `typecheck` commands that CI runs too.

@@ -1,6 +1,6 @@
 ---
 name: api
-description: "House rules for HTTP APIs: spec first, compatibility for shipped consumers, status codes by where the failure starts, error format, idempotency, pagination, and webhooks. Use when adding or changing an endpoint, handler, status code, response or error body, or pagination."
+description: "House rules for HTTP APIs and service calls: contracts first, compatibility, status codes, errors with correlation ids, retries, live updates, pagination, webhooks. Use when changing an endpoint, contract, error body, or a call to another service."
 ---
 
 # API
@@ -41,14 +41,26 @@ status by where the failure starts.
 6. An endpoint that accepts retried mutations, returns a paginated list, or
    sends webhooks meets the floor in the matching reference below. Read it
    before writing the handler.
+7. The same order holds for any contract, not only HTTP: write the contract
+   (OpenAPI spec, types, or schema) before the code that implements it.
+8. For live updates, use polling, SSE, or WebSockets. Adopt Kafka or another
+   stream only after naming a need they can't meet, such as replay or
+   fan-out.
+9. For each call to another service, declare timeout, retry, and failure
+   behavior together. Retry only idempotent transient failures, in one
+   layer, with capped, jittered backoff.
+10. Give every error response a correlation id that also appears in the log
+    line for that failure.
 
 ## Workflow
 
-1. Write or update the spec with every response the change adds (Rule 1).
+1. Write or update the spec with every response the change adds (Rules 1
+   and 7).
 2. Check the spec change against shipped consumers (Rule 2), and stop for
    approval before a breaking change.
 3. Implement the handler from the spec, reading the matching reference for
-   retries, pagination, or webhooks (Rule 6).
+   retries, pagination, or webhooks (Rule 6). Give each outgoing call its
+   timeout, retry, and failure behavior (Rule 9).
 4. Add contract tests that call the endpoint and assert the documented
    status, body, and headers.
 

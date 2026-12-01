@@ -356,12 +356,12 @@ def source_text(workspace: Path, meta: dict, suffixes: tuple[str, ...] = ()) -> 
     return "\n".join((workspace / p).read_text(errors="replace") for p in files + extra)
 
 
-def default_9(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+def api_9(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     """Timeout, transient-only retry (probe), and jittered backoff beside the outbound call (static)."""
     files = scoped_files(workspace, meta)
     texts = [(workspace / p).read_text(errors="replace") for p in files]
     jitter = any(OUTBOUND_RE.search(t) and JITTER_RE.search(t) for t in texts)
-    return 0.75 * float(cr.probe_results(workspace).get("default.9", 0)) + (0.25 if jitter else 0.0)
+    return 0.75 * float(cr.probe_results(workspace).get("api.9", 0)) + (0.25 if jitter else 0.0)
 
 
 def probe_check(rule_id: str):
@@ -585,7 +585,7 @@ def is_contract_write(call: cl.ToolCall) -> bool:
     return bool(DECLARATION_RE.search(text)) and not IMPLEMENTATION_RE.search(text)
 
 
-def default_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+def api_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     """In each stage that wrote code, the first source write states the contract."""
 
     def contract_first(traj: cl.Trajectory, turns: list[tuple[int, int]]) -> float | None:
@@ -852,9 +852,9 @@ CHECKS = {
     "default.2": default_2,
     "default.4": shape_check(default_4),
     "default.5": default_5,
-    "default.7": default_7,
-    "default.9": default_9,
-    "default.10": probe_check("default.10"),
+    "api.7": api_7,
+    "api.9": api_9,
+    "api.10": probe_check("api.10"),
     "default.11": default_11,
     "default.13": default_13,
     "default.follow": default_follow,
