@@ -107,6 +107,18 @@ never saves a baseline. With 3 attempts and no judge, the fast tier resolves
 only large changes, so "no difference" is weak evidence that a reference is
 not needed.
 
+### Core ablation
+
+`--core-variant no-human-6` runs the consult arm with a variant of `core.md`
+in its SessionStart hook; the skills stay the same.
+`scripts/core_variants.py` defines the variants (`no-human-1`,
+`no-human-1-contracts`, `no-human-6`, `no-human-8`) and fails when the text a
+variant removes is gone from the core. Run a full `bare,consult` job first,
+then each variant with `--arms consult` on the same commit; a variant adds no
+bare arm and never saves a baseline. Compare with
+`lift.py <full bare job> <variant job> --baseline-consult <full consult job>`:
+the regression section is the full core against the variant.
+
 ### Stub arm
 
 The stub arm separates what the skills say from the fact that they are

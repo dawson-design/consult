@@ -40,6 +40,7 @@ JOB_ARGS = argparse.Namespace(
     concurrency=2,
     install_only=False,
     drop_references=(),
+    core_variant=None,
 )
 
 
@@ -74,6 +75,21 @@ class TierPlanTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
             parse(["--tier", "release", "--agent", "claude-code", "--drop-references", "api"])
         self.assertIn("an ablation never saves a baseline", err.getvalue())
+
+    def test_a_core_variant_is_named_in_the_job_label(self):
+        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-6"])
+        self.assertIn("-core-no-human-6", run.job_label(args))
+
+    def test_a_core_variant_cannot_save_a_baseline(self):
+        with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            parse(["--suite", "houseStyle", "--agent", "claude-code", "--core-variant", "no-human-8", "--save-baseline", "x"])
+        self.assertIn("never saves a baseline", err.getvalue())
+
+    def test_a_core_variant_adds_no_bare_arm(self):
+        """Its comparison runs afterwards against the full run's bare and consult jobs."""
+        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-1"])
+        self.assertFalse(run.lift_needed(args, ["consult"]))
+        self.assertEqual(run.plan_arms(["consult"], None, needs_lift=run.lift_needed(args, ["consult"])), ["consult"])
 
     def test_dropping_references_from_a_skill_without_any_is_rejected(self):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
