@@ -16,10 +16,6 @@ Prefer opaque cursors to page numbers. Page numbers suit only small, static
 datasets, not streams, infinite scroll, or data that changes during a
 session.
 
-- **Opaque.** Clients never parse or build tokens.
-- **Self-contained.** The token carries the state needed to resume,
-  including its filters and sort, unless the contract requires clients to
-  resend the same filters on every page.
 - **Tamper-evident.** Sign the token, so a forged one cannot move the cursor
   into another consumer's data.
 - **Versioned.** Put a format version in the token, so the server can reject
@@ -29,8 +25,7 @@ session.
 
 Order by a deterministic key with a unique tiebreaker, such as created-at
 plus id, and keep that key in the resource so a cursor can resume from it.
-Document the order. Changing it is a semantic change that needs a successor
-contract.
+Changing the order is a semantic change that needs a successor contract.
 
 ## Invalid Tokens
 

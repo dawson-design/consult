@@ -7,8 +7,6 @@ to a consumer. Assume retries, replays, and out-of-order delivery.
 
 - Sign every payload with HMAC-SHA-256 or stronger, over the raw body bytes
   and a timestamp.
-- Send the signature and timestamp in dedicated headers, and document how a
-  consumer rebuilds the signed string.
 - Rotate signing keys with an overlap: sign with both the old and new keys
   until consumers have moved.
 
@@ -27,8 +25,6 @@ ship as a new event type.
 
 ## Delivery and Retries
 
-- Document the retry schedule (backoff, max attempts, total window), so
-  consumers can size their dedupe window to match it.
 - Stop retrying an endpoint that answers `410 Gone`. Keep retrying other
-  failures within the schedule.
+  failures within the documented schedule.
 - Give consumers a way to replay missed events after an incident.

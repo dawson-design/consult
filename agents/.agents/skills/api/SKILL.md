@@ -25,21 +25,11 @@ status by where the failure starts.
    scheme per service, and don't bump it for compatible additions.
 3. Pick the status by where the failure starts. Map dependency failures into
    this API's own error shape; don't pass an upstream status or body through.
-
-   | Failure | Status |
-   |---|---|
-   | Malformed syntax, envelope, or media type | `400` |
-   | Well-formed input that breaks a domain rule | `422` |
-   | Not authenticated | `401` |
-   | Authenticated but not allowed | `403`, or `404` to hide that it exists |
-   | No resource with that id (an empty collection is `200`) | `404` |
-   | Conflicts with current state, such as a unique key | `409` |
-   | Rate or quota exceeded | `429` |
-   | A dependency is down or overloaded | `503` |
-   | A dependency timed out | `504` |
-   | A dependency answered with something unusable | `502` |
-   | Unexpected fault in this service | `500` |
-
+   Well-formed input that breaks a domain rule is `422`, not `400`. Return
+   `404` instead of `403` when the caller shouldn't learn the resource
+   exists, and `200` with an empty list for an empty collection. A
+   dependency that is down is `503`, one that timed out is `504`, and one
+   that answered with something unusable is `502`.
 4. Keep an existing service's representation and error contract. A new REST
    resource API with no established format defaults to JSON:API, unless a
    domain standard or client need favors another documented choice. Errors
@@ -52,10 +42,26 @@ status by where the failure starts.
    sends webhooks meets the floor in the matching reference below. Read it
    before writing the handler.
 
+## Workflow
+
+1. Write or update the spec with every response the change adds (Rule 1).
+2. Check the spec change against shipped consumers (Rule 2), and stop for
+   approval before a breaking change.
+3. Implement the handler from the spec, reading the matching reference for
+   retries, pagination, or webhooks (Rule 6).
+4. Add contract tests that call the endpoint and assert the documented
+   status, body, and headers.
+
+## Done when
+
+- Every response the code can return is in the spec, and no other.
+- No shipped consumer breaks without a successor or deprecation headers.
+- Errors share one shape, and no upstream status leaks through.
+
 ## References
 
 - `references/idempotency.md`: read before writing a mutation clients retry.
 - `references/pagination.md`: read before writing a paginated list.
 - `references/webhooks.md`: read before sending or receiving webhooks.
-- `references/rest-error-status-codes.md`: read when a status is not in the
-  Rule 3 table, or one response must report several failures.
+- `references/rest-error-status-codes.md`: read when deciding which statuses
+  an endpoint documents, or when one response must report several failures.
