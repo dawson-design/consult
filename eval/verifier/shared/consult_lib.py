@@ -79,6 +79,7 @@ CONSULT_SKILLS = frozenset(
         "documentation",
         "domain-modeling",
         "git",
+        "instructions",
         "issue-tracking",
         "proof",
         "release",
