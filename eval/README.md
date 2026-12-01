@@ -436,10 +436,9 @@ uv run scripts/sync_tests.py --check  # fail on drift; run in CI and `make eval`
   sync validates it and writes the resolved items to `tests/rubric/items.json`.
 - `verifier/rubrics/core_items.json`: shared rubric item templates.
 - `verifier/rules.json`: every rule of every skill, marked `check`,
-  `judge-only`, or `untested`. `scripts/validate_skill_anatomy.py` fails when
-  a rule has no entry, an entry names a rule that no longer exists, or a
-  `check` entry has no function in `consult_rules.py`. Renumbering a skill's
-  rules therefore means updating this file.
+  `judge-only`, or `untested`. `scripts/sync_tests.py` fails when a task
+  scores a rule this file does not mark `check`; nothing else checks it, so
+  renumbering or moving a rule means updating this file by hand.
 
 Every rule check has a passing and a failing fixture:
 

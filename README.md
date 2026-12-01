@@ -39,7 +39,7 @@ learn.
   requirement gets a test.
 - **Gets a second opinion when you ask.** Run `/consult:code-review` in a
   new session before you commit. The agent points it at the risky files.
-- **Keeps the code simple.** Seven core rules apply to every change.
+- **Keeps the code simple.** Four core rules apply to every change.
   Functions do one thing in about 25 to 30 lines. Nesting stays under three
   levels. A condition that joins checks with and/or gets a name that says
   what it means. Calculations stay apart from I/O, and nothing gets built
@@ -50,7 +50,7 @@ learn.
   already chosen, your project's choice wins.
 - **Tells you what changed.** So you still know how the code works.
 
-11 skills, 7 core rules, and about 2,200 tokens of always-on text.
+12 skills, 4 core rules, and about 1,400 tokens of always-on text.
 
 ## What loads
 
@@ -60,9 +60,10 @@ learn.
 - **Seven skills** load on their own when their topic comes up: `proof`,
   `api`, `database`, `ui-design`, `scaffolding`, `domain-modeling`, and
   `git`.
-- **Four skills** run only when you invoke them: `/consult:code-review`,
-  `/release`, `/issue-tracking`, and `/documentation`. Claude Code ships its
-  own `/code-review`, so Consult's keeps the `consult:` prefix.
+- **Five skills** run only when you invoke them: `/consult:code-review`,
+  `/consult:release`, `/consult:issue-tracking`, `/consult:documentation`,
+  and `/consult:instructions`, which audits a project's CLAUDE.md, AGENTS.md,
+  and `.claude/rules` files.
 
 ## Install
 

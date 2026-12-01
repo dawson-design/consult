@@ -6,6 +6,58 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.0.0] (2026-12-01)
+
+The always-on core shrinks from 1,028 to 580 words. Rules that apply to one
+domain move into the skill for that domain, rules that showed no lift over
+bare are cut, and every skill gains a workflow and a done-when list. The
+moves are an experiment: in v1, contract-first scored higher in the core
+than as a skill rule, so the next `houseStyle` run compares each moved
+rule's score with the v20 baseline under its new id (see
+`docs/inventory.md`).
+
+### Changed
+
+- Core rule 2 also reports pre-existing bugs and unrequested behavior as
+  follow-ups instead of fixing them. Core rule 5 asks about compatibility
+  only when the intent can't be inferred.
+- "Working with the human" rule 7 is a four-part report: what needs your
+  attention, the outcome, what was verified, and what is left undone. It
+  drops the "how it works" walkthrough.
+- House defaults 7 to 10 (contracts, live updates, remote calls,
+  correlation ids) move to `api` rules 7 to 10; default 11 (tooling) to
+  `scaffolding` rule 9, with pnpm for JavaScript and TypeScript; defaults 12
+  and 13, core rule 7, and human rule 5 to `git`.
+- `git` creates a branch, commit, or pull request only when asked, treats
+  each GitHub write as needing its own request, accepts `chore/` branches,
+  and hands PR and review wording to terse when it is installed.
+- `proof` runs the narrowest relevant check first and asks before a suite
+  that takes more than 30 seconds. New rule 10 sets the test shape.
+- `api` keeps only the status codes that differ from habit, and its
+  references keep their floors.
+- `stacks.md` says to confirm Hono on Cloudflare Workers with the user
+  before locking it in, and holds the only frontend framework choice.
+- The SessionStart hook prints the core on startup, clear, and compact,
+  not on resume, which already holds it.
+- `code-review` no longer offers a subagent of the writing session as its
+  fresh context. `issue-tracking` status reports state observations and
+  evidence, not guessed causes.
+
+### Added
+
+- `instructions`, a user-only skill that audits a project's CLAUDE.md,
+  AGENTS.md, and `.claude/rules` files and moves each line to where it
+  loads only when it applies.
+
+### Removed
+
+- Core rules 3 (library first) and 6 (untrusted input) and house default 15
+  (comments): none showed lift over bare in the 2026-11-04 run.
+- `database` rule 4, `proof` rule 5, `scaffolding` rules 2 and 3, `git`
+  rule 6, `documentation` rules 1, 3, and 5, and the generic halves of
+  `ui-design` rules 4 and 5, `canon.md`, and `dates.md`.
+- The two readout rubrics that only scored the cut rules.
+
 ## [20.0.1] (2026-11-05)
 
 ### Fixed

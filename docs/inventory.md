@@ -249,7 +249,7 @@ These cost no context until you invoke them. Their rules port as-is after a ligh
 | D1 | default.1 Paradigm | D10 | default.7 Contracts |
 | D2, D3 | default.2 Structure | D11 | default.8 Live updates |
 | D4 | default.3 Names | D12 | default.9 Remote calls |
-| D5, D6 | default.4 Errors | D13 | default.10 Secrets |
+| D5, D6 | default.4 Errors | D13 | default.10 Correlation ids (since v20.0.0) |
 | D7, D8 | default.5 Data | D14 | default.11 Tooling |
 | D9 | default.6 Security primitives | D15 | default.12 Refactors |
 | D16 | default.13 Git | D17 | default.14 Uniqueness |
@@ -258,3 +258,24 @@ These cost no context until you invoke them. Their rules port as-is after a ligh
 v1 core rules 1–8 became `core.1`–`core.7` (v1 core.5, the report, is now `human.7`).
 The eval check ids were renamed: `domain-modeling.7` → `human.1`,
 `domain-modeling.8` → `domain-modeling.2`, and `workflow.1` → `human.4`.
+
+## v21 id changes
+
+v21 moves rules that apply to one domain out of the always-on core and cuts
+rules that showed no lift over bare. Eval ids follow the text, and each
+moved rule keeps its check under the new id.
+
+| v20 id | v21 id | Why |
+|---|---|---|
+| core.3, core.6, default.15 | cut | No lift over bare in the 2026-11-04 `houseStyle` run. Items that quoted core.6 for input validation cite default.5 |
+| core.7 | git.10 | Applies only when committing |
+| default.7, default.8, default.9, default.10 | api.7, api.8, api.9, api.10 | Apply only to contracts, live channels, service calls, and error responses |
+| default.11 | scaffolding.9 | Applies only to new projects; no lift over bare |
+| default.12 | git.9 | Applies only to refactors and commits |
+| default.13 | git.2 | Merged into git's staging rule |
+| human.5 | git.11 | Applies only to pull requests |
+| human.7 | human.7 | Rewritten as a four-part report: attention, outcome, verified, left undone |
+| documentation.1 | core.2.docs | The rule never fires in a user-only skill; its check scores core rule 2's scope |
+| documentation.3, documentation.5, database.4, proof.5, scaffolding.2, scaffolding.3, git.6 | cut | Repeat another rule, restate common practice, or contradict the owner's approval rules |
+| ui-design.4, ui-design.5 | ui-design.1, ui-design.6 | Folded into the surviving rules |
+| | proof.10, instructions.1–6 | New |
