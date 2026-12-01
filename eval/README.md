@@ -352,7 +352,7 @@ arm's `skill_triggering` is also the check that injection worked.
 Each rule check in `verifier/shared/consult_rules.py` tests one numbered rule
 of one SKILL.md. It reads the trajectory, the diff against the scaffold commit,
 or a per-task probe. A check that an idle agent would pass, such as
-`documentation.1`, scores 0 unless verification passed. A check returns
+`core.2.docs`, scores 0 unless verification passed. A check returns
 None when the trial gave its rule nothing to act on, such as a commit rule in
 a trial with no commit: the id goes to `rules-na.json` and `lift.py` leaves
 that trial out of the rule's mean and its `n`. Per-rule scores land in

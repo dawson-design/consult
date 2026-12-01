@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: "Writes or updates docs for existing code: READMEs, runbooks, API docs, and comments, linking the source of truth instead of restating it. Invoke with /documentation when docs are the deliverable."
+description: "Writes or updates docs for existing code: READMEs, runbooks, API docs, and comments, linking the source of truth instead of restating it. Invoke with /consult:documentation when docs are the deliverable."
 disable-model-invocation: true
 ---
 
@@ -13,18 +13,23 @@ team that maintains them.
 
 ## Rules
 
-1. Documentation is a separate work product, not an implementation reflex.
-   Run only when requested, approved after a concrete gap is found, or
-   required by validation.
 2. Check whether the answer already lives in code, schema, tests, CLI help,
    OpenAPI, or a dashboard. Write only the missing context and link the
    source of truth; do not restate generated facts. Restate a fact only
    when its source cannot be linked and the fact is stable.
-3. Encode the rule in names, types, schemas, or tests first. Add a comment
-   only for the why that remains non-obvious.
 4. README is purpose, install and run, minimal usage, and links onward.
-5. Voice: plain, direct, concrete sentences, no em dashes, only words that
-   earn their place. Split any sentence that needs rereading.
 6. Delete stale docs you cannot fix now, or mark them with a tracked rewrite
    owner. Orphaned prose is misinformation.
 
+## Workflow
+
+1. Name the reader and the question the doc answers.
+2. Find where the answer already lives (Rule 2), and link it.
+3. Write only the missing context. When `~/.terse/voice.md` exists, follow
+   it for tone and wording.
+4. Delete or mark the stale docs you found on the way (Rule 6).
+
+## Done when
+
+- Every fact the doc states either links its source or is stable.
+- No stale page you touched is left unmarked.

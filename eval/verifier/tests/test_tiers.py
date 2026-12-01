@@ -274,7 +274,12 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(tasks, ["accessible-ui-state", "service-from-brief"])
 
     def test_a_task_that_only_scores_the_skill_rules_is_selected(self):
-        self.assertEqual(selection.select_tasks({"documentation"}, ["bug-from-symptom"], 4), ["bug-from-symptom"])
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = Path(tmp) / "tasks" / "docs-task" / "tests" / "consult.json"
+            meta.parent.mkdir(parents=True)
+            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["documentation.2"]}))
+            with mock.patch.object(selection, "EVAL_DIR", Path(tmp)):
+                self.assertEqual(selection.select_tasks({"documentation"}, ["docs-task"], 4), ["docs-task"])
 
     def test_a_task_that_scores_core_rules_is_selected_for_core(self):
         with tempfile.TemporaryDirectory() as tmp:
