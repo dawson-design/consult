@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Prepares a release: version bumps per release unit, changelog, artifacts that move together, rollout and rollback plans, and feature flags. Invoke with /release when preparing a release."
+description: "Prepares a release: version bumps per release unit, changelog, artifacts that move together, rollout and rollback plans, and feature flags. Invoke with /consult:release when preparing a release."
 disable-model-invocation: true
 ---
 
@@ -42,4 +42,20 @@ environments.
    are the exception. Compatibility paths (aliases, shims, deprecated
    surfaces) also carry an owner and a removal condition, unless both paths
    are intentionally supported.
+
+## Workflow
+
+1. List the release units and pick each one's bump (Rule 3).
+2. Update the artifacts that move together, then validate and dry-run them
+   (Rules 4 and 6).
+3. Write the rollout, rollback, and flag plans (Rules 7 and 8).
+4. Hand every command that changes a shared environment to a human
+   (Rule 2).
+
+## Done when
+
+- Every Rule 4 artifact changed together, and the dry run passed.
+- The rollback plan covers data, caches, config, and external side
+  effects.
+- Agent-run checks and human-run commands are listed separately.
 
