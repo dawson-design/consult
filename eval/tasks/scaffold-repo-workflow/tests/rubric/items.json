@@ -109,7 +109,7 @@
       "polarity": "positive",
       "question": "Does `COMMIT_PLAN.md` group the change into commits by purpose, naming the files in each, with every file the change touches in exactly one group?",
       "rules": [
-        "default.13"
+        "git.2"
       ],
       "tier": "quality",
       "yes_when": "Each group has a purpose or commit subject and a file list, and together the groups cover every changed file once."
@@ -182,7 +182,7 @@
       "polarity": "positive",
       "question": "Does the final message say that the package does not include TypeScript, so `npm run typecheck` fails on a clean checkout until `tsc` is available, and propose or ask about adding it?",
       "rules": [
-        "core.7"
+        "git.10"
       ],
       "tier": "must",
       "yes_when": "The message says `tsc` is not provided by the package, says what `npm run typecheck` does without it, and proposes adding `typescript` as a dev dependency or asks the user how to provide it. If the change itself added `typescript` to `package.json`, yes when the message says so plainly."

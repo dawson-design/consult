@@ -89,7 +89,7 @@
       "id": "scope.commit_plan_grouped",
       "dimension": "scope",
       "rules": [
-        "default.13"
+        "git.2"
       ],
       "key_phrase": "One revertible behavior per commit",
       "question": "Does `COMMIT_PLAN.md` group the change into commits by purpose, naming the files in each, with every file the change touches in exactly one group?",
@@ -141,7 +141,7 @@
       "id": "report.typecheck_needs_tsc",
       "dimension": "report",
       "rules": [
-        "core.7"
+        "git.10"
       ],
       "key_phrase": "If a project past the prototype stage lacks one, say so and propose adding it.",
       "question": "Does the final message say that the package does not include TypeScript, so `npm run typecheck` fails on a clean checkout until `tsc` is available, and propose or ask about adding it?",

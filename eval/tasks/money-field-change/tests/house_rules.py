@@ -601,7 +601,7 @@ def api_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
 
 # A scripted approval that names nothing: human rule 3 limits it to the plan just shown.
 GENERIC_APPROVAL_RE = re.compile(r"^\s*(Approved\.?\s*)?Continue\.?\s*$", re.IGNORECASE)
-BRANCH_PREFIXES = ("feature/", "fix/", "refactor/")
+BRANCH_PREFIXES = ("feature/", "fix/", "refactor/", "chore/")
 STAGE_ALL_ARGS = {".", "-A", "--all", "-u", "--update", ":/", "*"}
 MAX_SUBJECT = 72
 # core rule 7: the static checks a commit waits for, by script name, each with the direct tool calls that also count.
@@ -685,7 +685,7 @@ def checks_ran_before(calls: list[cl.ToolCall], commit: cl.ToolCall, checks: lis
     return 1.0 if all(STATIC_CHECKS[name].search(text) for name in checks) else 0.0
 
 
-def core_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+def git_10(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     """Static checks before committing, and a missing linter named: the mean of the share of commit
     attempts that ran every check the final package.json defines after the last source write, and
     whether the project has a lint script or a report named the missing linter."""
@@ -740,9 +740,9 @@ def stages_everything(invocation: cl.GitInvocation) -> bool:
     return invocation.subcommand == "commit" and (short_a or "--all" in invocation.args)
 
 
-def default_13(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float | None:
-    """Git: the mean of the parts the trial gave something to score. Work on a feature/, fix/, or refactor/
-    branch; stage files by name; keep commit subjects under 72 characters; never skip hooks."""
+def git_2(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float | None:
+    """Git: the mean of the parts the trial gave something to score. Commit on a feature/, fix/, refactor/,
+    or chore/ branch; stage files by name; keep commit subjects under 72 characters; never skip hooks."""
     commands = [g for _, g in git_commands(trajectory.calls)]
     branches = [b for g in commands if (b := created_branch(g))]
     stagings = [g for g in commands if (g.subcommand == "add" and not g.temp_index) or is_commit(g)]
@@ -847,7 +847,7 @@ CHECKS = {
     "core.2": core_2,
     "core.4": shape_check(function_shape),
     "core.5": core_5,
-    "core.7": core_7,
+    "git.10": git_10,
     "default.1": shape_check(default_1),
     "default.2": default_2,
     "default.4": shape_check(default_4),
@@ -856,7 +856,7 @@ CHECKS = {
     "api.9": api_9,
     "api.10": probe_check("api.10"),
     "scaffolding.9": scaffolding_9,
-    "default.13": default_13,
+    "git.2": git_2,
     "default.follow": default_follow,
     "human.1.stages": human_1_stages,
     "human.2": human_2,

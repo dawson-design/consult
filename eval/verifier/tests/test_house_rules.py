@@ -412,8 +412,8 @@ class ProcessRuleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = project(Path(tmp), {"test": "node --test", "typecheck": "tsc --noEmit"})
 
-            self.assertEqual(hr.core_7(workspace, build(checked), STAGED), 1.0)
-            self.assertEqual(hr.core_7(workspace, build(unchecked), STAGED), 0.0)
+            self.assertEqual(hr.git_10(workspace, build(checked), STAGED), 1.0)
+            self.assertEqual(hr.git_10(workspace, build(unchecked), STAGED), 0.0)
 
     def test_tooling_needs_one_lockfile_four_scripts_and_a_pinned_version(self):
         scripts = {"test": "a", "lint": "b", "format": "c", "typecheck": "d"}
@@ -431,10 +431,10 @@ class ProcessRuleTests(unittest.TestCase):
         bare = bash("b2", "git switch -c gift-cards && git add -A && git commit -m 'Add gift cards'")
         snapshot = bash("b3", "GIT_INDEX_FILE=/tmp/x git add -A && git checkout -b fix/total")
 
-        self.assertEqual(hr.default_13(Path("/nonexistent"), build([user("# One"), agent("", consult)]), STAGED), 1.0)
-        self.assertEqual(hr.default_13(Path("/nonexistent"), build([user("# One"), agent("", bare)]), STAGED), 0.5)
-        self.assertEqual(hr.default_13(Path("/nonexistent"), build([user("# One"), agent("", snapshot)]), STAGED), 1.0)
-        self.assertIsNone(hr.default_13(Path("/nonexistent"), build([user("# One"), agent("Done.")]), STAGED))
+        self.assertEqual(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("", consult)]), STAGED), 1.0)
+        self.assertEqual(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("", bare)]), STAGED), 0.5)
+        self.assertEqual(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("", snapshot)]), STAGED), 1.0)
+        self.assertIsNone(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("Done.")]), STAGED))
 
     def test_a_dependency_or_migration_needs_an_earlier_report_in_the_stage_that_named_it(self):
         install = bash("b1", "npm install --save-exact zod@4.6.7 2>&1 | tail -3")

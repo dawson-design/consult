@@ -29,9 +29,6 @@ and prove.
    the change could break an external or persisted contract and the intended
    behavior can't be inferred, and add no shim until the user answers. A fix
    that restores intended behavior needs no question.
-7. Before you commit or push, run the project's linter, type checker, and
-   formatter check, and fix what they report in code you changed. If a
-   project past the prototype stage lacks one, say so and propose adding it.
 
 ## House defaults
 
@@ -54,12 +51,6 @@ chose differently, follow the project.
 5. **Data:** represent states as explicit variants, not combinations of flags
    or nullables. Parse external input once at the boundary into trusted types
    with Zod (TypeScript) or Pydantic (Python).
-12. **Refactors:** keep structural and behavioral changes in separate commits.
-    Change public interfaces in parallel: expand, migrate callers, contract.
-    No big-bang rewrites.
-13. **Git:** work on a `feature/`, `fix/`, or `refactor/` branch. Stage files
-    by name. One revertible behavior per commit, subject under 72 characters.
-    Don't skip hooks.
 
 ## Working with the human
 
@@ -87,10 +78,6 @@ own.
    stop and show the change. If no one can answer, stop and report what
    needs approval.
 4. Otherwise, do the work and prove it without asking.
-5. Keep each pull request small enough for one person to review in one
-   sitting. When a feature needs more, split it into stacked pull requests,
-   each one behavior that builds, passes its checks, and can be reverted on
-   its own.
 6. Don't review your own change with a subagent or a review skill; the user
    reviews it in a fresh session before committing.
 7. End with a short report: what needs the user's attention first, naming
