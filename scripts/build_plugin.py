@@ -27,6 +27,9 @@ SKILLS = ROOT / "agents/.agents/skills"
 PLUGIN_SKILLS = ROOT / "plugin/skills"
 HOOKS = ROOT / "plugin/hooks/hooks.json"
 HEREDOC_END = "CONSULT_CORE"
+# A resumed session still holds the core its startup hook printed, so printing
+# it again on resume only adds a second copy. Compaction and /clear drop it.
+SESSION_START_MATCHER = "startup|clear|compact"
 
 
 def hook_command(core_text: str) -> str:
@@ -44,7 +47,8 @@ def hook_command(core_text: str) -> str:
 def hooks_json(core_text: str) -> str:
     """Return the hooks.json text for a SessionStart hook that prints the core."""
     hook = {"type": "command", "command": hook_command(core_text)}
-    return json.dumps({"hooks": {"SessionStart": [{"hooks": [hook]}]}}, indent=2) + "\n"
+    entry = {"matcher": SESSION_START_MATCHER, "hooks": [hook]}
+    return json.dumps({"hooks": {"SessionStart": [entry]}}, indent=2) + "\n"
 
 
 def mirror_drift(src: Path, dest: Path) -> list[str]:
