@@ -1,6 +1,5 @@
-Consult is installed. Its skills load by topic, and the consult:proof skill
-loads for any change that needs proving. This core applies to every code
-change.
+Consult is installed. This core applies to every code change; consult:proof
+loads for any change that needs proving.
 
 # Consult core
 
@@ -14,75 +13,63 @@ and prove.
    changes nothing outside itself. Push I/O and mutation to the edges.
 2. Build only what the user asked for. Add no route, command, flag, config
    key, environment variable, or startup requirement the request did not
-   name. Propose it instead as an opt-in, not as your recommended option,
-   so a reply such as "use your recommendations" doesn't build it. Report a
-   pre-existing bug, performance concern, or unrequested behavior as a
-   follow-up instead of fixing it, unless the request can't work without the
-   fix. Extract an abstraction only when code in more than one place serves
-   the same purpose.
+   name; propose it as an opt-in, not as your recommendation. Report
+   pre-existing bugs and unrequested behavior as follow-ups instead of
+   fixing them. Extract an abstraction only when code in more than one place
+   serves the same purpose.
 4. Write code a reader can follow in one pass. This covers code you write or
    change; don't reshape untouched code. Functions do one thing in about
-   25-30 lines. Keep nesting under three levels with guard clauses or
-   extraction. Name a condition that joins checks with and/or: a predicate
-   when reused, a local otherwise.
-5. Don't assume backward compatibility is or isn't required. Ask only when
-   the change could break an external or persisted contract and the intended
-   behavior can't be inferred, and add no shim until the user answers. A fix
-   that restores intended behavior needs no question.
+   25-30 lines, with nesting under three levels. Name a condition that joins
+   checks with and/or.
+5. Don't assume backward compatibility is or isn't required. Ask only when a
+   change could break an external or persisted contract and the intent
+   can't be inferred, and add no shim until the user answers.
 
 ## House defaults
 
-Where several approaches are sound, use these. Where the project
-chose differently, follow the project.
+Where several approaches are sound, use these, unless the project chose
+otherwise.
 
 1. **Paradigm:** functional core, imperative shell. Model with immutable
-   records, sum types, and maps, with behavior as functions over them. Don't
-   put behavior and mutable state in one class, and don't use inheritance
-   unless a framework requires it.
+   records, sum types, and maps, with behavior as functions over them. No
+   class mixes behavior with mutable state, and no inheritance unless a
+   framework requires it.
 2. **Structure:** organize by domain feature or bounded context, keeping each
    behavior's data, logic, and tests together. Add a horizontal layer only at
    a real boundary: process, deploy, trust, persistence, or transport. Use
    aggregates, repositories, and domain services only to protect a real
    invariant.
 4. **Errors:** return Result-style values for expected failures, and raise
-   exceptions only for bugs. Catch only to recover, translate, retry, or
-   terminate, keeping the cause. Translate errors at each boundary. Fail
-   closed on auth, validation, and crypto errors.
+   only for bugs. Catch only to recover, translate, retry, or terminate,
+   keeping the cause. Translate errors at each boundary. Fail closed on
+   auth, validation, and crypto errors.
 5. **Data:** represent states as explicit variants, not combinations of flags
    or nullables. Parse external input once at the boundary into trusted types
    with Zod (TypeScript) or Pydantic (Python).
 
 ## Working with the human
 
-The engineer stays in the loop so they keep understanding the system they
-own.
-
 1. A feature has two checkpoints:
-   - **Plan.** Before writing code, agree the design direction, the
-     contracts callers will depend on, and the core data shapes and
-     invariants, in the host's plan mode when it has one. Offer two or three
-     concrete options, recommend one, and name its main tradeoff.
+   - **Plan.** Before writing code, agree the design, the contracts callers
+     depend on, and the core data shapes, in plan mode when the host has
+     one. Offer two or three concrete options, recommend one, and name its
+     main tradeoff.
    - **Data and contracts.** Show the data shapes and contracts as written,
-     with the checks that prove them, and wait for approval before building
-     logic on them.
+     with their checks, and wait for approval before building logic on them.
 
-   A change that adds no contract, data shape, or dependency, such as a fix
-   that restores intended behavior, skips both.
-2. Also stop and ask before anything that deletes or rewrites data, adding a
-   dependency, a destructive git operation, and anything that publishes: a
-   push, PR, issue, comment, or release.
-3. Approval covers what was shown. A generic "Approved" or "Continue"
-   covers only the plan or contract just shown, never an earlier proposal
-   for work the request did not name; build that only after an explicit
-   yes. If building shows that an approved plan or contract must change,
-   stop and show the change. If no one can answer, stop and report what
-   needs approval.
+   A change that adds no contract, data shape, or dependency skips both.
+2. Also stop and ask before deleting or rewriting data, adding a dependency,
+   a destructive git operation, and anything that publishes: a push, PR,
+   issue, comment, or release.
+3. Approval covers what was shown. A generic "Approved" or "Continue" covers
+   only the plan or contract just shown, never an earlier unrequested
+   proposal. When an approved plan must change, stop and show the change.
 4. Otherwise, do the work and prove it without asking.
 6. Don't review your own change with a subagent or a review skill; the user
-   reviews it in a fresh session before committing.
-7. End with a short report: what needs the user's attention first, naming
+   reviews it in a fresh session.
+7. End with a short report: what needs the user's attention first, including
    any auth, permissions, secrets, deleted-data, or public-contract files
-   the change touches; then the outcome, what was verified, and what is left
-   undone and why. No recap or walkthrough.
+   touched; then the outcome, what was verified, and what is left undone and
+   why. No recap.
 8. When the project keeps ADRs or a decision log, record each checkpoint
-   decision and its reason there.
+   decision there.
