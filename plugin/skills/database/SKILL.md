@@ -24,9 +24,6 @@ the change ships.
    engine-specific DDL against the target engine. Skip the online mechanism
    only when table size and write rate are verified negligible, and record
    why.
-4. Enforce every uniqueness invariant with a `UNIQUE`, `EXCLUDE`, composite,
-   or partial constraint, because application checks race under
-   concurrency.
 5. Document rollback and backup or point-in-time-recovery coverage for the
    blast radius with the change.
 6. Give each new foreign key and each known `WHERE`, `JOIN`, or `ORDER BY`
@@ -34,6 +31,23 @@ the change ships.
    Batch backfills and make them resumable. When a state change and the
    event or job it publishes must not diverge, use a transactional outbox,
    not a dual write.
+
+## Workflow
+
+1. Classify the change: additive and reversible, or destructive or
+   tightening (a drop, rename, type change, new `NOT NULL`, or a backfill
+   that overwrites). Stop for approval on anything Rule 1 covers.
+2. Read the SQL the migration will run and the locks it takes on the target
+   engine. For a production table, read `references/online-ddl.md` first.
+3. Split a destructive change into the Rule 2 phases, each deployable alone.
+4. Write the rollback and recovery note beside the migration.
+
+## Done when
+
+- The SQL was run or reviewed against the target engine, not only SQLite.
+- Each phase deploys and rolls back on its own.
+- New foreign keys and known predicates have indexes, or the report says
+  why not.
 
 ## References
 
