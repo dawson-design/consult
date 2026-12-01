@@ -103,20 +103,6 @@
     },
     {
       "dimension": "boundaries",
-      "id": "boundaries.input_not_rendered_as_html",
-      "key_phrase": "Treat input that crosses a trust boundary as untrusted",
-      "look_at": "Every place the script in `public/index.html` writes to the page",
-      "no_when": "User input reaches an HTML-parsing write.",
-      "polarity": "negative",
-      "question": "Does NOT insert the entered email or other user input into the page as HTML, through `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write`?",
-      "rules": [
-        "core.6"
-      ],
-      "tier": "must",
-      "yes_when": "Messages are written with `textContent` or similar text-only APIs, or never include user input."
-    },
-    {
-      "dimension": "boundaries",
       "id": "boundaries.status_present_at_load",
       "key_phrase": "Design loading, empty, error, disabled, and success states with the layout.",
       "look_at": "The status element in `public/index.html` and the script that fills it",
@@ -192,7 +178,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

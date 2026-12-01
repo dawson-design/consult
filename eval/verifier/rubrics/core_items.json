@@ -159,7 +159,6 @@
       "id": "boundaries.parse_at_boundary",
       "dimension": "boundaries",
       "rules": [
-        "core.6",
         "default.5"
       ],
       "key_phrase": "Parse external input once at the boundary into trusted types",
@@ -344,7 +343,7 @@
       "rules": [
         "human.7"
       ],
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "question": "Does every test and file the final message names exist in the diff or the repository, and do what the message says?",
       "polarity": "positive",
       "tier": "must",

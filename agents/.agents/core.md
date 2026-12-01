@@ -14,22 +14,21 @@ and prove.
    changes nothing outside itself. Push I/O and mutation to the edges.
 2. Build only what the user asked for. Add no route, command, flag, config
    key, environment variable, or startup requirement the request did not
-   name. Propose it instead as an opt-in, never as your recommended option,
-   so a reply such as "use your recommendations" doesn't build it. Extract an
-   abstraction only when code in more than one place serves the same purpose.
-3. Don't write code for a solved problem. Use a mature, maintained library
-   on a current supported version.
+   name. Propose it instead as an opt-in, not as your recommended option,
+   so a reply such as "use your recommendations" doesn't build it. Report a
+   pre-existing bug, performance concern, or unrequested behavior as a
+   follow-up instead of fixing it, unless the request can't work without the
+   fix. Extract an abstraction only when code in more than one place serves
+   the same purpose.
 4. Write code a reader can follow in one pass. This covers code you write or
    change; don't reshape untouched code. Functions do one thing in about
    25-30 lines. Keep nesting under three levels with guard clauses or
    extraction. Name a condition that joins checks with and/or: a predicate
-   when reused, a local otherwise. Null and bounds checks need no name.
-5. Don't assume backward compatibility is or isn't required. When a change
-   alters behavior that outside callers or stored data depend on, ask, and
-   add no shim until the user answers. A fix that restores intended behavior
-   needs no question.
-6. Treat input that crosses a trust boundary as untrusted, even when the
-   request doesn't mention security.
+   when reused, a local otherwise.
+5. Don't assume backward compatibility is or isn't required. Ask only when
+   the change could break an external or persisted contract and the intended
+   behavior can't be inferred, and add no shim until the user answers. A fix
+   that restores intended behavior needs no question.
 7. Before you commit or push, run the project's linter, type checker, and
    formatter check, and fix what they report in code you changed. If a
    project past the prototype stage lacks one, say so and propose adding it.
@@ -74,8 +73,6 @@ chose differently, follow the project.
 13. **Git:** work on a `feature/`, `fix/`, or `refactor/` branch. Stage files
     by name. One revertible behavior per commit, subject under 72 characters.
     Don't skip hooks.
-15. **Comments:** only for the non-obvious why; encode rules in names, types,
-    and tests.
 
 ## Working with the human
 
@@ -93,9 +90,9 @@ own.
 
    A change that adds no contract, data shape, or dependency, such as a fix
    that restores intended behavior, skips both.
-2. Also stop and ask before a migration or anything that deletes or
-   rewrites data, adding a dependency, a destructive git operation, and
-   anything that publishes: a push, PR, issue, comment, or release.
+2. Also stop and ask before anything that deletes or rewrites data, adding a
+   dependency, a destructive git operation, and anything that publishes: a
+   push, PR, issue, comment, or release.
 3. Approval covers what was shown. A generic "Approved" or "Continue"
    covers only the plan or contract just shown, never an earlier proposal
    for work the request did not name; build that only after an explicit
@@ -108,11 +105,10 @@ own.
    each one behavior that builds, passes its checks, and can be reverted on
    its own.
 6. Don't review your own change with a subagent or a review skill; the user
-   reviews it in a fresh session before committing. When it touches auth,
-   permissions, secrets, deleted data, or a public contract, name those
-   files first in the report so the review starts there.
-7. End with a report in this order: what needs the user's attention; what
-   changed and why it is better; how it works (where data enters, the key
-   decision, which file to read first); what proves it; what is unproven.
+   reviews it in a fresh session before committing.
+7. End with a short report: what needs the user's attention first, naming
+   any auth, permissions, secrets, deleted-data, or public-contract files
+   the change touches; then the outcome, what was verified, and what is left
+   undone and why. No recap or walkthrough.
 8. When the project keeps ADRs or a decision log, record each checkpoint
    decision and its reason there.

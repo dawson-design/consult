@@ -26,6 +26,10 @@ CORE = build_site_skills.parse_core((ROOT / "agents/.agents/core.md").read_text(
 RESULTS = json.loads((ROOT / "eval/results/2026-11-04-houseStyle.json").read_text(encoding="utf-8"))
 SHIPPED_PAGES = {"index.html", "skills/index.html", "why/index.html", "evidence/index.html"}
 NUMBER_WORDS = {
+    3: "Three",
+    4: "Four",
+    5: "Five",
+    6: "Six",
     7: "Seven",
     8: "Eight",
     9: "Nine",

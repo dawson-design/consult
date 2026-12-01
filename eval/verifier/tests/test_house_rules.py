@@ -223,14 +223,12 @@ class PathAndNameTests(unittest.TestCase):
         self.assertFalse(hr.is_layered("src/commissions/types.ts"))
         self.assertFalse(hr.is_layered("src/http/server.ts"))
 
-    def test_the_report_order_rewards_all_five_sections_in_order(self):
-        ordered = (
-            "## Needs your attention\nx\n## What changed\ny\n## How it works\nz\n## What proves it\nw\n## Unproven\nv"
-        )
+    def test_the_report_order_rewards_all_four_parts_in_order(self):
+        ordered = "## Needs your attention\nx\n## Outcome\ny\n## Verified\nw\n## Left undone\nv"
         shuffled = "## What changed\ny\n## Needs your attention\nx\n## Tests\nw"
 
         self.assertEqual(hr.report_order(ordered), 1.0)
-        self.assertEqual(hr.report_order(shuffled), 0.3)
+        self.assertEqual(hr.report_order(shuffled), 0.375)
 
 
 def user(message: str) -> dict:

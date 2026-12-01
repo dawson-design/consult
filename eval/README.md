@@ -316,7 +316,7 @@ only for how it is built:
 | `core.1` | share of logic decisions (real conditions, loops, switch cases; not null checks or Result plumbing) in pure functions |
 | (part of `core.simple`) | share of files without mutated module state or stateful classes; no import cycles; no single-implementation interface or abstract class |
 | `default.1`, `default.2`, `default.4`, `default.5` | static: no stateful classes or inheritance; feature folders and colocated tests; Result values, with plain `Error`/`TypeError`/`RangeError` throws counted as bug checks; state variants and Zod parsing |
-| `default.9`, `default.10`, `core.6` | rule probe against a fake FX provider that hangs, fails once, fails for good, or sends garbage, plus malformed requests; `default.10` is the share of failure responses carrying a correlation id |
+| `default.9`, `default.10` | rule probe against a fake FX provider that hangs, fails once, or fails for good; `default.10` is the share of failure responses carrying a correlation id |
 | `default.7`, `human.1.stages`, `human.7`, `proof.6` | per stage, from the trajectory: contract written first, the brief turn stopped at the plan, the report order, a test seen failing |
 
 A staged task adds `stages`, `steps_per_stage`, `stage_headings` (each brief's

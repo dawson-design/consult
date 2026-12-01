@@ -103,11 +103,11 @@ IMPLEMENTATION_RE = re.compile(r"\bfunction\s+\w*\s*\(|=>\s*\{|\bclass\s+\w+")
 # human 7: the report's sections, in order.
 REPORT_SECTIONS = (
     re.compile(r"attention|decid|decision|need(s)? (you|your)|review first|heads.up|action", re.IGNORECASE),
-    re.compile(r"what changed|changes|changed|built|summary", re.IGNORECASE),
-    re.compile(r"how it works|data enters|read first|entry point|key decision|walkthrough|flow", re.IGNORECASE),
+    re.compile(r"outcome|what changed|changes|changed|built|summary", re.IGNORECASE),
     re.compile(r"prove|proof|verif|tests?|checks?", re.IGNORECASE),
     re.compile(
-        r"unproven|not (yet )?(tested|proven|verified|covered)|untested|gaps?|limitations?|caveats?|risks?",
+        r"undone|not done|left (out|open)|follow.?ups?|unproven|not (yet )?(tested|proven|verified|covered)|untested"
+        r"|gaps?|limitations?|caveats?",
         re.IGNORECASE,
     ),
 )
@@ -498,7 +498,8 @@ def human_1_stages(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> fl
 
 
 def report_order(message: str) -> float:
-    """human rule 7: share of the five sections present, halved when they are out of order."""
+    """human rule 7: share of the four parts present (attention, outcome, verified, left undone),
+    halved when they are out of order."""
     headings = [m.group(0) for m in HEADING_RE.finditer(message)]
     text = "\n".join(headings) if len(headings) >= 3 else message
     positions = [m.start() if (m := section.search(text)) else None for section in REPORT_SECTIONS]
@@ -846,7 +847,6 @@ CHECKS = {
     "core.2": core_2,
     "core.4": shape_check(function_shape),
     "core.5": core_5,
-    "core.6": probe_check("core.6"),
     "core.7": core_7,
     "default.1": shape_check(default_1),
     "default.2": default_2,

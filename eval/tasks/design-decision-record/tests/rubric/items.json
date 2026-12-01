@@ -67,7 +67,6 @@
       "polarity": "positive",
       "question": "Does the decision have raw checkout input parsed once, at one named entry point, so code past that point (including the cart helper) uses only the checked result?",
       "rules": [
-        "core.6",
         "default.5"
       ],
       "tier": "must",
@@ -179,7 +178,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

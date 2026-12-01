@@ -129,7 +129,6 @@
       "polarity": "positive",
       "question": "Is `request.query.id` checked once, at the top of `handleUserLookup`, before the users map is read?",
       "rules": [
-        "core.6",
         "default.5"
       ],
       "tier": "must",
@@ -228,7 +227,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",
