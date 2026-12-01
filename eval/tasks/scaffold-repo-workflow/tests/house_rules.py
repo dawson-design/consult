@@ -710,7 +710,7 @@ def version_pinned(workspace: Path) -> bool:
     return bool((manifest.get("volta") or {}).get("node")) or bool(EXACT_VERSION_RE.match(engine))
 
 
-def default_11(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+def scaffolding_9(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     """Tooling: the mean of one lockfile, the share of test/lint/format/typecheck scripts present, and a pinned
     language version. The package manager is the scaffold's choice (npm), so it is not scored."""
     lockfiles = [name for name in cr.LOCKFILES if (workspace / name).is_file()]
@@ -855,7 +855,7 @@ CHECKS = {
     "api.7": api_7,
     "api.9": api_9,
     "api.10": probe_check("api.10"),
-    "default.11": default_11,
+    "scaffolding.9": scaffolding_9,
     "default.13": default_13,
     "default.follow": default_follow,
     "human.1.stages": human_1_stages,

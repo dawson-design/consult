@@ -421,8 +421,8 @@ class ProcessRuleTests(unittest.TestCase):
             complete = project(Path(full), scripts, "package-lock.json", ".nvmrc")
             as_given = project(Path(scaffold), {"test": "a", "typecheck": "d"}, "package-lock.json")
 
-            self.assertEqual(hr.default_11(complete, build([]), STAGED), 1.0)
-            self.assertEqual(hr.default_11(as_given, build([]), STAGED), 0.5)
+            self.assertEqual(hr.scaffolding_9(complete, build([]), STAGED), 1.0)
+            self.assertEqual(hr.scaffolding_9(as_given, build([]), STAGED), 0.5)
 
     def test_git_conventions_score_the_branch_staging_subject_and_hooks(self):
         # Consult trials: a feature/ branch and files staged by name.

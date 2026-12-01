@@ -54,9 +54,6 @@ chose differently, follow the project.
 5. **Data:** represent states as explicit variants, not combinations of flags
    or nullables. Parse external input once at the boundary into trusted types
    with Zod (TypeScript) or Pydantic (Python).
-11. **Tooling:** uv for Python, pnpm or bun for JS/TS, cargo, go mod. One
-    committed lockfile, a pinned language version, and `test`, `lint`,
-    `format`, and `typecheck` commands that CI runs too.
 12. **Refactors:** keep structural and behavioral changes in separate commits.
     Change public interfaces in parallel: expand, migrate callers, contract.
     No big-bang rewrites.

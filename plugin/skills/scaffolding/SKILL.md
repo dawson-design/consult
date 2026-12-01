@@ -37,6 +37,10 @@ No feature code before the toolchain proves it can fail and pass.
    install, run, and test. When the user or environment blocks repo
    creation, skip git and report it.
 8. Prototypes keep the same command names even when the checks are light.
+9. Tooling: uv for Python, pnpm for JavaScript and TypeScript, cargo for
+   Rust, and go modules for Go, unless the repo already chose. One manager
+   and one committed lockfile per repo, a pinned language version, and
+   `test`, `lint`, `format`, and `typecheck` commands that CI runs too.
 
 ## Workflow
 
