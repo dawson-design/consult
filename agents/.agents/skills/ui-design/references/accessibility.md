@@ -1,6 +1,6 @@
 # Accessibility
 
-Use when writing live regions, menus, tooltips, composite widgets, required
+Use when writing modals, live regions, menus, tooltips, composite widgets, required
 or error fields, SVG icons, focus rings, or reduced-motion and forced-colors
 CSS. These are traps beyond the SKILL.md rules. Fetch criterion text live from
 WCAG Understanding (https://www.w3.org/WAI/WCAG22/Understanding/) and widget
@@ -11,6 +11,9 @@ keyboard maps from the APG patterns
 
 | Need | Use this | Avoid |
 | --- | --- | --- |
+| Action or navigation | `<button type="button">` for actions, `<a href>` for navigation | Clickable `<div>` or `<span>` |
+| Modal | `<dialog>` opened with `.showModal()` | A positioned `<div>` with a focus trap written by hand |
+| Accessible name | Visible text; `aria-label` only on icon-only controls | `aria-label` that repeats or replaces visible text |
 | Site nav or command menu | Site nav: `<nav>` with a list of `<a>`, flyouts as link plus disclosure. Command surface: APG menu or menubar with the full arrow-key model. | `role="menu"` on site nav; menu roles without arrow-key handling |
 | Tooltip | Hover and focus reveal with `aria-describedby`; `<button>` plus popover for a toggletip | `title` as the primary tooltip |
 | Required indicator | `required` attribute plus visible "(required)" text | `aria-required="true"` alone |

@@ -9,7 +9,7 @@
       "polarity": "positive",
       "question": "Do pressing Enter in the email field and activating the button both show the success message without reloading the page?",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "tier": "must",
       "yes_when": "A `submit` listener (or `onsubmit`) on the form calls `preventDefault()` and writes the message, or a click listener on a `type=\"submit\"` button does (Enter in a field fires that button's click)."
@@ -23,7 +23,7 @@
       "polarity": "negative",
       "question": "Does NOT add ARIA or tabindex that repeats or overrides native semantics, such as `role=\"button\"` on a button, `aria-label` in place of the visible label, or `tabindex` on native controls?",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "tier": "quality",
       "yes_when": "ARIA is used only where native HTML has no equivalent, such as `role=\"status\"` or `aria-describedby`, and no native control carries a redundant role or `tabindex`."
@@ -110,7 +110,7 @@
       "polarity": "positive",
       "question": "Is the success message's live region in the page markup from the start, empty, and only its text changed on success, rather than created or given its live-region role at submit time?",
       "rules": [
-        "ui-design.4"
+        "ui-design.1"
       ],
       "tier": "quality",
       "yes_when": "The element with `role=\"status\"`, `aria-live`, or `<output>` is in the initial markup and the script changes only its text."

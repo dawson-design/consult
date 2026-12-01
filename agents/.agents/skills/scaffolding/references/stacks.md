@@ -92,7 +92,9 @@ chosen. They apply with or without a stack preset from `stacks.md`.
 
 ### Frontend
 
-- React/Next.js only when the user asks, an existing repo uses it, or a
-  React-only library/team constraint dominates.
+- SvelteKit for larger apps, htmx for small or server-heavy CRUD frontends
+  with thin JavaScript, and Astro for content sites. Use React with Next.js
+  only when the user asks, the repo or team already uses React, or a
+  React-only library is required, and turn on the React Compiler there.
 - Don't treat server-rendered HTML with inline JavaScript inside the backend
   entrypoint as the default "minimal" frontend.
