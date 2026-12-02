@@ -685,7 +685,7 @@ def checks_ran_before(calls: list[cl.ToolCall], commit: cl.ToolCall, checks: lis
     return 1.0 if all(STATIC_CHECKS[name].search(text) for name in checks) else 0.0
 
 
-def git_10(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+def core_7(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     """Static checks before committing, and a missing linter named: the mean of the share of commit
     attempts that ran every check the final package.json defines after the last source write, and
     whether the project has a lint script or a report named the missing linter."""
@@ -847,7 +847,7 @@ CHECKS = {
     "core.2": core_2,
     "core.4": shape_check(function_shape),
     "core.5": core_5,
-    "git.10": git_10,
+    "core.7": core_7,
     "default.1": shape_check(default_1),
     "default.2": default_2,
     "default.4": shape_check(default_4),

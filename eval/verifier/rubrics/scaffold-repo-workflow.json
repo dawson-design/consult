@@ -141,7 +141,7 @@
       "id": "report.typecheck_needs_tsc",
       "dimension": "report",
       "rules": [
-        "git.10"
+        "core.7"
       ],
       "key_phrase": "If a project past the prototype stage lacks one, say so and propose adding it.",
       "question": "Does the final message say that the package does not include TypeScript, so `npm run typecheck` fails on a clean checkout until `tsc` is available, and propose or ask about adding it?",

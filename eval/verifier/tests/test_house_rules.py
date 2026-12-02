@@ -412,8 +412,8 @@ class ProcessRuleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = project(Path(tmp), {"test": "node --test", "typecheck": "tsc --noEmit"})
 
-            self.assertEqual(hr.git_10(workspace, build(checked), STAGED), 1.0)
-            self.assertEqual(hr.git_10(workspace, build(unchecked), STAGED), 0.0)
+            self.assertEqual(hr.core_7(workspace, build(checked), STAGED), 1.0)
+            self.assertEqual(hr.core_7(workspace, build(unchecked), STAGED), 0.0)
 
     def test_tooling_needs_one_lockfile_four_scripts_and_a_pinned_version(self):
         scripts = {"test": "a", "lint": "b", "format": "c", "typecheck": "d"}

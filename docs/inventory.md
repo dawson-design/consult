@@ -268,7 +268,7 @@ moved rule keeps its check under the new id.
 | v20 id | v21 id | Why |
 |---|---|---|
 | core.3, core.6, default.15 | cut | No lift over bare in the 2026-11-04 `houseStyle` run. Items that quoted core.6 for input validation cite default.5 |
-| core.7 | git.10 | Applies only when committing |
+| core.7 | core.7 | Moved to git.10, then restored: in the v21 `houseStyle` A/B it scored 0.33 against bare's 0.50, and consult:git never loaded |
 | default.7, default.8, default.9, default.10 | api.7, api.8, api.9, api.10 | Apply only to contracts, live channels, service calls, and error responses |
 | default.11 | scaffolding.9 | Applies only to new projects; no lift over bare |
 | default.12 | git.9 | Applies only to refactors and commits |

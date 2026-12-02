@@ -24,6 +24,9 @@ and prove.
 5. Don't assume backward compatibility is or isn't required. Ask only when a
    change could break an external or persisted contract and the intent
    can't be inferred, and add no shim until the user answers.
+7. Before a commit or push, run the project's linter, type checker, and
+   formatter check, and fix what they report in code you changed. If a
+   project past the prototype stage lacks one, say so and propose adding it.
 
 ## House defaults
 

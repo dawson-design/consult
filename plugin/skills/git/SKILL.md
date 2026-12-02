@@ -46,9 +46,6 @@ rewrite shared history or skip the recovery point.
 9. Keep structural and behavioral changes in separate commits. Change
    public interfaces in parallel: expand, migrate callers, contract. No
    big-bang rewrites.
-10. Before you commit or push, run the project's linter, type checker, and
-    formatter check, and fix what they report in code you changed. If a
-    project past the prototype stage lacks one, say so and propose adding it.
 11. Keep each pull request small enough for one person to review in one
     sitting. When a feature needs more, split it into stacked pull requests,
     each one behavior that builds, passes its checks, and can be reverted on
@@ -58,7 +55,7 @@ rewrite shared history or skip the recovery point.
 
 1. Check the tree, branch, and upstream (Rule 1).
 2. Stage the slice by name and read the staged diff (Rule 2).
-3. Run the linter, type checker, and formatter check (Rule 10).
+3. Run the linter, type checker, and formatter check (core rule 7).
 4. Write the message: one revertible behavior, subject under 72 characters.
 5. Push or open a pull request only when asked (Rules 7 and 11).
 

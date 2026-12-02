@@ -8,7 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [21.0.0] (2026-12-01)
 
-The always-on core shrinks from 1,028 to 580 words. Rules that apply to one
+The always-on core shrinks from 1,028 to 640 words. Rules that apply to one
 domain move into the skill for that domain, rules that showed no lift over
 bare are cut, and every skill gains a workflow and a done-when list. The
 moves are an experiment: in v1, contract-first scored higher in the core
@@ -27,7 +27,11 @@ rule's score with the v20 baseline under its new id (see
 - House defaults 7 to 10 (contracts, live updates, remote calls,
   correlation ids) move to `api` rules 7 to 10; default 11 (tooling) to
   `scaffolding` rule 9, with pnpm for JavaScript and TypeScript; defaults 12
-  and 13, core rule 7, and human rule 5 to `git`.
+  and 13 and human rule 5 to `git`.
+- Core rule 7 (run the linter, type checker, and formatter check before a
+  commit or push) stays in the core. Moved to `git`, it lost its lift in
+  the v21 `houseStyle` A/B (bare 0.50, Consult 0.33), because `consult:git`
+  never loaded in any trial.
 - `git` creates a branch, commit, or pull request only when asked, treats
   each GitHub write as needing its own request, accepts `chore/` branches,
   and hands PR and review wording to terse when it is installed.

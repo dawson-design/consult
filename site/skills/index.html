@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Consult Skills</title>
-<meta name="description" content="The 4 core rules, 4 house defaults, and 12 skills in Consult, the open-source skills plugin for coding agents.">
+<meta name="description" content="The 5 core rules, 4 house defaults, and 12 skills in Consult, the open-source skills plugin for coding agents.">
 <title>Consult Skills</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../base.css">
@@ -23,7 +23,7 @@
 <article class="catalog"><div class="wrap wrap-wide catalog-grid">
 <div class="catalog-text">
 <h1>Skills and core rules</h1>
-<p class="section-lead">Every rule serves one Iron Law: complexity is the enemy. The core prints at the start of every session: 4 core rules, 4 house defaults, and 7 rules for working with you. The <a href="#skills-title">12 skills</a> load only when their topic comes up or when you invoke them.</p>
+<p class="section-lead">Every rule serves one Iron Law: complexity is the enemy. The core prints at the start of every session: 5 core rules, 4 house defaults, and 7 rules for working with you. The <a href="#skills-title">12 skills</a> load only when their topic comes up or when you invoke them.</p>
 <h2 id="core-title">Core rules</h2>
 <p class="law-label">Iron Law</p>
 <p class="law law-lead">Complexity is the enemy: keep software simple enough to understand, change, and prove.</p>
@@ -32,6 +32,7 @@
 <li value="2">Build only what the user asked for. Add no route, command, flag, config key, environment variable, or startup requirement the request did not name; propose it as an opt-in, not as your recommendation. Report pre-existing bugs and unrequested behavior as follow-ups instead of fixing them. Extract an abstraction only when code in more than one place serves the same purpose.</li>
 <li value="4">Write code a reader can follow in one pass. This covers code you write or change; don't reshape untouched code. Functions do one thing in about 25-30 lines, with nesting under three levels. Name a condition that joins checks with and/or.</li>
 <li value="5">Don't assume backward compatibility is or isn't required. Ask only when a change could break an external or persisted contract and the intent can't be inferred, and add no shim until the user answers.</li>
+<li value="7">Before a commit or push, run the project's linter, type checker, and formatter check, and fix what they report in code you changed. If a project past the prototype stage lacks one, say so and propose adding it.</li>
 </ol>
 <h2 id="defaults-title">House defaults</h2>
 <p>Where several approaches are sound, use these, unless the project chose otherwise.</p>
