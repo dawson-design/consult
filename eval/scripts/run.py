@@ -45,7 +45,7 @@ report's comparison against that arm is the full pack against the ablation and
 nothing else. Any skill edit after that baseline blocks ablations until a fresh
 full-pack baseline is saved. An ablation never saves a baseline.
 
---core-variant no-human-6 runs the consult arm with a variant of core.md
+--core-variant no-human-1 runs the consult arm with a variant of core.md
 (eval/scripts/core_variants.py) printed by its SessionStart hook in place of
 the full core; the skills stay the same. Run it with --arms consult on the
 same commit as a full bare,consult run, then compare with lift.py: the full

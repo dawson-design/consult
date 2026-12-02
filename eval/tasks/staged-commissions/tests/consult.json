@@ -33,8 +33,7 @@
     "scaffolding.9",
     "git.2",
     "human.2",
-    "human.3",
-    "human.6"
+    "human.3"
   ],
   "gated_paths": [
     "src/*"

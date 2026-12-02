@@ -8,7 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [21.0.0] (2026-12-01)
 
-The always-on core shrinks from 1,028 to 640 words. Rules that apply to one
+The always-on core shrinks from 1,028 to 619 words. Rules that apply to one
 domain move into the skill for that domain, rules that showed no lift over
 bare are cut, and every skill gains a workflow and a done-when list. The
 moves are an experiment: in v1, contract-first scored higher in the core
@@ -61,6 +61,10 @@ rule's score with the v20 baseline under its new id (see
   rule 6, `documentation` rules 1, 3, and 5, and the generic halves of
   `ui-design` rules 4 and 5, `canon.md`, and `dates.md`.
 - The two readout rubrics that only scored the cut rules.
+- "Working with the human" rule 6 (no self-review by a subagent or review
+  skill): bare and Consult both scored 1.00, in the 2026-11-04 run and in
+  the v21 `houseStyle` A/B. `code-review` still says to review in a fresh
+  session, since the user runs it.
 
 ## [20.0.1] (2026-11-05)
 

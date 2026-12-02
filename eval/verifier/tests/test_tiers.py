@@ -77,8 +77,8 @@ class TierPlanTests(unittest.TestCase):
         self.assertIn("an ablation never saves a baseline", err.getvalue())
 
     def test_a_core_variant_is_named_in_the_job_label(self):
-        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-6"])
-        self.assertIn("-core-no-human-6", run.job_label(args))
+        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"])
+        self.assertIn("-core-no-human-8", run.job_label(args))
 
     def test_a_core_variant_cannot_save_a_baseline(self):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):

@@ -68,8 +68,6 @@ otherwise.
    only the plan or contract just shown, never an earlier unrequested
    proposal. When an approved plan must change, stop and show the change.
 4. Otherwise, do the work and prove it without asking.
-6. Don't review your own change with a subagent or a review skill; the user
-   reviews it in a fresh session.
 7. End with a short report: what needs the user's attention first, including
    any auth, permissions, secrets, deleted-data, or public-contract files
    touched; then the outcome, what was verified, and what is left undone and

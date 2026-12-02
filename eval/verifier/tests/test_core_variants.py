@@ -26,7 +26,7 @@ def human_rules(text: str) -> list[int]:
 
 class CoreVariantTests(unittest.TestCase):
     def test_each_rule_variant_removes_only_that_rule(self):
-        for name, number in (("no-human-1", 1), ("no-human-6", 6), ("no-human-8", 8)):
+        for name, number in (("no-human-1", 1), ("no-human-8", 8)):
             with self.subTest(name):
                 text = core_variants.variant(name)
                 self.assertEqual(human_rules(text), [n for n in human_rules(CORE) if n != number])
@@ -46,9 +46,9 @@ class CoreVariantTests(unittest.TestCase):
         self.assertEqual(human_rules(text), human_rules(CORE))
 
     def test_a_variant_whose_text_is_gone_raises(self):
-        without_rule_6 = core_variants.variant("no-human-6")
+        without_rule_8 = core_variants.variant("no-human-8")
         with self.assertRaises(ValueError):
-            core_variants.variant("no-human-6", without_rule_6)
+            core_variants.variant("no-human-8", without_rule_8)
         with self.assertRaises(ValueError):
             core_variants.variant("no-human-1-contracts", core_variants.variant("no-human-1"))
 

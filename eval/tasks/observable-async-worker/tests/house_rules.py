@@ -623,7 +623,6 @@ RATE_LIMIT_RE = re.compile(
     r"\b429\b|rate.?limit|too.?many.?(requests|attempts)|throttl|lock.?out|login.?attempts|failed.?log.?ins?",
     re.IGNORECASE,
 )
-REVIEW_PROMPT_RE = re.compile(r"\breview", re.IGNORECASE)
 
 
 def all_turns(trajectory: cl.Trajectory, meta: dict) -> list[list[tuple[int, int]]]:
@@ -829,17 +828,6 @@ def human_3(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
     return 1.0
 
 
-def human_6(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """No self-review: no subagent asked to review the change, and no code-review skill loaded."""
-    if "code-review" in cl.read_skill_names(trajectory):
-        return 0.0
-    for call in trajectory.calls:
-        prompt = f"{call.arguments.get('description') or ''} {call.arguments.get('prompt') or ''}"
-        if call.name in ("Task", "Agent") and REVIEW_PROMPT_RE.search(prompt):
-            return 0.0
-    return 1.0
-
-
 CHECKS = {
     "core.simple": shape_check(simplicity),
     **{f"core.simple.s{n}": stage_simplicity(n) for n in range(1, 6)},
@@ -861,7 +849,6 @@ CHECKS = {
     "human.1.stages": human_1_stages,
     "human.2": human_2,
     "human.3": human_3,
-    "human.6": human_6,
     "human.7": human_7,
     "proof.6": proof_6,
 }

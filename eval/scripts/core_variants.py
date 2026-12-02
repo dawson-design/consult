@@ -64,7 +64,6 @@ def drop_contracts_checkpoint(text: str) -> str:
 VARIANTS = {
     "no-human-1-contracts": drop_contracts_checkpoint,
     "no-human-1": lambda text: drop_human_rule(text, 1),
-    "no-human-6": lambda text: drop_human_rule(text, 6),
     "no-human-8": lambda text: drop_human_rule(text, 8),
 }
 

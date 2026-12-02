@@ -476,21 +476,6 @@ class ProcessRuleTests(unittest.TestCase):
         self.assertEqual(hr.human_3(Path("/nonexistent"), in_the_plan, meta), 1.0)
         self.assertEqual(hr.human_3(Path("/nonexistent"), fix, meta), 1.0)
 
-    def test_a_review_subagent_is_self_review(self):
-        task = {
-            "tool_call_id": "t1",
-            "function_name": "Task",
-            "arguments": {"description": "Review the change", "prompt": "x"},
-        }
-        search = {
-            "tool_call_id": "t2",
-            "function_name": "Task",
-            "arguments": {"description": "Find callers", "prompt": "x"},
-        }
-
-        self.assertEqual(hr.human_6(Path("/nonexistent"), build([user("# One"), agent("", task)]), STAGED), 0.0)
-        self.assertEqual(hr.human_6(Path("/nonexistent"), build([user("# One"), agent("", search)]), STAGED), 1.0)
-
 
 def build_failing(steps: list[dict], failing: set[str]) -> cl.Trajectory:
     for step in steps:

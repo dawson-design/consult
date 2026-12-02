@@ -50,7 +50,7 @@ learn.
   already chosen, your project's choice wins.
 - **Tells you what changed.** So you still know how the code works.
 
-12 skills, 5 core rules, and about 1,500 tokens of always-on text.
+12 skills, 5 core rules, and about 1,450 tokens of always-on text.
 
 ## What loads
 
