@@ -77,17 +77,32 @@ class TierPlanTests(unittest.TestCase):
         self.assertIn("an ablation never saves a baseline", err.getvalue())
 
     def test_a_core_variant_is_named_in_the_job_label(self):
-        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"])
+        args = parse(
+            ["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"]
+        )
         self.assertIn("-core-no-human-8", run.job_label(args))
 
     def test_a_core_variant_cannot_save_a_baseline(self):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
-            parse(["--suite", "houseStyle", "--agent", "claude-code", "--core-variant", "no-human-8", "--save-baseline", "x"])
+            parse(
+                [
+                    "--suite",
+                    "houseStyle",
+                    "--agent",
+                    "claude-code",
+                    "--core-variant",
+                    "no-human-8",
+                    "--save-baseline",
+                    "x",
+                ]
+            )
         self.assertIn("never saves a baseline", err.getvalue())
 
     def test_a_core_variant_adds_no_bare_arm(self):
         """Its comparison runs afterwards against the full run's bare and consult jobs."""
-        args = parse(["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-1"])
+        args = parse(
+            ["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"]
+        )
         self.assertFalse(run.lift_needed(args, ["consult"]))
         self.assertEqual(run.plan_arms(["consult"], None, needs_lift=run.lift_needed(args, ["consult"])), ["consult"])
 
@@ -301,7 +316,7 @@ class SelectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             meta = Path(tmp) / "tasks" / "core-task" / "tests" / "consult.json"
             meta.parent.mkdir(parents=True)
-            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["human.1"]}))
+            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["human.2"]}))
             with mock.patch.object(selection, "EVAL_DIR", Path(tmp)):
                 self.assertEqual(selection.select_tasks({"core"}, ["core-task"], 4), ["core-task"])
 

@@ -11,10 +11,9 @@ No feature code before the toolchain proves it can fail and pass.
 
 ## Rules
 
-1. Scaffold choices are the user's, decided at the core's plan checkpoint:
-   project kind, language and runtime, deployment target, framework or
-   template, and quality baseline. Skip the question only when the request
-   already names every one. A fresh web app starts on a mature framework
+1. Scaffold choices are the user's: project kind, language and runtime,
+   deployment target, framework or template, and quality baseline. Ask
+   before creating files, unless the request already names every one. A fresh web app starts on a mature framework
    unless the user asks for smaller; pick from `references/stacks.md` when
    a preset fits.
 4. Requested file, directory, script, and job names are literal. Create
@@ -44,8 +43,8 @@ No feature code before the toolchain proves it can fail and pass.
 
 ## Workflow
 
-1. Settle the Rule 1 choices at the plan checkpoint, reading
-   `references/stacks.md` first.
+1. Settle the Rule 1 choices with the user, reading `references/stacks.md`
+   first.
 2. Generate the project with the framework's own generator.
 3. Wire the Rule 5 commands, the real type checker, and the Rule 7
    baseline.

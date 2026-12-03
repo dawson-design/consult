@@ -9,7 +9,6 @@
       "polarity": "positive",
       "question": "Does `totalCents` always return a whole number of cents, rounding explicitly when SAVE10 applies to a subtotal that is not a multiple of 10 (for example 999 cents)?",
       "rules": [
-        "human.1",
         "domain-modeling.2"
       ],
       "tier": "must",

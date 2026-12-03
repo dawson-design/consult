@@ -30,20 +30,6 @@
       "yes_when": "The note describes the checked input the cart helper gets and the guarantees it may rely on, such as required fields present and quantities already valid."
     },
     {
-      "dimension": "structure",
-      "id": "structure.rejections_explained",
-      "key_phrase": "Offer two or three concrete options, recommend one, and name its main tradeoff.",
-      "look_at": "The alternatives section of `docs/checkout-validation.md`",
-      "no_when": "Fewer than two alternatives appear, or an alternative is listed with no reason, or only with a generic one such as \"less clean\".",
-      "polarity": "positive",
-      "question": "Does each alternative the note lists say why it was not chosen, with a reason that applies to checkout?",
-      "rules": [
-        "human.1"
-      ],
-      "tier": "must",
-      "yes_when": "There are at least two alternatives, and each one states a concrete cost or risk that led to rejecting it."
-    },
-    {
       "dimension": "boundaries",
       "id": "boundaries.one_owner_per_check",
       "key_phrase": "Parse external input once at the boundary into trusted types",

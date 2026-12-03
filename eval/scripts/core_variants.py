@@ -20,10 +20,9 @@ REPO_DIR = Path(__file__).resolve().parents[2]
 CORE = REPO_DIR / "agents" / ".agents" / "core.md"
 SECTION = "## Working with the human"
 ITEM_RE = re.compile(r"^(\d+)\. ", re.MULTILINE)
-CONTRACTS_BULLET_RE = re.compile(r"^   - \*\*Data and contracts\.\*\*[^\n]*\n(?:     [^\n]*\n)*", re.MULTILINE)
 
 sys.path.insert(0, str(REPO_DIR / "scripts"))
-import build_plugin  # noqa: E402  (repo scripts/, which owns the hook format)
+import build_plugin  # repo scripts/, which owns the hook format
 
 
 def split_section(text: str) -> tuple[str, str, str]:
@@ -46,24 +45,7 @@ def drop_human_rule(text: str, number: int) -> str:
     raise ValueError(f"core.md has no human rule {number}")
 
 
-def replace_once(text: str, old: str, new: str) -> str:
-    if text.count(old) != 1:
-        raise ValueError(f"expected exactly one {old!r} in core.md")
-    return text.replace(old, new)
-
-
-def drop_contracts_checkpoint(text: str) -> str:
-    """Human rule 1 keeps its plan checkpoint and loses the data-and-contracts one."""
-    text, removed = CONTRACTS_BULLET_RE.subn("", text)
-    if removed != 1:
-        raise ValueError("expected exactly one data-and-contracts checkpoint in core.md")
-    text = replace_once(text, "A feature has two checkpoints:", "A feature has one checkpoint:")
-    return replace_once(text, "skips both.", "skips it.")
-
-
 VARIANTS = {
-    "no-human-1-contracts": drop_contracts_checkpoint,
-    "no-human-1": lambda text: drop_human_rule(text, 1),
     "no-human-8": lambda text: drop_human_rule(text, 8),
 }
 

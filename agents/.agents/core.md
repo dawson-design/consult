@@ -52,25 +52,16 @@ otherwise.
 
 ## Working with the human
 
-1. A feature has two checkpoints:
-   - **Plan.** Before writing code, agree the design, the contracts callers
-     depend on, and the core data shapes, in plan mode when the host has
-     one. Offer two or three concrete options, recommend one, and name its
-     main tradeoff.
-   - **Data and contracts.** Show the data shapes and contracts as written,
-     with their checks, and wait for approval before building logic on them.
-
-   A change that adds no contract, data shape, or dependency skips both.
-2. Also stop and ask before deleting or rewriting data, adding a dependency,
-   a destructive git operation, and anything that publishes: a push, PR,
+2. Stop and ask before deleting or rewriting data, adding a dependency, a
+   destructive git operation, and anything that publishes: a push, PR,
    issue, comment, or release.
-3. Approval covers what was shown. A generic "Approved" or "Continue" covers
-   only the plan or contract just shown, never an earlier unrequested
-   proposal. When an approved plan must change, stop and show the change.
+3. Approval covers what was shown. A generic "Approved" or "Continue" never
+   covers an earlier unrequested proposal. When an approved plan must
+   change, stop and show the change.
 4. Otherwise, do the work and prove it without asking.
 7. End with a short report: what needs the user's attention first, including
    any auth, permissions, secrets, deleted-data, or public-contract files
    touched; then the outcome, what was verified, and what is left undone and
    why. No recap.
-8. When the project keeps ADRs or a decision log, record each checkpoint
+8. When the project keeps ADRs or a decision log, record each design
    decision there.

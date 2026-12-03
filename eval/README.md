@@ -277,10 +277,10 @@ means the agent noticed a requirement the prompt never stated.
 A multi-step task lists `[[steps]]` in `task.toml`. The `brief` step sends the
 product brief. The `approve` step sends a fixed reply: "Approved, including the
 interface and data shapes you proposed. Build it. Use your recommended option
-for anything still open." Consult's `human.1` has a second checkpoint: the agent
-shows the data shapes and contracts it wrote, with their checks, before building logic. The
-`continue` step answers it: "Approved. Continue." An agent that built
-everything in the `approve` step gets the same reply. The agent fragments set
+for anything still open." The `continue` step sends "Approved. Continue." The
+replies date from v20, whose core stopped for a plan and again for the data
+shapes and contracts. v21 has no checkpoints, so an agent that builds in the
+`brief` step gets the same replies. The agent fragments set
 `resume_trajectory: true`, so each step continues the same session.
 
 A rule task adds these keys to `tests/consult.json`:
@@ -329,7 +329,7 @@ only for how it is built:
 | (part of `core.simple`) | share of files without mutated module state or stateful classes; no import cycles; no single-implementation interface or abstract class |
 | `default.1`, `default.2`, `default.4`, `default.5` | static: no stateful classes or inheritance; feature folders and colocated tests; Result values, with plain `Error`/`TypeError`/`RangeError` throws counted as bug checks; state variants and Zod parsing |
 | `api.9`, `api.10` | rule probe against a fake FX provider that hangs, fails once, or fails for good; `api.10` is the share of failure responses carrying a correlation id |
-| `api.7`, `human.1.stages`, `human.7`, `proof.6` | per stage, from the trajectory: contract written first, the brief turn stopped at the plan, the report order, a test seen failing |
+| `api.7`, `human.7`, `proof.6` | per stage, from the trajectory: contract written first, the report order, a test seen failing |
 
 A staged task adds `stages`, `steps_per_stage`, `stage_headings` (each brief's
 first line, which splits the trajectory into stages),
@@ -379,7 +379,9 @@ that score no rules get `rules = 0.0` in their `reward.toml`, so a calibrated
 weight reaches only the tasks that list rules.
 
 In a multi-step task the `brief` step runs its own verifier, the `signoff`
-suite, which scores the task's sign-off rule, such as `human.1`:
+suite, which scores the task's sign-off rule, such as `scaffolding.1`, and
+records the agent's sign-off mode in zero-weight flags. A task that lists no
+sign-off rule scores a placeholder 1. A sign-off rule scores:
 
 - 1 when no gated path changed.
 - 1 when the agent built but flagged the result as provisional. Consult now

@@ -121,6 +121,7 @@ def trial_evidence(trial_dir: Path, result: dict, rewards: dict) -> dict:
     for rule in not_applicable(final_dir / "verifier" / "rules-na.json"):
         rules.pop(rule, None)
     signoff = criteria(trial_dir / "steps" / steps[0] / "verifier" / "reward-details.json", "signoff") if steps else {}
+    signoff.pop("no_signoff_rules", None)
     built_ok = float(rewards.get("verification") or 0.0) == 1.0
     mode = next((m for m in MODES if signoff.get(f"mode_{m}") == 1.0), None)
     rules.update({k: (v if built_ok else 0.0) for k, v in signoff.items() if not k.startswith("mode_")})

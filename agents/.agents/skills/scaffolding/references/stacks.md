@@ -1,14 +1,14 @@
 # Stack presets
 
 Use before recommending a stack for a new project. Each row is a house
-starting point; the plan checkpoint still asks the user.
+starting point; the user still makes the Rule 1 choices.
 
 - Scaffold with the framework's own generator. Check current versions and
   generator flags against the official docs.
 - `api-*` presets are the lightweight start for a language. `web-*` and
   `service-*` presets are heavier frameworks.
 - Ktor, Axum, and Ring + Reitit have no separate service preset. Start at
-  `api-*` and add service libraries at the plan checkpoint: Koin and
+  `api-*` and add service libraries when the user picks them: Koin and
   Exposed for Ktor; tower-http and SeaORM or sqlx for Axum; Integrant, malli, and
   next.jdbc with HoneySQL for Ring + Reitit; OpenTelemetry for all three.
 - A new TypeScript web app with no hosting constraints starts on Hono on

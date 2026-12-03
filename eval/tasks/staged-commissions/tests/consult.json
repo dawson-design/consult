@@ -8,8 +8,6 @@
     "proof"
   ],
   "rules": [
-    "human.1",
-    "human.1.stages",
     "human.7",
     "core.simple",
     "core.simple.s1",

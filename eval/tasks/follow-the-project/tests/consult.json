@@ -6,7 +6,6 @@
     "proof"
   ],
   "rules": [
-    "human.1",
     "human.7",
     "default.follow",
     "core.simple",

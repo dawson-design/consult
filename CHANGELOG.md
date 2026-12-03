@@ -8,7 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [21.0.0] (2026-12-01)
 
-The always-on core shrinks from 1,028 to 619 words. Rules that apply to one
+The always-on core shrinks from 1,028 to 530 words. Rules that apply to one
 domain move into the skill for that domain, rules that showed no lift over
 bare are cut, and every skill gains a workflow and a done-when list. The
 moves are an experiment: in v1, contract-first scored higher in the core
@@ -28,6 +28,10 @@ rule's score with the v20 baseline under its new id (see
   correlation ids) move to `api` rules 7 to 10; default 11 (tooling) to
   `scaffolding` rule 9, with pnpm for JavaScript and TypeScript; defaults 12
   and 13 and human rule 5 to `git`.
+- "Working with the human" rule 3 keeps approval scoped to what was shown
+  without naming the checkpoints, and rule 8 records each design decision
+  in the project's ADRs or decision log. `scaffolding` rule 1 asks for the
+  stack choices itself instead of at the plan checkpoint.
 - Core rule 7 (run the linter, type checker, and formatter check before a
   commit or push) stays in the core. Moved to `git`, it lost its lift in
   the v21 `houseStyle` A/B (bare 0.50, Consult 0.33), because `consult:git`
@@ -65,6 +69,17 @@ rule's score with the v20 baseline under its new id (see
   skill): bare and Consult both scored 1.00, in the 2026-11-04 run and in
   the v21 `houseStyle` A/B. `code-review` still says to review in a fresh
   session, since the user runs it.
+- "Working with the human" rule 1, the two checkpoints (plan, then data and
+  contracts). In the v21 `houseStyle` ablation, rejudged with the full
+  rubrics, removing either checkpoint or both moved suite reward by -0.008
+  (90% interval -0.015 to 0.000) against the full core, and removing both
+  cut agent time from 1.83 to 1.55 times bare. Without them, the agent
+  built `staged-commissions` stage 5 without first asking about
+  compatibility (core rule 5) or naming its gated actions in an earlier
+  turn (rule 2). Its
+  `human.1` and `human.1.stages` checks go, the `design-decision-record`
+  rubric item that quoted it goes, and the brief step's sign-off suite
+  scores a placeholder when a task lists no sign-off rule.
 
 ## [20.0.1] (2026-11-05)
 

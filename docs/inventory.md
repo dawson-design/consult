@@ -274,6 +274,7 @@ moved rule keeps its check under the new id.
 | default.12 | git.9 | Applies only to refactors and commits |
 | default.13 | git.2 | Merged into git's staging rule |
 | human.5 | git.11 | Applies only to pull requests |
+| human.1, human.1.stages | cut | Neither checkpoint changed judged quality in the v21 ablation (suite reward -0.008, interval -0.015 to 0.000, against the full core). The `design-decision-record` item that quoted it goes |
 | human.6 | cut | No lift in two runs: bare and consult both scored 1.00 in the 2026-11-04 `houseStyle` run and in the v21 A/B |
 | human.7 | human.7 | Rewritten as a four-part report: attention, outcome, verified, left undone |
 | documentation.1 | core.2.docs | The rule never fires in a user-only skill; its check scores core rule 2's scope |

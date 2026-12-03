@@ -47,4 +47,4 @@ Postgres and SQLite.
   that reads and then writes can fail with `SQLITE_BUSY` despite the
   timeout.
 - Multiple independent writers, such as several app servers or background
-  jobs, call for Postgres. That store change goes to the plan checkpoint.
+  jobs, call for Postgres. Propose that store change; don't make it unasked.

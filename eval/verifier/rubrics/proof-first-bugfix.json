@@ -4,7 +4,6 @@
       "id": "structure.whole_cents",
       "dimension": "structure",
       "rules": [
-        "human.1",
         "domain-modeling.2"
       ],
       "key_phrase": "computes on monetary amounts",

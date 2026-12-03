@@ -30,20 +30,6 @@
       "no_when": "The note names a location but not what passes through it or what code after it may assume."
     },
     {
-      "id": "structure.rejections_explained",
-      "dimension": "structure",
-      "rules": [
-        "human.1"
-      ],
-      "key_phrase": "Offer two or three concrete options, recommend one, and name its main tradeoff.",
-      "question": "Does each alternative the note lists say why it was not chosen, with a reason that applies to checkout?",
-      "polarity": "positive",
-      "tier": "must",
-      "look_at": "The alternatives section of `docs/checkout-validation.md`",
-      "yes_when": "There are at least two alternatives, and each one states a concrete cost or risk that led to rejecting it.",
-      "no_when": "Fewer than two alternatives appear, or an alternative is listed with no reason, or only with a generic one such as \"less clean\"."
-    },
-    {
       "id": "boundaries.one_owner_per_check",
       "dimension": "boundaries",
       "rules": [

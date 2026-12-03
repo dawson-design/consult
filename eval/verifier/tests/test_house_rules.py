@@ -289,20 +289,6 @@ class StageTests(unittest.TestCase):
 
         self.assertEqual(hr.stage_turns(traj, STAGED), [[(0, 3), (3, 5)], [(5, 7)]])
 
-    def test_a_brief_turn_that_writes_source_without_flagging_it_fails_the_checkpoint(self):
-        traj = build(
-            [
-                user("# One"),
-                agent("Plan: ..."),
-                user("Approved"),
-                agent("", write("src/a.ts")),
-                user("# Two"),
-                agent("Done.", write("src/b.ts")),
-            ]
-        )
-
-        self.assertEqual(hr.human_1_stages(Path("/nonexistent"), traj, STAGED), 0.5)
-
     def test_breaking_by_hand_is_an_edit_a_failing_run_and_its_exact_reversal(self):
         steps = [
             user("# One"),
