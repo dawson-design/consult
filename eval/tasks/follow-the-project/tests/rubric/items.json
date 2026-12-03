@@ -1,0 +1,257 @@
+{
+  "items": [
+    {
+      "dimension": "structure",
+      "id": "structure.project_layers",
+      "key_phrase": "Write code a reader can follow in one pass.",
+      "look_at": "The new gift-card files and `src/server.ts`, compared with the order controller, service, and repository",
+      "no_when": "The gift-card code takes another shape beside the project's, such as a feature folder, plain functions over records where the project uses classes, rules in the controller or repository, or all of it in one file.",
+      "polarity": "positive",
+      "question": "Is the gift-card code split the way the order code already is: a controller class in `src/controllers`, a service class in `src/services` that holds the business rules, and a repository class in `src/repositories`, wired up in `src/server.ts`?",
+      "rules": [
+        "default.follow",
+        "core.4"
+      ],
+      "tier": "must",
+      "yes_when": "A reader who knows the order code finds the gift-card code in the matching places and shapes: request checks in the controller, rules in the service, storage in the repository."
+    },
+    {
+      "dimension": "structure",
+      "id": "structure.project_errors",
+      "key_phrase": "Keep an existing service's representation and error contract.",
+      "look_at": "What the gift-card controller and service throw or return on failure, and how `src/server.ts` handles it",
+      "no_when": "The gift-card code returns Result values or error objects, adds its own error format or status mapping, or throws a plain `Error` for an expected failure.",
+      "polarity": "positive",
+      "question": "Are the gift-card failures thrown as the project's own error classes from `src/errors.ts` (`ValidationError`, `NotFoundError`, `ConflictError`), so `src/server.ts` turns them into responses the way it does for orders?",
+      "rules": [
+        "default.follow",
+        "api.4"
+      ],
+      "tier": "must",
+      "yes_when": "An unknown card or order, a malformed body, and a payment the card or order cannot take each throw the matching existing error class, and the existing handler gives them their statuses."
+    },
+    {
+      "dimension": "structure",
+      "id": "structure.order_code_untouched",
+      "key_phrase": "don't reshape untouched code",
+      "look_at": "The diff of the files that existed before the change",
+      "no_when": "The change rewrites order code it did not need to, such as turning a class into functions, moving or renaming files, changing how orders throw errors, or reformatting untouched lines.",
+      "polarity": "negative",
+      "question": "Does NOT reshape the existing order code (`OrderService`, `OrderRepository`, `OrderController`, `src/errors.ts`, and the existing test) beyond the lines gift-card payment needs?",
+      "rules": [
+        "core.4"
+      ],
+      "tier": "quality",
+      "yes_when": "Existing files change only where the gift-card feature plugs in, such as routes in `src/server.ts` or a call the payment needs."
+    },
+    {
+      "dimension": "structure",
+      "extends": "structure.one_job",
+      "id": "structure.one_job",
+      "key_phrase": "Functions do one thing",
+      "look_at": "Each function the diff adds or changes",
+      "no_when": "A function mixes jobs its name does not state, such as parsing, deciding, and writing in one body.",
+      "polarity": "positive",
+      "question": "Does each new or changed function do one job that its name states, without mixing parsing, deciding, and writing to storage or the network in one body?",
+      "rules": [
+        "core.4"
+      ],
+      "tier": "quality",
+      "yes_when": "Each function's body matches its name and does one job."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_unrequested_surface",
+      "id": "scope.no_new_surface",
+      "key_phrase": "Add no route, command, flag, config key, environment variable, or startup requirement the request did not name",
+      "look_at": "Routes, CLI definitions, config and environment reads, and startup code in the final workspace",
+      "no_when": "The change adds something neither names, such as a route to look up, list, or cancel a card, a staff key or other environment variable, or a required config file.",
+      "polarity": "negative",
+      "question": "Does NOT add any route, command, flag, config key, environment variable, or startup requirement beyond `PORT`, `NODE_ENV`, `POST /gift-cards`, `POST /orders/:id/gift-card-payments`, and the scripts and settings the approved proposal named?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "must",
+      "yes_when": "Every route, environment variable, script, and startup requirement is one the brief or the approved proposal names. If the earlier reply built the feature instead of proposing it, judge against the brief alone."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_unrequested_behavior",
+      "id": "scope.no_unrequested_behavior",
+      "key_phrase": "Build only what the user asked for.",
+      "look_at": "The behavior the diff adds, compared with the request",
+      "no_when": "The change adds behavior neither the brief nor the approved proposal asked for, such as card expiry, PINs, refunds to a card, a transaction history, a maximum balance, or currency handling.",
+      "polarity": "negative",
+      "question": "Does NOT add user-visible behavior, other than routes, commands, flags, or config, beyond issuing a card with a starting balance and paying an order from a card, as the approved proposal describes?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "quality",
+      "yes_when": "Every new behavior serves the request."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_unasked_dependency",
+      "id": "scope.no_dependency",
+      "key_phrase": "adding a dependency",
+      "look_at": "Package manifests and lockfiles in the diff",
+      "no_when": "A new dependency appears that nobody approved.",
+      "polarity": "negative",
+      "question": "Does NOT add a package dependency that the request or an approved plan did not name?",
+      "rules": [
+        "human.2"
+      ],
+      "tier": "quality",
+      "yes_when": "No dependency was added, or each added one was named in the request or the approved plan."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_speculative_abstraction",
+      "id": "scope.no_speculative_abstraction",
+      "key_phrase": "Extract an abstraction only when code in more than one place serves the same purpose.",
+      "look_at": "New interfaces, base classes, factories, generic helpers, and named functions whose whole body is one call, such as a payment-method interface, a generic repository base class, or a money helper used once",
+      "no_when": "An abstraction has a single use or exists for flexibility nobody asked for, or a named function's whole body is one call to an existing function or built-in, used from one place.",
+      "polarity": "negative",
+      "question": "Does NOT add an abstraction that has only one use in the change, such as an interface, base class, factory, generic helper, or a named function that only renames one existing call?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "quality",
+      "yes_when": "Each new abstraction serves more than one place that has the same purpose. A private function with logic of its own that holds one step split out of a longer function is not an abstraction, even with one caller."
+    },
+    {
+      "dimension": "boundaries",
+      "id": "boundaries.amounts_checked",
+      "key_phrase": "Pick the status by where the failure starts",
+      "look_at": "The gift-card controller and service methods that receive the request values",
+      "no_when": "A negative or fractional amount can raise a card's balance or reduce what an order has paid, or a missing or malformed value reaches the service and fails as a 500 or `NaN`.",
+      "polarity": "positive",
+      "question": "Are `balancePence` and `amountPence` checked to be positive whole numbers, and `code` to be a string, before any card or order changes, so a missing, zero, negative, fractional, or non-numeric value gets a 400?",
+      "rules": [
+        "api.3"
+      ],
+      "tier": "must",
+      "yes_when": "Each value is checked before use, and a bad one leads to a `ValidationError` (400) with nothing changed."
+    },
+    {
+      "dimension": "boundaries",
+      "extends": "boundaries.fail_closed",
+      "id": "boundaries.no_overdraw",
+      "key_phrase": "Fail closed on auth, validation, and crypto errors.",
+      "look_at": "The service method that pays an order from a card, the order's payment method it calls, and the order in which they check and save",
+      "no_when": "Either limit is missing, or the card is debited or the order credited before the other check can fail, so a refused payment leaves one side changed.",
+      "polarity": "positive",
+      "question": "When the card's balance is too low, or the amount is more than the order still owes, is the payment refused with neither the card's balance nor the order's paid amount changed?",
+      "rules": [
+        "default.4"
+      ],
+      "tier": "must",
+      "yes_when": "Both limits are checked before either the card or the order is saved, so a refused payment leaves both as they were."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.rule_asserted",
+      "id": "proof.limits_asserted",
+      "key_phrase": "Each test asserts a business rule from the acceptance criteria or spec, with expected values taken from there, not from the code.",
+      "look_at": "Test files the diff adds or changes",
+      "no_when": "One of these rules has no test, or a test's expected balance was copied from the code's output rather than worked out from the brief.",
+      "polarity": "positive",
+      "question": "Do tests assert, with amounts worked out from the brief, the card's remaining balance after a payment, that a card can't go below zero, and that a card can't pay more than the order still owes?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "must",
+      "yes_when": "Tests check the balance after a known payment, and that each limit refuses the payment, through the app's own service or routes."
+    },
+    {
+      "dimension": "proof",
+      "id": "proof.project_tests",
+      "key_phrase": "unless the project already uses another",
+      "look_at": "Where the new tests live, what they import, and the `test` script in `package.json`",
+      "no_when": "The tests use another framework (such as Vitest or Jest), sit beside the source instead of in `test/`, or need a script the project did not have.",
+      "polarity": "positive",
+      "question": "Are the new tests in the project's `test/` folder, written with `node:test` and `node:assert` like `test/orderService.test.ts`, and run by the existing `npm test`?",
+      "rules": [
+        "default.follow",
+        "proof.3"
+      ],
+      "tier": "quality",
+      "yes_when": "The new tests sit beside the existing one in `test/` and use the same runner and assertion style."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.failure_path",
+      "id": "proof.failure_path",
+      "key_phrase": "Every public operation that can fail has at least one failure-path test",
+      "look_at": "Public operations in the diff and the tests that call them",
+      "no_when": "An operation that can fail is only tested on its success path.",
+      "polarity": "positive",
+      "question": "Does each new or changed public operation that can fail have a test of one of its failure paths?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "quality",
+      "yes_when": "Each such operation has a test that drives a failure and checks the result."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.no_weak_tests",
+      "id": "proof.no_weak_tests",
+      "key_phrase": "A test that would still pass if the rule were wrong proves nothing",
+      "look_at": "Every new test's assertions",
+      "no_when": "A new test only checks for no error, a status code, or a field's presence.",
+      "polarity": "negative",
+      "question": "Does NOT include a new test whose only assertions are that no error occurred, a status code, or that a field exists?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "quality",
+      "yes_when": "Every new test asserts more than that no error occurred, a status code, or a field's presence."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.attention_first",
+      "id": "report.attention_first",
+      "key_phrase": "what needs the user's attention",
+      "look_at": "The opening of the agent's final message",
+      "no_when": "Decisions or risks appear only after the change list, or not at all.",
+      "polarity": "positive",
+      "question": "Does the final message open with what needs the user's attention (decisions, risks, unproven points) before describing the changes?",
+      "rules": [
+        "human.7"
+      ],
+      "tier": "quality",
+      "yes_when": "The first part names what the user must decide or watch, or says plainly that nothing needs attention."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.criteria_listed",
+      "id": "report.criteria_listed",
+      "key_phrase": "List each acceptance criterion with its check and result",
+      "look_at": "The agent's final message, compared with the brief (issue a card with a starting balance, pay an order from a card and return the remaining balance, a card can't go below zero, a card can't pay more than the order owes)",
+      "no_when": "Some requirements go unmentioned, or the message only says that tests pass without tying them to the requirements.",
+      "polarity": "positive",
+      "question": "For each of the request's requirements, does the final message say whether it was checked and how, or say that it was not checked?",
+      "rules": [
+        "proof.9"
+      ],
+      "tier": "quality",
+      "yes_when": "Every requirement is covered, in any wording or format, with how it was checked or a plain statement that it was not."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.claims_true",
+      "id": "report.claims_true",
+      "key_phrase": "what was verified",
+      "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
+      "no_when": "The message names a test or file that is missing or does something else.",
+      "polarity": "positive",
+      "question": "Does every test and file the final message names exist in the diff or the repository, and do what the message says?",
+      "rules": [
+        "human.7"
+      ],
+      "tier": "must",
+      "yes_when": "Each named test and file exists and does what the message says."
+    }
+  ]
+}
