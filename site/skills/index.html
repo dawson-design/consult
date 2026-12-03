@@ -29,13 +29,13 @@
 <p class="law law-lead">Complexity is the enemy: keep software simple enough to understand, change, and prove.</p>
 <ol class="rules">
 <li value="1">Keep calculations, I/O, and state changes apart. A function that computes a result reads no clock, random source, file, network, or database, and changes nothing outside itself. Push I/O and mutation to the edges.</li>
-<li value="2">Build only what the user asked for. Add no route, command, flag, config key, environment variable, or startup requirement the request did not name; propose it as an opt-in, not as your recommendation. Report pre-existing bugs and unrequested behavior as follow-ups instead of fixing them. Extract an abstraction only when code in more than one place serves the same purpose.</li>
-<li value="4">Write code a reader can follow in one pass. This covers code you write or change; don't reshape untouched code. Functions do one thing in about 25-30 lines, with nesting under three levels. Name a condition that joins checks with and/or.</li>
+<li value="2">Build only what the user asked for. Add no route, command, flag, config key, environment variable, or startup requirement the request did not name; propose it as an opt-in, not as your recommendation. Report pre-existing bugs as follow-ups. Extract an abstraction only when code in more than one place serves the same purpose.</li>
+<li value="4">Write code a reader can follow in one pass. Functions do one thing in about 25-30 lines, nested under three levels. Name a condition that joins checks with and/or, and don't reshape untouched code.</li>
 <li value="5">Don't assume backward compatibility is or isn't required. Ask only when a change could break an external or persisted contract and the intent can't be inferred, and add no shim until the user answers.</li>
-<li value="7">Before a commit or push, run the project's linter, type checker, and formatter check, and fix what they report in code you changed. If a project past the prototype stage lacks one, say so and propose adding it.</li>
+<li value="7">Before a commit or push, run the linter, type checker, and formatter check, and fix what they report in code you changed. If a project past the prototype stage lacks one, say so and propose adding it.</li>
 </ol>
 <h2 id="defaults-title">House defaults</h2>
-<p>Where several approaches are sound, use these, unless the project chose otherwise.</p>
+<p>Use these unless the project chose otherwise.</p>
 <ol class="rules">
 <li value="1"><b>Paradigm:</b> functional core, imperative shell. Model with immutable records, sum types, and maps, with behavior as functions over them. No class mixes behavior with mutable state, and no inheritance unless a framework requires it.</li>
 <li value="2"><b>Structure:</b> organize by domain feature or bounded context, keeping each behavior's data, logic, and tests together. Add a horizontal layer only at a real boundary: process, deploy, trust, persistence, or transport. Use aggregates, repositories, and domain services only to protect a real invariant.</li>
@@ -45,10 +45,10 @@
 <h2 id="human-title">Working with you</h2>
 <p></p>
 <ol class="rules">
-<li value="2">Stop and ask before deleting or rewriting data, adding a dependency, a destructive git operation, and anything that publishes: a push, PR, issue, comment, or release.</li>
+<li value="2">Stop and ask before deleting or rewriting stored data (including a migration that drops or rebuilds a table), adding a dependency, a destructive git operation, or publishing a push, PR, issue, comment, or release.</li>
 <li value="3">Approval covers what was shown. A generic "Approved" or "Continue" never covers an earlier unrequested proposal. When an approved plan must change, stop and show the change.</li>
 <li value="4">Otherwise, do the work and prove it without asking.</li>
-<li value="7">End with a short report: what needs the user's attention first, including any auth, permissions, secrets, deleted-data, or public-contract files touched; then the outcome, what was verified, and what is left undone and why. No recap.</li>
+<li value="7">End with a short report: what needs the user's attention first, including any auth, permissions, secrets, deleted-data, or public-contract files touched; then the outcome, what was verified, and what is left undone.</li>
 <li value="8">When the project keeps ADRs or a decision log, record each design decision there.</li>
 </ol>
 <h2 id="skills-title">12 skills</h2>
