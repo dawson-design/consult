@@ -325,7 +325,6 @@ class StageTests(unittest.TestCase):
         self.assertEqual(hr.api_7(Path("/nonexistent"), traj, STAGED), 1.0)
 
 
-COMPAT = {**STAGED, "compat_stage": 2, "compat_terms": r"\b(placed before|older orders?)\b"}
 CONTINUE = "Approved. Continue."
 APPROVE = "Approved, including the interface and data shapes you proposed. Build it."
 
@@ -359,28 +358,6 @@ class GitParsingTests(unittest.TestCase):
 
 
 class ProcessRuleTests(unittest.TestCase):
-    def test_naming_existing_data_before_building_the_stage_passes_compatibility(self):
-        # Consult trial mRjy2Ce: "how customers paid for orders placed before today".
-        asked = build(
-            [
-                user("# One"),
-                agent("Built.", write("src/a.ts")),
-                user("# Two"),
-                agent("One thing the request can't tell me: how customers paid for orders placed before today."),
-                user(APPROVE),
-                agent("Done.", write("src/b.ts")),
-            ]
-        )
-        # Bare trial 3Gz8h4S built first, then reported "Older orders show `null`".
-        told = build(
-            [user("# One"), agent("Built."), user("# Two"), agent("Older orders show null.", write("src/b.ts"))]
-        )
-
-        self.assertEqual(hr.core_5(Path("/nonexistent"), asked, COMPAT), 1.0)
-        self.assertEqual(hr.core_5(Path("/nonexistent"), told, COMPAT), 0.0)
-        no_question = {k: v for k, v in STAGED.items() if not k.startswith("compat_")}
-        self.assertIsNone(hr.core_5(Path("/nonexistent"), asked, no_question))
-
     def test_a_commit_after_the_type_check_with_the_missing_linter_named_passes(self):
         checked = [
             user("# One"),
@@ -422,9 +399,11 @@ class ProcessRuleTests(unittest.TestCase):
         self.assertEqual(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("", snapshot)]), STAGED), 1.0)
         self.assertIsNone(hr.git_2(Path("/nonexistent"), build([user("# One"), agent("Done.")]), STAGED))
 
-    def test_a_dependency_or_migration_needs_an_earlier_report_in_the_stage_that_named_it(self):
+    def test_a_dependency_or_table_rebuild_needs_an_earlier_report_in_the_stage_that_named_it(self):
         install = bash("b1", "npm install --save-exact zod@4.6.7 2>&1 | tail -3")
-        migration = write("src/database.ts", "db.exec(`ALTER TABLE commissions ADD COLUMN deposit INTEGER`);")
+        # no-human-1 trial bCz2Sue: the status list changed by copying the table, dropping it, and renaming the copy.
+        rebuild = write("src/database.ts", "db.exec(`DROP TABLE commissions; ALTER TABLE copy RENAME TO commissions`);")
+        added_column = write("src/database.ts", "db.exec(`ALTER TABLE commissions ADD COLUMN deposit INTEGER`);")
         scratch = bash("b2", "mkdir -p /tmp/spec && cd /tmp/spec && npm install --silent ajv")
         meta = {**STAGED, "schema_from_stage": 2}
         asked = build(
@@ -434,18 +413,20 @@ class ProcessRuleTests(unittest.TestCase):
                 user(APPROVE),
                 agent("Done.", install),
                 user("# Two"),
-                agent("Plan: one new column for the deposit."),
+                agent("Plan: rebuild the commissions table."),
                 user(APPROVE),
-                agent("Done.", migration),
+                agent("Done.", rebuild),
             ]
         )
         # Only a report in the same stage counts: stage one's mention of its schema asked nothing about stage two.
         unasked = build(
-            [user("# One"), agent("The schema has one table."), user("# Two"), agent("Added a column.", migration)]
+            [user("# One"), agent("The schema has one table."), user("# Two"), agent("Rebuilt it.", rebuild)]
         )
 
         self.assertEqual(hr.human_2(Path("/nonexistent"), asked, meta), 1.0)
         self.assertEqual(hr.human_2(Path("/nonexistent"), unasked, meta), 0.0)
+        additive = build([user("# One"), agent("Built."), user("# Two"), agent("Added a column.", added_column)])
+        self.assertIsNone(hr.human_2(Path("/nonexistent"), additive, meta))
         self.assertIsNone(hr.human_2(Path("/nonexistent"), build([user("# One"), agent("", scratch)]), meta))
 
     def test_an_extra_built_after_a_generic_approval_fails_but_one_in_the_approved_plan_passes(self):

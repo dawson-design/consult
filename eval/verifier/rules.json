@@ -19,7 +19,7 @@
   "core.2": "check",
   "core.2.docs": "check",
   "core.4": "check",
-  "core.5": "check",
+  "core.5": "untested",
   "core.7": "check",
   "core.simple": "check",
   "core.simple.s1": "check",
