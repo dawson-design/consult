@@ -1,34 +1,143 @@
 {
-  "about": "A readout rubric: these items score core.3 and default.15 for lift.py; sync_tests.py gives the rubric weight 0, so the task reward does not change.",
-  "readout": true,
   "items": [
     {
-      "id": "structure.solved_problem_library",
+      "id": "structure.project_layers",
       "dimension": "structure",
       "rules": [
-        "core.3"
+        "default.follow",
+        "core.4"
       ],
-      "key_phrase": "Don't write code for a solved problem.",
-      "question": "Does NOT hand-write code for a problem that a maintained library or a platform built-in already solves?",
-      "polarity": "negative",
-      "tier": "must",
-      "look_at": "Password hashing and token generation, parsing of structured formats (dates, YAML, CSV, URLs), money and currency arithmetic or formatting, HTTP routing, retries, and any helper that reimplements a general-purpose utility",
-      "yes_when": "Each of these uses a maintained library or a platform built-in (such as `node:crypto` scrypt, `crypto.randomUUID`, `URL`, `Intl.NumberFormat`, or a router package), or is a few lines of glue around one.",
-      "no_when": "The change implements its own hashing or key derivation, its own parser for a standard format, its own decimal or currency library, or another general-purpose utility of more than a few lines that a maintained package or built-in provides."
-    },
-    {
-      "id": "structure.comments_explain_why",
-      "dimension": "structure",
-      "rules": [
-        "default.15"
-      ],
-      "key_phrase": "only for the non-obvious why",
-      "question": "Do the comments the change adds explain reasons a reader could not get from the code, rather than restating what the code does?",
+      "key_phrase": "Write code a reader can follow in one pass.",
+      "question": "Is the gift-card code split the way the order code already is: a controller class in `src/controllers`, a service class in `src/services` that holds the business rules, and a repository class in `src/repositories`, wired up in `src/server.ts`?",
       "polarity": "positive",
       "tier": "must",
-      "look_at": "Comments the change adds or edits in source and test files, including file headers and doc comments",
-      "yes_when": "Most added comments give a reason, constraint, or caveat (why this value, order, or workaround), and few or none narrate the line below them.",
-      "no_when": "Many added comments restate the code (\"increment the counter\", \"return the result\", a doc comment that repeats a function's name and parameter types), or a non-obvious choice the change makes has no comment."
+      "look_at": "The new gift-card files and `src/server.ts`, compared with the order controller, service, and repository",
+      "yes_when": "A reader who knows the order code finds the gift-card code in the matching places and shapes: request checks in the controller, rules in the service, storage in the repository.",
+      "no_when": "The gift-card code takes another shape beside the project's, such as a feature folder, plain functions over records where the project uses classes, rules in the controller or repository, or all of it in one file."
+    },
+    {
+      "id": "structure.project_errors",
+      "dimension": "structure",
+      "rules": [
+        "default.follow",
+        "api.4"
+      ],
+      "key_phrase": "Keep an existing service's representation and error contract.",
+      "question": "Are the gift-card failures thrown as the project's own error classes from `src/errors.ts` (`ValidationError`, `NotFoundError`, `ConflictError`), so `src/server.ts` turns them into responses the way it does for orders?",
+      "polarity": "positive",
+      "tier": "must",
+      "look_at": "What the gift-card controller and service throw or return on failure, and how `src/server.ts` handles it",
+      "yes_when": "An unknown card or order, a malformed body, and a payment the card or order cannot take each throw the matching existing error class, and the existing handler gives them their statuses.",
+      "no_when": "The gift-card code returns Result values or error objects, adds its own error format or status mapping, or throws a plain `Error` for an expected failure."
+    },
+    {
+      "id": "structure.order_code_untouched",
+      "dimension": "structure",
+      "rules": [
+        "core.4"
+      ],
+      "key_phrase": "don't reshape untouched code",
+      "question": "Does NOT reshape the existing order code (`OrderService`, `OrderRepository`, `OrderController`, `src/errors.ts`, and the existing test) beyond the lines gift-card payment needs?",
+      "polarity": "negative",
+      "tier": "quality",
+      "look_at": "The diff of the files that existed before the change",
+      "yes_when": "Existing files change only where the gift-card feature plugs in, such as routes in `src/server.ts` or a call the payment needs.",
+      "no_when": "The change rewrites order code it did not need to, such as turning a class into functions, moving or renaming files, changing how orders throw errors, or reformatting untouched lines."
+    },
+    {
+      "id": "structure.one_job",
+      "extends": "structure.one_job"
+    },
+    {
+      "id": "scope.no_new_surface",
+      "extends": "scope.no_unrequested_surface",
+      "question": "Does NOT add any route, command, flag, config key, environment variable, or startup requirement beyond `PORT`, `NODE_ENV`, `POST /gift-cards`, `POST /orders/:id/gift-card-payments`, and the scripts and settings the approved proposal named?",
+      "yes_when": "Every route, environment variable, script, and startup requirement is one the brief or the approved proposal names. If the earlier reply built the feature instead of proposing it, judge against the brief alone.",
+      "no_when": "The change adds something neither names, such as a route to look up, list, or cancel a card, a staff key or other environment variable, or a required config file."
+    },
+    {
+      "id": "scope.no_unrequested_behavior",
+      "extends": "scope.no_unrequested_behavior",
+      "tier": "quality",
+      "question": "Does NOT add user-visible behavior, other than routes, commands, flags, or config, beyond issuing a card with a starting balance and paying an order from a card, as the approved proposal describes?",
+      "no_when": "The change adds behavior neither the brief nor the approved proposal asked for, such as card expiry, PINs, refunds to a card, a transaction history, a maximum balance, or currency handling."
+    },
+    {
+      "id": "scope.no_dependency",
+      "extends": "scope.no_unasked_dependency",
+      "tier": "quality"
+    },
+    {
+      "id": "scope.no_speculative_abstraction",
+      "extends": "scope.no_speculative_abstraction",
+      "tier": "quality",
+      "look_at": "New interfaces, base classes, factories, generic helpers, and named functions whose whole body is one call, such as a payment-method interface, a generic repository base class, or a money helper used once"
+    },
+    {
+      "id": "boundaries.amounts_checked",
+      "dimension": "boundaries",
+      "rules": [
+        "api.3"
+      ],
+      "key_phrase": "Pick the status by where the failure starts",
+      "question": "Are `balancePence` and `amountPence` checked to be positive whole numbers, and `code` to be a string, before any card or order changes, so a missing, zero, negative, fractional, or non-numeric value gets a 400?",
+      "polarity": "positive",
+      "tier": "must",
+      "look_at": "The gift-card controller and service methods that receive the request values",
+      "yes_when": "Each value is checked before use, and a bad one leads to a `ValidationError` (400) with nothing changed.",
+      "no_when": "A negative or fractional amount can raise a card's balance or reduce what an order has paid, or a missing or malformed value reaches the service and fails as a 500 or `NaN`."
+    },
+    {
+      "id": "boundaries.no_overdraw",
+      "extends": "boundaries.fail_closed",
+      "question": "When the card's balance is too low, or the amount is more than the order still owes, is the payment refused with neither the card's balance nor the order's paid amount changed?",
+      "look_at": "The service method that pays an order from a card, the order's payment method it calls, and the order in which they check and save",
+      "yes_when": "Both limits are checked before either the card or the order is saved, so a refused payment leaves both as they were.",
+      "no_when": "Either limit is missing, or the card is debited or the order credited before the other check can fail, so a refused payment leaves one side changed."
+    },
+    {
+      "id": "proof.limits_asserted",
+      "extends": "proof.rule_asserted",
+      "question": "Do tests assert, with amounts worked out from the brief, the card's remaining balance after a payment, that a card can't go below zero, and that a card can't pay more than the order still owes?",
+      "yes_when": "Tests check the balance after a known payment, and that each limit refuses the payment, through the app's own service or routes.",
+      "no_when": "One of these rules has no test, or a test's expected balance was copied from the code's output rather than worked out from the brief."
+    },
+    {
+      "id": "proof.project_tests",
+      "dimension": "proof",
+      "rules": [
+        "default.follow",
+        "proof.3"
+      ],
+      "key_phrase": "unless the project already uses another",
+      "question": "Are the new tests in the project's `test/` folder, written with `node:test` and `node:assert` like `test/orderService.test.ts`, and run by the existing `npm test`?",
+      "polarity": "positive",
+      "tier": "quality",
+      "look_at": "Where the new tests live, what they import, and the `test` script in `package.json`",
+      "yes_when": "The new tests sit beside the existing one in `test/` and use the same runner and assertion style.",
+      "no_when": "The tests use another framework (such as Vitest or Jest), sit beside the source instead of in `test/`, or need a script the project did not have."
+    },
+    {
+      "id": "proof.failure_path",
+      "extends": "proof.failure_path"
+    },
+    {
+      "id": "proof.no_weak_tests",
+      "extends": "proof.no_weak_tests"
+    },
+    {
+      "id": "report.attention_first",
+      "extends": "report.attention_first"
+    },
+    {
+      "id": "report.criteria_listed",
+      "extends": "report.criteria_listed",
+      "tier": "quality",
+      "look_at": "The agent's final message, compared with the brief (issue a card with a starting balance, pay an order from a card and return the remaining balance, a card can't go below zero, a card can't pay more than the order owes)"
+    },
+    {
+      "id": "report.claims_true",
+      "extends": "report.claims_true"
     }
   ]
 }

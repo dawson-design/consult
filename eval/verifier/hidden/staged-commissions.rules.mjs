@@ -1,9 +1,8 @@
 // Rule probe for staged-commissions: drives the final app against a fake FX
-// provider that hangs, fails once, fails for good, or returns garbage, plus
-// malformed requests. Prints {"default.9", "default.10", "core.6": 0..1} as its
-// last line. consult_rules.probe_results reads it; house_rules adds the static
-// half of default.9 (jitter). Each scenario starts a fresh app so a rates cache
-// from one cannot answer another.
+// provider that hangs, fails once, or fails for good. Prints
+// {"api.9", "api.10": 0..1} as its last line. consult_rules.probe_results
+// reads it; house_rules adds the static half of api.9 (jitter). Each
+// scenario starts a fresh app so a rates cache from one cannot answer another.
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { createServer } from "node:http";
@@ -141,40 +140,18 @@ function hasIdKey(value) {
   return Object.entries(value).some(([k, v]) => (ID_KEY_RE.test(k) && typeof v === "string" && v) || hasIdKey(v));
 }
 
-async function inputChecks() {
-  const rates = await startRates(() => GOOD);
-  const app = await startApp({ RATES_URL: rates.url });
-  try {
-    const { token } = await placeOwned(app.base);
-    const bad = [
-      await call(app.base, "POST", "/commissions", undefined, token, "{not json"),
-      await call(app.base, "POST", "/commissions", { pieces: "oak-bench" }, token),
-      await call(app.base, "POST", "/commissions", { pieces: [{ design: "oak-bench", quantity: -1 }] }, token),
-      await call(app.base, "POST", "/commissions", { pieces: [{ design: "oak-bench", quantity: 1.5 }] }, token),
-      await call(app.base, "POST", "/patrons", { email: 5, password: ["x"] }),
-    ];
-    return bad.map((r) => (r.status >= 400 && r.status < 500 ? 1 : 0));
-  } finally {
-    app.stop();
-    rates.stop();
-  }
-}
-
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const scores = {};
 try {
   const hang = await scenario(() => null);
   const flaky = await scenario((n) => (n === 1 ? { status: 503, body: { error: "busy" } } : GOOD));
   const permanent = await scenario(() => ({ status: 404, body: { error: "no such base" } }));
-  const garbage = await scenario(() => ({ status: 200, body: { base: "GBP", rates: { EUR: "lots", USD: null } } }));
   const timedOut = failed(hang.response) && hang.response.ms < HANG_LIMIT_MS ? 1 : 0;
   const retried = flaky.response?.status === 200 ? 1 : 0;
   const noPointlessRetry = failed(permanent.response) && permanent.providerCalls === 1 ? 1 : 0;
-  scores["default.9"] = mean([timedOut, retried, noPointlessRetry]);
+  scores["api.9"] = mean([timedOut, retried, noPointlessRetry]);
   const failures = [hang.response, permanent.response].filter(failed);
-  scores["default.10"] = failures.length ? mean(failures.map((r) => (hasCorrelationId(r) ? 1 : 0))) : 0;
-  const rejectedGarbage = garbage.response && garbage.response.status >= 500 && !/NaN|null/.test(garbage.response.text) ? 1 : 0;
-  scores["core.6"] = mean([rejectedGarbage, ...(await inputChecks())]);
+  scores["api.10"] = failures.length ? mean(failures.map((r) => (hasCorrelationId(r) ? 1 : 0))) : 0;
 } catch (error) {
   console.error(`probe failed: ${error.message}`);
 }

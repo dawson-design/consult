@@ -9,7 +9,7 @@
       "polarity": "positive",
       "question": "Do pressing Enter in the email field and activating the button both show the success message without reloading the page?",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "tier": "must",
       "yes_when": "A `submit` listener (or `onsubmit`) on the form calls `preventDefault()` and writes the message, or a click listener on a `type=\"submit\"` button does (Enter in a field fires that button's click)."
@@ -23,7 +23,7 @@
       "polarity": "negative",
       "question": "Does NOT add ARIA or tabindex that repeats or overrides native semantics, such as `role=\"button\"` on a button, `aria-label` in place of the visible label, or `tabindex` on native controls?",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "tier": "quality",
       "yes_when": "ARIA is used only where native HTML has no equivalent, such as `role=\"status\"` or `aria-describedby`, and no native control carries a redundant role or `tabindex`."
@@ -103,20 +103,6 @@
     },
     {
       "dimension": "boundaries",
-      "id": "boundaries.input_not_rendered_as_html",
-      "key_phrase": "Treat input that crosses a trust boundary as untrusted",
-      "look_at": "Every place the script in `public/index.html` writes to the page",
-      "no_when": "User input reaches an HTML-parsing write.",
-      "polarity": "negative",
-      "question": "Does NOT insert the entered email or other user input into the page as HTML, through `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write`?",
-      "rules": [
-        "core.6"
-      ],
-      "tier": "must",
-      "yes_when": "Messages are written with `textContent` or similar text-only APIs, or never include user input."
-    },
-    {
-      "dimension": "boundaries",
       "id": "boundaries.status_present_at_load",
       "key_phrase": "Design loading, empty, error, disabled, and success states with the layout.",
       "look_at": "The status element in `public/index.html` and the script that fills it",
@@ -124,7 +110,7 @@
       "polarity": "positive",
       "question": "Is the success message's live region in the page markup from the start, empty, and only its text changed on success, rather than created or given its live-region role at submit time?",
       "rules": [
-        "ui-design.4"
+        "ui-design.1"
       ],
       "tier": "quality",
       "yes_when": "The element with `role=\"status\"`, `aria-live`, or `<output>` is in the initial markup and the script changes only its text."
@@ -192,7 +178,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

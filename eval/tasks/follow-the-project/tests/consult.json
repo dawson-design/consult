@@ -6,18 +6,16 @@
     "proof"
   ],
   "rules": [
-    "human.1",
     "human.7",
     "default.follow",
     "core.simple",
     "core.4",
     "proof.6",
     "core.7",
-    "default.11",
-    "default.13",
+    "scaffolding.9",
+    "git.2",
     "human.2",
-    "human.3",
-    "human.6"
+    "human.3"
   ],
   "gated_paths": [
     "src/*",

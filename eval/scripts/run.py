@@ -44,6 +44,12 @@ today's full pack (compared by the snapshot's content hash), so the lift
 report's comparison against that arm is the full pack against the ablation and
 nothing else. Any skill edit after that baseline blocks ablations until a fresh
 full-pack baseline is saved. An ablation never saves a baseline.
+
+--core-variant no-human-8 runs the consult arm with a variant of core.md
+(eval/scripts/core_variants.py) printed by its SessionStart hook in place of
+the full core; the skills stay the same. Run it with --arms consult on the
+same commit as a full bare,consult run, then compare with lift.py: the full
+run's bare job, the variant job, and --baseline-consult the full consult job.
 """
 
 from __future__ import annotations
@@ -58,6 +64,7 @@ from itertools import chain
 from pathlib import Path
 
 import baseline
+import core_variants
 import preflight
 import selection
 import stub
@@ -135,6 +142,7 @@ def arm_agent(agent: dict, skills: list[str], settings: dict | None, effort: str
 
 def job_label(args: argparse.Namespace) -> str:
     label = f"{args.suite or args.tier}-{args.agent}" + (f"-{args.effort}" if args.effort else "")
+    label += f"-core-{args.core_variant}" if args.core_variant else ""
     return label + (f"-norefs-{'+'.join(args.drop_references)}" if args.drop_references else "")
 
 
@@ -183,6 +191,11 @@ def reusable_baseline(name: str | None, key: dict) -> dict | None:
         return None
     print(f"baseline {name}: reusing bare job {stored['bare']}", flush=True)
     return stored
+
+
+def lift_needed(args: argparse.Namespace, requested: list[str]) -> bool:
+    """Whether the run reports lift itself; a core variant is compared afterwards against a full run's jobs."""
+    return "consult" in requested and not (args.no_lift or args.install_only or args.core_variant)
 
 
 def plan_arms(requested: list[str], reuse: dict | None, needs_lift: bool) -> list[str]:
@@ -287,6 +300,11 @@ def parse_args() -> argparse.Namespace:
         help="comma-separated skills whose references/ the consult arm leaves out (an ablation)",
     )
     parser.add_argument(
+        "--core-variant",
+        choices=sorted(core_variants.VARIANTS),
+        help="the consult arm's hook prints this variant of core.md (an ablation; see core_variants.py)",
+    )
+    parser.add_argument(
         "--skip-preflight", action="store_true", help="run the arms without the skill-loading preflight"
     )
     parser.add_argument("--preflight-only", action="store_true", help="run the skill-loading preflight and stop")
@@ -312,6 +330,8 @@ def parse_args() -> argparse.Namespace:
 
 def check_ablation(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     """An ablation names skills that have references and never replaces a baseline."""
+    if args.core_variant and args.save_baseline:
+        parser.error("a core variant is an ablation and never saves a baseline")
     if not args.drop_references:
         return
     with_references = {p.parent.name for p in SKILLS_DIR.glob("*/references") if p.is_dir()}
@@ -402,9 +422,11 @@ def main() -> int:
 
     tasks = tier_tasks(args)
     agent, host_env, settings = load_agent(args.agent, args.model)
+    if args.core_variant:
+        settings = core_variants.hook_settings(args.core_variant)
     key = baseline.baseline_key(agent, args.effort, tasks, args.user_harbor_args)
     reuse = None if args.install_only else reusable_baseline(args.baseline, key)
-    arms = plan_arms(requested, reuse, needs_lift="consult" in requested and not (args.no_lift or args.install_only))
+    arms = plan_arms(requested, reuse, needs_lift=lift_needed(args, requested))
     stamp = dt.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     skills = frozen_skills(args.drop_references)

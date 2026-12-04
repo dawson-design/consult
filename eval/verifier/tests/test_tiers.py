@@ -40,6 +40,7 @@ JOB_ARGS = argparse.Namespace(
     concurrency=2,
     install_only=False,
     drop_references=(),
+    core_variant=None,
 )
 
 
@@ -74,6 +75,36 @@ class TierPlanTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
             parse(["--tier", "release", "--agent", "claude-code", "--drop-references", "api"])
         self.assertIn("an ablation never saves a baseline", err.getvalue())
+
+    def test_a_core_variant_is_named_in_the_job_label(self):
+        args = parse(
+            ["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"]
+        )
+        self.assertIn("-core-no-human-8", run.job_label(args))
+
+    def test_a_core_variant_cannot_save_a_baseline(self):
+        with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            parse(
+                [
+                    "--suite",
+                    "houseStyle",
+                    "--agent",
+                    "claude-code",
+                    "--core-variant",
+                    "no-human-8",
+                    "--save-baseline",
+                    "x",
+                ]
+            )
+        self.assertIn("never saves a baseline", err.getvalue())
+
+    def test_a_core_variant_adds_no_bare_arm(self):
+        """Its comparison runs afterwards against the full run's bare and consult jobs."""
+        args = parse(
+            ["--suite", "houseStyle", "--agent", "claude-code", "--arms", "consult", "--core-variant", "no-human-8"]
+        )
+        self.assertFalse(run.lift_needed(args, ["consult"]))
+        self.assertEqual(run.plan_arms(["consult"], None, needs_lift=run.lift_needed(args, ["consult"])), ["consult"])
 
     def test_dropping_references_from_a_skill_without_any_is_rejected(self):
         with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
@@ -274,13 +305,18 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(tasks, ["accessible-ui-state", "service-from-brief"])
 
     def test_a_task_that_only_scores_the_skill_rules_is_selected(self):
-        self.assertEqual(selection.select_tasks({"documentation"}, ["bug-from-symptom"], 4), ["bug-from-symptom"])
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = Path(tmp) / "tasks" / "docs-task" / "tests" / "consult.json"
+            meta.parent.mkdir(parents=True)
+            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["documentation.2"]}))
+            with mock.patch.object(selection, "EVAL_DIR", Path(tmp)):
+                self.assertEqual(selection.select_tasks({"documentation"}, ["docs-task"], 4), ["docs-task"])
 
     def test_a_task_that_scores_core_rules_is_selected_for_core(self):
         with tempfile.TemporaryDirectory() as tmp:
             meta = Path(tmp) / "tasks" / "core-task" / "tests" / "consult.json"
             meta.parent.mkdir(parents=True)
-            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["human.1"]}))
+            meta.write_text(json.dumps({"intended_skills": ["proof"], "rules": ["human.2"]}))
             with mock.patch.object(selection, "EVAL_DIR", Path(tmp)):
                 self.assertEqual(selection.select_tasks({"core"}, ["core-task"], 4), ["core-task"])
 

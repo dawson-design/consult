@@ -1,19 +1,21 @@
 # Stack presets
 
-Use before recommending a stack for a new project at the Scaffold Decision
-Gate. Each row is a house starting point; the Gate still asks the user.
+Use before recommending a stack for a new project. Each row is a house
+starting point; the user still makes the Rule 1 choices.
 
 - Scaffold with the framework's own generator. Check current versions and
   generator flags against the official docs.
 - `api-*` presets are the lightweight start for a language. `web-*` and
   `service-*` presets are heavier frameworks.
 - Ktor, Axum, and Ring + Reitit have no separate service preset. Start at
-  `api-*` and add service libraries through the Gate: Koin and Exposed for
-  Ktor; tower-http and SeaORM or sqlx for Axum; Integrant, malli, and
+  `api-*` and add service libraries when the user picks them: Koin and
+  Exposed for Ktor; tower-http and SeaORM or sqlx for Axum; Integrant, malli, and
   next.jdbc with HoneySQL for Ring + Reitit; OpenTelemetry for all three.
-- Cloudflare Workers fits unless the app needs long-running processes,
-  special networking, region or data-residency rules, Node server semantics,
-  or services outside Cloudflare. Otherwise use a Node host.
+- A new TypeScript web app with no hosting constraints starts on Hono on
+  Cloudflare Workers; confirm with the user before locking it in. Use a Node
+  host instead when the app needs long-running processes, special
+  networking, region or data-residency rules, Node server semantics, or
+  services outside Cloudflare.
 
 | Preset | Stack | Default for | Switch to, when |
 | --- | --- | --- | --- |
@@ -42,8 +44,8 @@ Gate. Each row is a house starting point; the Gate still asks the user.
 
 ## Language defaults
 
-House defaults for the Scaffold Decision Gate when the repo has not already
-chosen. They apply with or without a stack preset from `stacks.md`.
+House defaults when the repo has not already chosen. They apply with or
+without a stack preset.
 
 ### TypeScript / Node
 
@@ -92,7 +94,9 @@ chosen. They apply with or without a stack preset from `stacks.md`.
 
 ### Frontend
 
-- React/Next.js only when the user asks, an existing repo uses it, or a
-  React-only library/team constraint dominates.
+- SvelteKit for larger apps, htmx for small or server-heavy CRUD frontends
+  with thin JavaScript, and Astro for content sites. Use React with Next.js
+  only when the user asks, the repo or team already uses React, or a
+  React-only library is required, and turn on the React Compiler there.
 - Don't treat server-rendered HTML with inline JavaScript inside the backend
   entrypoint as the default "minimal" frontend.

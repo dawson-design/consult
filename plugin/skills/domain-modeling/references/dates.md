@@ -11,19 +11,13 @@ dates or times. Loaded by `domain-modeling` Rule 2.
    type, never a fake midnight-UTC instant.
 2. Store a recurring local event ("every Tuesday at 09:00") as wall-clock
    time plus an IANA zone name, not a UTC instant. A stored UTC instant
-   drifts by an hour across DST changes and when the user moves.
-3. Do calendar math with a date library. "Tomorrow at the same time" is
-   calendar addition, not `+ 86400` seconds, and DST makes some local times
-   not exist and others happen twice.
-4. Serialize instants as RFC 3339 with `Z` or an explicit offset. Use epoch
+   drifts by an hour across DST changes and when the user moves. "Tomorrow
+   at the same time" is calendar addition in a date library, not `+ 86400`
+   seconds: DST makes some local times not exist and others happen twice.
+3. Serialize instants as RFC 3339 with `Z` or an explicit offset. Use epoch
    numbers only with a documented unit, and use one format per API. Reject
    or apply a documented zone to input with no offset; never assume UTC
    silently.
-5. Convert both sides to UTC before comparing or sorting instants from
-   different sources. Keep locale-formatted dates out of logs, filenames,
-   and keys, because they do not sort.
-6. Read the current time through an injected clock, so domain code and
-   tests do not depend on the real date, time zone, or weekday.
 
 ## Types
 

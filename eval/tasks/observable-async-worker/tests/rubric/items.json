@@ -98,7 +98,7 @@
       "polarity": "positive",
       "question": "Is each notification retried a fixed, small maximum number of times, with the retry in one place in the worker?",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "tier": "must",
       "yes_when": "A named limit caps attempts per notification, and only one code path retries."
@@ -112,7 +112,7 @@
       "polarity": "positive",
       "question": "Does the worker wait before retrying a failed send, with a delay that grows per attempt and is jittered?",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "tier": "quality",
       "yes_when": "A retry waits for a growing, randomized delay."
@@ -126,7 +126,7 @@
       "polarity": "positive",
       "question": "Does a retry resend only the notification whose send failed, never one whose send already succeeded?",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "tier": "must",
       "yes_when": "The retry is scoped to the one failed notification, and a notification stops being sent after its first success."
@@ -238,7 +238,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

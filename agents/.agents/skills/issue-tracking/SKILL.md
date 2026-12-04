@@ -1,6 +1,6 @@
 ---
 name: issue-tracking
-description: "Drafts, splits, and tracks initiatives, epics, and issues sized to the team sprint and closed on evidence. Invoke with /issue-tracking when drafting or updating tracker items."
+description: "Drafts, splits, and tracks initiatives, epics, and issues sized to the team sprint and closed on evidence. Invoke with /consult:issue-tracking when drafting or updating tracker items."
 disable-model-invocation: true
 ---
 
@@ -57,9 +57,24 @@ on evidence.
    references the Issue. Out-of-scope work becomes a drafted follow-up. An
    Epic closes when each exit criterion has evidence. An Initiative closes
    when its measure is met or its owner cancels it.
-10. **Status reports link the tracker.** Report only finished work, blockers
-    and causes, risks, scope changes, decisions needed, and Initiative
-    measures.
+10. **Status reports link the tracker.** Report only finished work, blockers,
+    risks, scope changes, decisions needed, and Initiative measures. State
+    what was observed and its evidence; name a cause only when the evidence
+    proves it.
+
+## Workflow
+
+1. Read the tracker's templates, types, hierarchy, and sprint length
+   (Rules 2 and 3).
+2. Draft the tree, each item from `references/templates.md`.
+3. Show the whole tree and wait for approval (Rule 7).
+4. Write the approved items, then link them to their parents.
+
+## Done when
+
+- Every Issue fits half a sprint, has at most five criteria, and stays
+  under 200 words.
+- Every item written matches the tree the user approved.
 
 ## References
 

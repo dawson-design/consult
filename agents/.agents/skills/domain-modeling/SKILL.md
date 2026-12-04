@@ -21,6 +21,19 @@ Illegal states are unrepresentable in the domain core.
    states. A single independent toggle with no illegal combinations can
    stay a boolean.
 
+## Workflow
+
+1. List the record's states and the combinations of fields each allows.
+2. Give each state its own variant, and move each invariant into a type or
+   constructor check (Rule 1).
+3. For money or time fields, apply the matching reference before writing
+   the storage or wire format.
+
+## Done when
+
+- No combination of fields can express a state the domain forbids.
+- A test tries a disallowed transition and gets the Result error.
+
 ## References
 
 - `references/money.md`: read before any code that handles money.

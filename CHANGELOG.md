@@ -6,6 +6,85 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.0.0] (2026-12-01)
+
+The always-on core shrinks from 1,028 to 514 words. Rules that apply to one
+domain move into the skill for that domain, rules that showed no lift over
+bare are cut, and every skill gains a workflow and a done-when list. In the
+2026-12-03 `houseStyle` run, `api` rules 7, 9, and 10 and `scaffolding` rule
+9 scored at least as high as they did in the v20 core. The rules moved to
+`git` weren't scored, because no trial committed.
+
+### Changed
+
+- Core rule 2 also reports pre-existing bugs and unrequested behavior as
+  follow-ups instead of fixing them. Core rule 5 asks about compatibility
+  only when the intent can't be inferred.
+- "Working with the human" rule 7 is a four-part report: what needs your
+  attention, the outcome, what was verified, and what is left undone. It
+  drops the "how it works" walkthrough.
+- House defaults 7 to 10 (contracts, live updates, remote calls,
+  correlation ids) move to `api` rules 7 to 10; default 11 (tooling) to
+  `scaffolding` rule 9, with pnpm for JavaScript and TypeScript; defaults 12
+  and 13 and human rule 5 to `git`.
+- "Working with the human" rule 2 names a migration that drops or rebuilds a
+  table as rewriting stored data. Without the checkpoints, one of three
+  `staged-commissions` trials rebuilt a table without asking. A migration
+  that only adds to the schema needs no question.
+- "Working with the human" rule 3 keeps approval scoped to what was shown
+  without naming the checkpoints, and rule 8 records each design decision
+  in the project's ADRs or decision log. `scaffolding` rule 1 asks for the
+  stack choices itself instead of at the plan checkpoint.
+- Core rule 7 (run the linter, type checker, and formatter check before a
+  commit or push) stays in the core. Moved to `git`, it lost its lift in
+  the v21 `houseStyle` A/B (bare 0.50, Consult 0.33), because `consult:git`
+  never loaded in any trial.
+- `git` creates a branch, commit, or pull request only when asked, treats
+  each GitHub write as needing its own request, accepts `chore/` branches,
+  and hands PR and review wording to terse when it is installed.
+- `proof` runs the narrowest relevant check first and asks before a suite
+  that takes more than 30 seconds. New rule 10 sets the test shape.
+- `api` keeps only the status codes that differ from habit, and its
+  references keep their floors.
+- `stacks.md` says to confirm Hono on Cloudflare Workers with the user
+  before locking it in, and holds the only frontend framework choice.
+- The SessionStart hook prints the core on startup, clear, and compact,
+  not on resume, which already holds it.
+- `code-review` no longer offers a subagent of the writing session as its
+  fresh context. `issue-tracking` status reports state observations and
+  evidence, not guessed causes.
+
+### Added
+
+- `instructions`, a user-only skill that audits a project's CLAUDE.md,
+  AGENTS.md, and `.claude/rules` files and moves each line to where it
+  loads only when it applies.
+
+### Removed
+
+- Core rules 3 (library first) and 6 (untrusted input) and house default 15
+  (comments): none showed lift over bare in the 2026-11-04 run.
+- `database` rule 4, `proof` rule 5, `scaffolding` rules 2 and 3, `git`
+  rule 6, `documentation` rules 1, 3, and 5, and the generic halves of
+  `ui-design` rules 4 and 5, `canon.md`, and `dates.md`.
+- The two readout rubrics that only scored the cut rules.
+- "Working with the human" rule 6 (no self-review by a subagent or review
+  skill): bare and Consult both scored 1.00, in the 2026-11-04 run and in
+  the v21 `houseStyle` A/B. `code-review` still says to review in a fresh
+  session, since the user runs it.
+- "Working with the human" rule 1, the two checkpoints (plan, then data and
+  contracts). In the v21 `houseStyle` ablation, rejudged with the full
+  rubrics, removing either checkpoint or both moved suite reward by -0.008
+  (90% interval -0.015 to 0.000) against the full core, and removing both
+  cut agent time from 1.83 to 1.55 times bare. Its
+  `human.1` and `human.1.stages` checks go, the `design-decision-record`
+  rubric item that quoted it goes, and the brief step's sign-off suite
+  scores a placeholder when a task lists no sign-off rule.
+- The `core.5` check, which failed any build that didn't first ask about
+  existing data. Core rule 5 now asks only when the intent can't be
+  inferred, and no task leaves it open. The `human.2` check now scores
+  dropped and rebuilt tables, not added columns.
+
 ## [20.0.1] (2026-11-05)
 
 ### Fixed

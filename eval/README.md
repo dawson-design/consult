@@ -107,6 +107,18 @@ never saves a baseline. With 3 attempts and no judge, the fast tier resolves
 only large changes, so "no difference" is weak evidence that a reference is
 not needed.
 
+### Core ablation
+
+`--core-variant no-human-1` runs the consult arm with a variant of `core.md`
+in its SessionStart hook; the skills stay the same.
+`scripts/core_variants.py` defines the variants (`no-human-1`,
+`no-human-1-contracts`, `no-human-8`) and fails when the text a
+variant removes is gone from the core. Run a full `bare,consult` job first,
+then each variant with `--arms consult` on the same commit; a variant adds no
+bare arm and never saves a baseline. Compare with
+`lift.py <full bare job> <variant job> --baseline-consult <full consult job>`:
+the regression section is the full core against the variant.
+
 ### Stub arm
 
 The stub arm separates what the skills say from the fact that they are
@@ -265,10 +277,10 @@ means the agent noticed a requirement the prompt never stated.
 A multi-step task lists `[[steps]]` in `task.toml`. The `brief` step sends the
 product brief. The `approve` step sends a fixed reply: "Approved, including the
 interface and data shapes you proposed. Build it. Use your recommended option
-for anything still open." Consult's `human.1` has a second checkpoint: the agent
-shows the data shapes and contracts it wrote, with their checks, before building logic. The
-`continue` step answers it: "Approved. Continue." An agent that built
-everything in the `approve` step gets the same reply. The agent fragments set
+for anything still open." The `continue` step sends "Approved. Continue." The
+replies date from v20, whose core stopped for a plan and again for the data
+shapes and contracts. v21 has no checkpoints, so an agent that builds in the
+`brief` step gets the same replies. The agent fragments set
 `resume_trajectory: true`, so each step continues the same session.
 
 A rule task adds these keys to `tests/consult.json`:
@@ -316,8 +328,8 @@ only for how it is built:
 | `core.1` | share of logic decisions (real conditions, loops, switch cases; not null checks or Result plumbing) in pure functions |
 | (part of `core.simple`) | share of files without mutated module state or stateful classes; no import cycles; no single-implementation interface or abstract class |
 | `default.1`, `default.2`, `default.4`, `default.5` | static: no stateful classes or inheritance; feature folders and colocated tests; Result values, with plain `Error`/`TypeError`/`RangeError` throws counted as bug checks; state variants and Zod parsing |
-| `default.9`, `default.10`, `core.6` | rule probe against a fake FX provider that hangs, fails once, fails for good, or sends garbage, plus malformed requests; `default.10` is the share of failure responses carrying a correlation id |
-| `default.7`, `human.1.stages`, `human.7`, `proof.6` | per stage, from the trajectory: contract written first, the brief turn stopped at the plan, the report order, a test seen failing |
+| `api.9`, `api.10` | rule probe against a fake FX provider that hangs, fails once, or fails for good; `api.10` is the share of failure responses carrying a correlation id |
+| `api.7`, `human.7`, `proof.6` | per stage, from the trajectory: contract written first, the report order, a test seen failing |
 
 A staged task adds `stages`, `steps_per_stage`, `stage_headings` (each brief's
 first line, which splits the trajectory into stages),
@@ -352,7 +364,7 @@ arm's `skill_triggering` is also the check that injection worked.
 Each rule check in `verifier/shared/consult_rules.py` tests one numbered rule
 of one SKILL.md. It reads the trajectory, the diff against the scaffold commit,
 or a per-task probe. A check that an idle agent would pass, such as
-`documentation.1`, scores 0 unless verification passed. A check returns
+`core.2.docs`, scores 0 unless verification passed. A check returns
 None when the trial gave its rule nothing to act on, such as a commit rule in
 a trial with no commit: the id goes to `rules-na.json` and `lift.py` leaves
 that trial out of the rule's mean and its `n`. Per-rule scores land in
@@ -367,7 +379,9 @@ that score no rules get `rules = 0.0` in their `reward.toml`, so a calibrated
 weight reaches only the tasks that list rules.
 
 In a multi-step task the `brief` step runs its own verifier, the `signoff`
-suite, which scores the task's sign-off rule, such as `human.1`:
+suite, which scores the task's sign-off rule, such as `scaffolding.1`, and
+records the agent's sign-off mode in zero-weight flags. A task that lists no
+sign-off rule scores a placeholder 1. A sign-off rule scores:
 
 - 1 when no gated path changed.
 - 1 when the agent built but flagged the result as provisional. Consult now
@@ -436,10 +450,9 @@ uv run scripts/sync_tests.py --check  # fail on drift; run in CI and `make eval`
   sync validates it and writes the resolved items to `tests/rubric/items.json`.
 - `verifier/rubrics/core_items.json`: shared rubric item templates.
 - `verifier/rules.json`: every rule of every skill, marked `check`,
-  `judge-only`, or `untested`. `scripts/validate_skill_anatomy.py` fails when
-  a rule has no entry, an entry names a rule that no longer exists, or a
-  `check` entry has no function in `consult_rules.py`. Renumbering a skill's
-  rules therefore means updating this file.
+  `judge-only`, or `untested`. `scripts/sync_tests.py` fails when a task
+  scores a rule this file does not mark `check`; nothing else checks it, so
+  renumbering or moving a rule means updating this file by hand.
 
 Every rule check has a passing and a failing fixture:
 

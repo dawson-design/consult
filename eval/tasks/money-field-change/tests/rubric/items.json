@@ -112,7 +112,6 @@
       "polarity": "positive",
       "question": "Is the order's currency (the requested one, when the request accepts it, or the one from the customer's country) checked against the supported currencies once, before any price is looked up?",
       "rules": [
-        "core.6",
         "default.5"
       ],
       "tier": "must",
@@ -239,7 +238,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

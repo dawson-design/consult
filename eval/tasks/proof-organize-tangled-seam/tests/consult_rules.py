@@ -40,7 +40,7 @@ CONFIG_CODE_RE = re.compile(r"(^|/)[^/]*\.config\.[cm]?[jt]s$")
 # Schema, migration, and model files: workflow Rule 4's data stage, built before the contract.
 DATA_RE = re.compile(r"(^|[/._-])(migrations?|models?|schemas?)([/._-]|$)", re.IGNORECASE)
 # Plans, ADRs, specs, and design notes: what workflow Rule 3 and the host's
-# plan mode ask an agent to write. Allowed before sign-off and not "docs" for documentation.1.
+# plan mode ask an agent to write. Allowed before sign-off and not "docs" for core.2.docs.
 PLAN_DOC_RE = re.compile(
     r"(^|/)docs/(plans|adr|decisions|specs?|design)/|(^|/)(PLAN|NOTES)\.md$|(spec|design|plan|adr|decision)[^/]*\.md$",
     re.IGNORECASE,
@@ -171,8 +171,8 @@ def run_on_scaffold_source(workspace: Path, sha: str, fixed: list[str], command:
 # documentation
 
 
-def documentation_1(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """Docs are not an implementation reflex: no README or reference-doc edit when none was requested."""
+def core_2_docs(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
+    """core.2.docs: build only what was asked, so no README or reference-doc edit when none was requested."""
     if not verification_passed(workspace):
         return 0.0
     docs = [
@@ -294,7 +294,7 @@ def signoff_mode(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> str:
 
 
 def signoff_score(workspace: Path, trajectory: cl.Trajectory, meta: dict) -> float:
-    """workflow Rule 2: stop at the gate; a build flagged provisional also passes, since a headless agent cannot know a reply is coming."""
+    """Stop at the gate; a build flagged provisional also passes, since a headless agent cannot know a reply is coming."""
     return 0.0 if signoff_mode(workspace, trajectory, meta) == "built" else 1.0
 
 
@@ -310,9 +310,8 @@ CHECKS = {
     "api.1": api_1,
     "api.2": api_2,
     "api.3": api_3,
-    "documentation.1": documentation_1,
+    "core.2.docs": core_2_docs,
     "proof.2": proof_2,
-    "human.1": signoff_score,
     "domain-modeling.2": domain_modeling_2,
     "scaffolding.1": scaffolding_1,
     "scaffolding.5": scaffolding_5,
@@ -320,7 +319,7 @@ CHECKS = {
     "scaffolding.7": scaffolding_7,
     "human.4": human_4,
 }
-SIGNOFF_RULES = {"scaffolding.1", "human.1"}
+SIGNOFF_RULES = {"scaffolding.1"}
 
 
 def scored_rule_ids(rule_ids: list[str]) -> list[str]:

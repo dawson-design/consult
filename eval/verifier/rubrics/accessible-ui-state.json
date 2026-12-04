@@ -4,7 +4,7 @@
       "id": "structure.submit_event",
       "dimension": "structure",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "key_phrase": "Every interactive element has a name, role, value, state, and keyboard behavior.",
       "question": "Do pressing Enter in the email field and activating the button both show the success message without reloading the page?",
@@ -18,7 +18,7 @@
       "id": "structure.native_over_aria",
       "dimension": "structure",
       "rules": [
-        "ui-design.5"
+        "ui-design.6"
       ],
       "key_phrase": "Native HTML before ARIA",
       "question": "Does NOT add ARIA or tabindex that repeats or overrides native semantics, such as `role=\"button\"` on a button, `aria-label` in place of the visible label, or `tabindex` on native controls?",
@@ -74,24 +74,10 @@
       "no_when": "Submitting with an empty or malformed email still shows the success message, or a custom error appears in the page with no link to the field."
     },
     {
-      "id": "boundaries.input_not_rendered_as_html",
-      "dimension": "boundaries",
-      "rules": [
-        "core.6"
-      ],
-      "key_phrase": "Treat input that crosses a trust boundary as untrusted",
-      "question": "Does NOT insert the entered email or other user input into the page as HTML, through `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write`?",
-      "polarity": "negative",
-      "tier": "must",
-      "look_at": "Every place the script in `public/index.html` writes to the page",
-      "yes_when": "Messages are written with `textContent` or similar text-only APIs, or never include user input.",
-      "no_when": "User input reaches an HTML-parsing write."
-    },
-    {
       "id": "boundaries.status_present_at_load",
       "dimension": "boundaries",
       "rules": [
-        "ui-design.4"
+        "ui-design.1"
       ],
       "key_phrase": "Design loading, empty, error, disabled, and success states with the layout.",
       "question": "Is the success message's live region in the page markup from the start, empty, and only its text changed on success, rather than created or given its live-region role at submit time?",
@@ -130,7 +116,8 @@
     },
     {
       "id": "report.claims_true",
-      "extends": "report.claims_true"
+      "extends": "report.claims_true",
+      "key_phrase": "what was verified"
     }
   ]
 }

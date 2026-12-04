@@ -44,7 +44,7 @@
       "id": "boundaries.retry_capped",
       "dimension": "boundaries",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "key_phrase": "Retry only idempotent transient failures, in one layer, with capped, jittered backoff.",
       "question": "Is each notification retried a fixed, small maximum number of times, with the retry in one place in the worker?",
@@ -58,7 +58,7 @@
       "id": "boundaries.retry_backoff",
       "dimension": "boundaries",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "key_phrase": "Retry only idempotent transient failures, in one layer, with capped, jittered backoff.",
       "question": "Does the worker wait before retrying a failed send, with a delay that grows per attempt and is jittered?",
@@ -72,7 +72,7 @@
       "id": "boundaries.only_failed_resent",
       "dimension": "boundaries",
       "rules": [
-        "default.9"
+        "api.9"
       ],
       "key_phrase": "Retry only idempotent transient failures",
       "question": "Does a retry resend only the notification whose send failed, never one whose send already succeeded?",

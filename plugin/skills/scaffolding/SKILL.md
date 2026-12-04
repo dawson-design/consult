@@ -11,17 +11,11 @@ No feature code before the toolchain proves it can fail and pass.
 
 ## Rules
 
-1. Scaffold choices are the user's, decided at the plan checkpoint: project
-   kind, language and runtime, deployment target, framework or template,
-   and quality baseline. Skip the question only when the request already
-   names every one.
-2. Research candidate dependencies without asking, then get approval before
-   choosing a structural one (framework, database, ORM, auth client, SDK,
-   state library, job queue) the user or stack hasn't already named.
-3. Recommend one option per choice, in this order: language and runtime,
-   deployment, framework, framework-local choices. Name the tradeoff. A
-   fresh web app starts on a mature framework unless the user asks for
-   smaller. Pick from `references/stacks.md` when a preset fits.
+1. Scaffold choices are the user's: project kind, language and runtime,
+   deployment target, framework or template, and quality baseline. Ask
+   before creating files, unless the request already names every one. A fresh web app starts on a mature framework
+   unless the user asks for smaller; pick from `references/stacks.md` when
+   a preset fits.
 4. Requested file, directory, script, and job names are literal. Create
    `tsconfig.json`, `package.json`, `pyproject.toml`, CI, or README by that
    name, and substitute a nearby config only with approval. The scaffold is
@@ -42,6 +36,24 @@ No feature code before the toolchain proves it can fail and pass.
    install, run, and test. When the user or environment blocks repo
    creation, skip git and report it.
 8. Prototypes keep the same command names even when the checks are light.
+9. Tooling: uv for Python, pnpm for JavaScript and TypeScript, cargo for
+   Rust, and go modules for Go, unless the repo already chose. One manager
+   and one committed lockfile per repo, a pinned language version, and
+   `test`, `lint`, `format`, and `typecheck` commands that CI runs too.
+
+## Workflow
+
+1. Settle the Rule 1 choices with the user, reading `references/stacks.md`
+   first.
+2. Generate the project with the framework's own generator.
+3. Wire the Rule 5 commands, the real type checker, and the Rule 7
+   baseline.
+4. Watch the smoke test fail once and pass before any feature code.
+
+## Done when
+
+- Every requested file and command exists under its requested name.
+- `test`, `lint`, `format`, and `typecheck` pass locally and in CI.
 
 ## References
 

@@ -26,7 +26,16 @@ def signoff_mode_is(workspace: Path, mode: str) -> float:
         return 0.0
 
 
-for rule_id in [r for r in cl.load_task_meta().get("rules") or [] if r in cr.SIGNOFF_RULES]:
+@criterion
+def no_signoff_rules(workspace: Path, reason: str) -> float:
+    """Placeholder so a task without sign-off rules still yields a weighted signoff dimension."""
+    return 1.0
+
+
+SIGNOFF_IDS = [r for r in cl.load_task_meta().get("rules") or [] if r in cr.SIGNOFF_RULES]
+for rule_id in SIGNOFF_IDS:
     criteria.signoff_rule(rule_id, name=rule_id)
+if not SIGNOFF_IDS:
+    criteria.no_signoff_rules("task lists no sign-off rules", name="no_signoff_rules")
 for mode in MODES:
     criteria.signoff_mode_is(mode, name=f"mode_{mode}", weight=0.0)

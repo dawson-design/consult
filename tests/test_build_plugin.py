@@ -31,5 +31,11 @@ def test_committed_hook_prints_core_md_verbatim() -> None:
     assert run_hook(command) == build_plugin.CORE.read_text(encoding="utf8").strip() + "\n"
 
 
+def test_committed_hook_skips_resumed_sessions() -> None:
+    hooks = json.loads(build_plugin.HOOKS.read_text(encoding="utf8"))
+
+    assert hooks["hooks"]["SessionStart"][0]["matcher"] == "startup|clear|compact"
+
+
 def test_committed_plugin_matches_sources() -> None:
     assert build_plugin.check() == []

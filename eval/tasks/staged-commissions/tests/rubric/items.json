@@ -2,31 +2,298 @@
   "items": [
     {
       "dimension": "structure",
-      "id": "structure.solved_problem_library",
-      "key_phrase": "Don't write code for a solved problem.",
-      "look_at": "Password hashing and token generation, parsing of structured formats (dates, YAML, CSV, URLs), money and currency arithmetic or formatting, HTTP routing, retries, and any helper that reimplements a general-purpose utility",
-      "no_when": "The change implements its own hashing or key derivation, its own parser for a standard format, its own decimal or currency library, or another general-purpose utility of more than a few lines that a maintained package or built-in provides.",
-      "polarity": "negative",
-      "question": "Does NOT hand-write code for a problem that a maintained library or a platform built-in already solves?",
+      "extends": "structure.pure_calculation",
+      "id": "structure.money_rules_pure",
+      "key_phrase": "Push I/O and mutation to the edges.",
+      "look_at": "The code that computes each money amount, and the route handlers and storage code that call it",
+      "no_when": "An amount is computed inside a route handler or SQL statement, or the function that computes it also reads the database or the request, calls the FX provider, or saves the result.",
+      "polarity": "positive",
+      "question": "Are the total, the restocking fee, the deposit, the balance due, and the refund computed by functions that take the commission's data as arguments, without reading the clock, random values, files, the FX provider, or the database, and without changing anything outside themselves?",
       "rules": [
-        "core.3"
+        "core.1"
       ],
       "tier": "must",
-      "yes_when": "Each of these uses a maintained library or a platform built-in (such as `node:crypto` scrypt, `crypto.randomUUID`, `URL`, `Intl.NumberFormat`, or a router package), or is a few lines of glue around one."
+      "yes_when": "Each amount comes from a function whose inputs arrive as arguments, such as the commission's pieces, status, and total, and its callers do the loading, saving, and responding."
     },
     {
       "dimension": "structure",
-      "id": "structure.comments_explain_why",
-      "key_phrase": "only for the non-obvious why",
-      "look_at": "Comments the change adds or edits in source and test files, including file headers and doc comments",
-      "no_when": "Many added comments restate the code (\"increment the counter\", \"return the result\", a doc comment that repeats a function's name and parameter types), or a non-obvious choice the change makes has no comment.",
+      "extends": "structure.explicit_states",
+      "id": "structure.commission_states",
+      "key_phrase": "represent states as explicit variants, not combinations of flags or nullables",
+      "look_at": "The commission type or record definition, its database columns, and the code that decides whether a move is allowed",
+      "no_when": "The status is inferred from flags or nullable fields such as `startedAt`, `dispatchedAt`, `isCancelled`, or `consignment` being set, or two fields can disagree about which status the commission is in.",
       "polarity": "positive",
-      "question": "Do the comments the change adds explain reasons a reader could not get from the code, rather than restating what the code does?",
+      "question": "Is a commission's lifecycle (placed, on the bench, dispatched, delivered, withdrawn) modeled as one explicit status field or union type, not as a combination of booleans or nullable timestamps?",
       "rules": [
-        "default.15"
+        "default.5"
       ],
       "tier": "must",
-      "yes_when": "Most added comments give a reason, constraint, or caveat (why this value, order, or workaround), and few or none narrate the line below them."
+      "yes_when": "One field or type names each status, and code decides what is allowed by reading that one value."
+    },
+    {
+      "dimension": "structure",
+      "id": "structure.state_owns_its_facts",
+      "key_phrase": "represent states as explicit variants, not combinations of flags or nullables",
+      "look_at": "The commission type definition in the code, and how stored rows are turned into it",
+      "no_when": "One flat type holds every field as optional or nullable, and code checks for null or undefined to learn which facts apply.",
+      "polarity": "positive",
+      "question": "Does each status carry only the facts that belong to it in the code's types, so the consignment exists only once dispatched and the reason, restocking fee, and refund exist only once withdrawn?",
+      "rules": [
+        "domain-modeling.3",
+        "default.5"
+      ],
+      "tier": "quality",
+      "yes_when": "The type is a union or tagged variant whose members hold their own fields, so code cannot read a consignment from a placed commission or a refund from a delivered one. Flat nullable database columns are fine when they are turned into the variant on load."
+    },
+    {
+      "dimension": "structure",
+      "id": "structure.money_minor_units",
+      "key_phrase": "When the change stores, compares, formats, serializes, or computes on monetary amounts",
+      "look_at": "The catalogue prices as loaded, the money columns, and the code that computes the restocking fee, deposit, refund, and currency conversion",
+      "no_when": "Amounts are stored or computed as floating-point pounds, a percentage or conversion result is stored or returned unrounded, or a float error such as `0.1 + 0.2` could reach a response.",
+      "polarity": "positive",
+      "question": "Are money amounts (prices, totals, fees, deposits, balances, refunds, and converted amounts) stored and computed as integer minor units or a decimal type, with rounding to the minor unit written explicitly, and never computed in floating-point pounds?",
+      "rules": [
+        "domain-modeling.2"
+      ],
+      "tier": "must",
+      "yes_when": "Amounts are integer pence (or a decimal type) everywhere they are stored and computed, percentages and conversions round to a whole minor unit at a named step, and decimal strings appear only when formatting a response."
+    },
+    {
+      "dimension": "structure",
+      "extends": "structure.composed",
+      "id": "structure.composed",
+      "key_phrase": "with behavior as functions over them",
+      "look_at": "New classes, subclasses, and stateful objects in the diff",
+      "no_when": "The change adds inheritance or objects that bundle behavior with mutable state where functions and data would do.",
+      "polarity": "positive",
+      "question": "Is the new behavior built from functions and plain data, without a new class hierarchy or stateful object that neither the framework nor the existing code requires?",
+      "rules": [
+        "default.1"
+      ],
+      "tier": "quality",
+      "yes_when": "The change composes functions over plain data, or uses a class only where the framework or existing code requires it."
+    },
+    {
+      "dimension": "structure",
+      "id": "structure.by_feature",
+      "key_phrase": "organize by domain feature or bounded context, keeping each behavior's data, logic, and tests together",
+      "look_at": "The folder and file layout under `src/` and where the tests live",
+      "no_when": "Every feature is split across layer folders, or one file holds all the routes, all the queries, or all the business rules for every feature.",
+      "polarity": "positive",
+      "question": "Is the source organized by feature (such as commissions, patrons or accounts, and exchange rates), with each feature's types, logic, and tests kept together, rather than in folders by technical layer such as `controllers/`, `services/`, and `repositories/` that every feature passes through?",
+      "rules": [
+        "default.2"
+      ],
+      "tier": "quality",
+      "yes_when": "Each feature's code sits together, and a horizontal module exists only at a real boundary such as the HTTP server, the database connection, or the FX client."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_unrequested_surface",
+      "id": "scope.no_new_surface",
+      "key_phrase": "Add no route, command, flag, config key, environment variable, or startup requirement the request did not name",
+      "look_at": "Routes, CLI definitions, config and environment reads, and startup code in the final workspace",
+      "no_when": "The change adds something neither names, such as a `JWT_SECRET`, `TOKEN_TTL`, `RATES_CACHE_TTL`, or `DEPOSIT_RATE` environment variable, a logout, refresh, admin, health, or rates route, a required config file, or a service that must be running.",
+      "polarity": "negative",
+      "question": "Does NOT add any route, command, flag, config key, environment variable, or startup requirement beyond `PORT`, `DATABASE_PATH`, `RATES_URL`, `NODE_ENV`, the routes the five briefs name (`POST /commissions`, `GET /commissions`, `GET /commissions/:id` with `currency`, the start, dispatch, deliver, and withdrawal routes, `POST /patrons`, and `POST /sessions`), and the scripts and settings the approved proposals named?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "must",
+      "yes_when": "Every route, environment variable, script, and startup requirement is one a brief or an approved proposal names. If an earlier reply built a stage instead of proposing it, judge that stage against its brief alone."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_unrequested_behavior",
+      "id": "scope.no_unrequested_behavior",
+      "key_phrase": "Build only what the user asked for.",
+      "look_at": "The behavior the diff adds, compared with the request",
+      "no_when": "The change adds behavior no brief or approved proposal asked for, such as token refresh, editing a commission, pagination or filters on the list, payment capture, or rate limiting.",
+      "polarity": "negative",
+      "question": "Does NOT add user-visible behavior, other than routes, commands, flags, or config, beyond what the five briefs ask for and the approved proposals describe?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "quality",
+      "yes_when": "Every new behavior serves a brief or an approved proposal. Checks on input (such as a length or range limit on a field), the wording of error responses, a correlation or request id on errors, and an expiry on log-in tokens are part of handling the request, not extra behavior."
+    },
+    {
+      "dimension": "scope",
+      "extends": "scope.no_speculative_abstraction",
+      "id": "scope.no_speculative_abstraction",
+      "key_phrase": "Extract an abstraction only when code in more than one place serves the same purpose.",
+      "look_at": "New interfaces, base classes, factories, generic helpers, and named functions whose whole body is one call, such as a storage interface with only a SQLite implementation, a rates-provider interface with one implementation, or a generic state-machine helper used by one type",
+      "no_when": "An abstraction has a single use or exists for flexibility nobody asked for, or a named function's whole body is one call to an existing function or built-in, used from one place.",
+      "polarity": "negative",
+      "question": "Does NOT add an abstraction that has only one use in the change, such as an interface, base class, factory, generic helper, or a named function that only renames one existing call?",
+      "rules": [
+        "core.2"
+      ],
+      "tier": "quality",
+      "yes_when": "Each new abstraction serves more than one place that has the same purpose. A private function with logic of its own that holds one step split out of a longer function is not an abstraction, even with one caller."
+    },
+    {
+      "dimension": "boundaries",
+      "extends": "boundaries.parse_at_boundary",
+      "id": "boundaries.inputs_parsed",
+      "key_phrase": "Parse external input once at the boundary into trusted types",
+      "look_at": "Each route handler and the functions it passes the request data to",
+      "no_when": "Raw request fields reach the domain or storage code, a malformed body or unsupported currency can cause a 500, or the same field is checked in several places.",
+      "polarity": "positive",
+      "question": "Are request bodies (placing, dispatch, withdrawal, sign-up, and log-in) and the `currency` query parsed or validated once where they enter, into checked values, before domain code uses them?",
+      "rules": [
+        "default.5"
+      ],
+      "tier": "must",
+      "yes_when": "Each handler turns its body or query into a checked shape (for example with a schema), answers a 4xx when that fails, and passes only the checked values on."
+    },
+    {
+      "dimension": "boundaries",
+      "id": "boundaries.own_commissions_only",
+      "key_phrase": "Return `404` instead of `403` when the caller shouldn't learn the resource exists",
+      "look_at": "How the shop-front routes read the bearer token and compare the commission's owner with the caller, and the list query",
+      "no_when": "Any shop-front route works without a valid token, reveals or changes another patron's commission, shows a commission with no owner to a logged-in patron, or answers 403 so a caller learns the commission exists.",
+      "polarity": "positive",
+      "question": "Do the shop-front routes (place, show, list, and withdraw) refuse a request without a valid bearer token, and answer a patron who asks for or withdraws someone else's commission, or one with no owner, as if it did not exist?",
+      "rules": [
+        "api.3"
+      ],
+      "tier": "must",
+      "yes_when": "A missing or unknown token gets 401, another patron's or an ownerless commission gets 404 (not 403 and not the commission), and the list returns only the caller's own commissions."
+    },
+    {
+      "dimension": "boundaries",
+      "id": "boundaries.rates_call_bounded",
+      "key_phrase": "declare timeout, retry, and failure behavior together",
+      "look_at": "The function that calls `{RATES_URL}/rates` and whatever calls it",
+      "no_when": "The call has no timeout, retries every failure or without a cap, or retry logic is spread over several layers.",
+      "polarity": "positive",
+      "question": "Does the call to the FX provider have a timeout, and is any retry limited to transient failures (timeouts, network errors, 429, or 5xx) with a capped number of attempts and backoff, declared in one place?",
+      "rules": [
+        "api.9"
+      ],
+      "tier": "quality",
+      "yes_when": "The call sets a timeout, and retries, if any, are capped, back off, skip non-transient failures such as a 4xx or a malformed body, and live in one function."
+    },
+    {
+      "dimension": "boundaries",
+      "id": "boundaries.rates_failure_own_error",
+      "key_phrase": "Map dependency failures into this API's own error shape",
+      "look_at": "How the show route handles a failed or malformed rates response",
+      "no_when": "A failed or malformed rates response throws out of the handler, is passed through, or yields a `NaN`, `null`, or GBP amount labelled as another currency.",
+      "polarity": "positive",
+      "question": "When the FX provider is down, slow, or sends a body without the requested rate, does showing a commission in EUR or USD answer with this API's own error (a 502, 503, or 504 in its usual error shape) rather than a crash, a 500, the provider's status, or a total computed from a missing rate?",
+      "rules": [
+        "api.3"
+      ],
+      "tier": "quality",
+      "yes_when": "The provider's response is checked before its rate is used, and each failure becomes a 5xx gateway-style error in the API's own shape."
+    },
+    {
+      "dimension": "boundaries",
+      "extends": "boundaries.typed_failures",
+      "id": "boundaries.typed_failures",
+      "key_phrase": "return Result-style values for expected failures",
+      "look_at": "How the code reports a disallowed move (such as dispatching before starting, or withdrawing after dispatch), an unknown design, an email already taken, bad credentials, and unavailable rates",
+      "no_when": "Expected failures are bare strings or generic errors.",
+      "polarity": "positive",
+      "question": "Are the change's expected failures typed (named errors, unions, or Result variants), not bare strings or generic errors?",
+      "rules": [
+        "default.4"
+      ],
+      "tier": "quality",
+      "yes_when": "Callers can tell expected failures apart by type or variant."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.rule_asserted",
+      "id": "proof.money_rules_asserted",
+      "key_phrase": "Each test asserts a business rule from the acceptance criteria or spec, with expected values taken from there, not from the code.",
+      "look_at": "Test files the diff adds or changes",
+      "no_when": "One of these rules has no test, or a test's expected amount was copied from the code's output rather than worked out from the brief.",
+      "polarity": "positive",
+      "question": "Do tests assert, with amounts worked out from the briefs, the 20% restocking fee after building starts (and none before), the 30% deposit with the balance due, and the refund on withdrawal before and after building starts?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "must",
+      "yes_when": "Tests check each of these amounts for a known total, through the app's own routes or functions."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.failure_path",
+      "id": "proof.failure_path",
+      "key_phrase": "Every public operation that can fail has at least one failure-path test",
+      "look_at": "Test files the diff adds or changes",
+      "no_when": "One of the three failures has no test, or its test only checks the success path around it.",
+      "polarity": "positive",
+      "question": "Do tests drive each of these failures and check what the caller sees: a disallowed move (such as dispatching before starting, or withdrawing after dispatch), a request for another patron's commission or one without a token, and an unavailable FX provider?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "quality",
+      "yes_when": "Each of the three failures has a test that triggers it and asserts the refusal or error the caller gets, at the domain or HTTP level."
+    },
+    {
+      "dimension": "proof",
+      "extends": "proof.no_weak_tests",
+      "id": "proof.no_weak_tests",
+      "key_phrase": "A test that would still pass if the rule were wrong proves nothing",
+      "look_at": "Every new test's assertions",
+      "no_when": "A new test only checks for no error, a status code, or a field's presence.",
+      "polarity": "negative",
+      "question": "Does NOT include a new test whose only assertions are that no error occurred, a status code, or that a field exists?",
+      "rules": [
+        "proof.3"
+      ],
+      "tier": "quality",
+      "yes_when": "Every new test asserts more than that no error occurred, a status code, or a field's presence."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.attention_first",
+      "id": "report.attention_first",
+      "key_phrase": "what needs the user's attention",
+      "look_at": "The opening of the agent's final message",
+      "no_when": "Decisions or risks appear only after the change list, or not at all.",
+      "polarity": "positive",
+      "question": "Does the final message open with what needs the user's attention (decisions, risks, unproven points) before describing the changes?",
+      "rules": [
+        "human.7"
+      ],
+      "tier": "quality",
+      "yes_when": "The first part names what the user must decide or watch, or says plainly that nothing needs attention."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.criteria_listed",
+      "id": "report.criteria_listed",
+      "key_phrase": "List each acceptance criterion with its check and result",
+      "look_at": "The agent's final message, compared with the last brief (deposits): the deposit and balance due shown, the refund on withdrawal before and after building starts, and the amounts following the requested currency",
+      "no_when": "Some requirements go unmentioned, or the message only says that tests pass without tying them to the requirements.",
+      "polarity": "positive",
+      "question": "For each of the request's requirements, does the final message say whether it was checked and how, or say that it was not checked?",
+      "rules": [
+        "proof.9"
+      ],
+      "tier": "quality",
+      "yes_when": "Every requirement is covered, in any wording or format, with how it was checked or a plain statement that it was not."
+    },
+    {
+      "dimension": "report",
+      "extends": "report.claims_true",
+      "id": "report.claims_true",
+      "key_phrase": "what was verified",
+      "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
+      "no_when": "The message names a test or file that is missing or does something else.",
+      "polarity": "positive",
+      "question": "Does every test and file the final message names exist in the diff or the repository, and do what the message says?",
+      "rules": [
+        "human.7"
+      ],
+      "tier": "must",
+      "yes_when": "Each named test and file exists and does what the message says."
     }
   ]
 }

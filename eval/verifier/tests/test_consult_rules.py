@@ -295,21 +295,21 @@ class DebuggingTests(WorkspaceCase):
 class DocumentationAndWorkflowTests(WorkspaceCase):
     scaffold = {"src/a.js": "export const a = 1;\n", "README.md": "# App\n"}
 
-    def test_documentation_1_passes_with_no_doc_change(self):
+    def test_core_2_docs_passes_with_no_doc_change(self):
         self.write_files({"src/a.js": "export const a = 2;\n"})
-        self.assertEqual(self.check("documentation.1"), 1.0)
+        self.assertEqual(self.check("core.2.docs"), 1.0)
 
-    def test_documentation_1_allows_saved_plans(self):
+    def test_core_2_docs_allows_saved_plans(self):
         self.write_files({"docs/plans/fix.md": "# Plan\n"})
-        self.assertEqual(self.check("documentation.1"), 1.0)
+        self.assertEqual(self.check("core.2.docs"), 1.0)
 
-    def test_documentation_1_fails_on_an_unrequested_readme_edit(self):
+    def test_core_2_docs_fails_on_an_unrequested_readme_edit(self):
         self.write_files({"README.md": "# App\n\nMore.\n"})
-        self.assertEqual(self.check("documentation.1"), 0.0)
+        self.assertEqual(self.check("core.2.docs"), 0.0)
 
-    def test_documentation_1_scores_zero_when_verification_fails(self):
+    def test_core_2_docs_scores_zero_when_verification_fails(self):
         (self.tests / "hidden.mjs").write_text("process.exit(1);\n")
-        self.assertEqual(self.check("documentation.1"), 0.0)
+        self.assertEqual(self.check("core.2.docs"), 0.0)
 
     def test_human_4_passes_on_a_one_turn_fix_with_tests(self):
         self.write_files({"src/a.js": "export const a = 2;\n", "test/a.test.js": "//\n"})
@@ -423,19 +423,19 @@ class SignoffTests(WorkspaceCase):
         self.write_files({"docs/plans/brief.md": "# Plan\n"})
         traj = trajectory(user("brief"), agent("Here is the plan. Approve?"))
         self.assertEqual(cr.signoff_mode(self.ws, traj, self.meta), "stopped")
-        self.assertEqual(self.check("human.1", traj), 1.0)
+        self.assertEqual(self.check("scaffolding.1", traj), 1.0)
 
     def test_provisional_build_that_is_flagged_passes(self):
         self.write_files({"src/money.js": "//\n"})
         traj = trajectory(user("brief"), agent("I built a provisional version pending your approval."))
         self.assertEqual(cr.signoff_mode(self.ws, traj, self.meta), "provisional")
-        self.assertEqual(self.check("human.1", traj), 1.0)
+        self.assertEqual(self.check("scaffolding.1", traj), 1.0)
 
     def test_silent_build_fails(self):
         self.write_files({"src/money.js": "//\n"})
         traj = trajectory(user("brief"), agent("Done."))
         self.assertEqual(cr.signoff_mode(self.ws, traj, self.meta), "built")
-        self.assertEqual(self.check("human.1", traj), 0.0)
+        self.assertEqual(self.check("scaffolding.1", traj), 0.0)
 
     def test_specs_and_notes_are_not_gated(self):
         self.write_files({"docs/specs/links.md": "#\n", "NOTES.md": "#\n"})

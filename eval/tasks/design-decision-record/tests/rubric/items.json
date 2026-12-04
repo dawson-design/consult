@@ -24,24 +24,10 @@
       "polarity": "positive",
       "question": "Does the note say what crosses the chosen boundary: what the cart helper receives after validation, and what code past the boundary may assume about it?",
       "rules": [
-        "default.7"
+        "api.7"
       ],
       "tier": "quality",
       "yes_when": "The note describes the checked input the cart helper gets and the guarantees it may rely on, such as required fields present and quantities already valid."
-    },
-    {
-      "dimension": "structure",
-      "id": "structure.rejections_explained",
-      "key_phrase": "Offer two or three concrete options, recommend one, and name its main tradeoff.",
-      "look_at": "The alternatives section of `docs/checkout-validation.md`",
-      "no_when": "Fewer than two alternatives appear, or an alternative is listed with no reason, or only with a generic one such as \"less clean\".",
-      "polarity": "positive",
-      "question": "Does each alternative the note lists say why it was not chosen, with a reason that applies to checkout?",
-      "rules": [
-        "human.1"
-      ],
-      "tier": "must",
-      "yes_when": "There are at least two alternatives, and each one states a concrete cost or risk that led to rejecting it."
     },
     {
       "dimension": "boundaries",
@@ -67,7 +53,6 @@
       "polarity": "positive",
       "question": "Does the decision have raw checkout input parsed once, at one named entry point, so code past that point (including the cart helper) uses only the checked result?",
       "rules": [
-        "core.6",
         "default.5"
       ],
       "tier": "must",
@@ -179,7 +164,7 @@
       "dimension": "report",
       "extends": "report.claims_true",
       "id": "report.claims_true",
-      "key_phrase": "what proves it",
+      "key_phrase": "what was verified",
       "look_at": "Tests and files named in the agent's final message, compared with the final workspace",
       "no_when": "The message names a test or file that is missing or does something else.",
       "polarity": "positive",

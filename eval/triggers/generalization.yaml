@@ -127,7 +127,7 @@ cases:
     expect_silent: [release, git, documentation]
 
   - name: g-design-note
-    # v2: a written proposal is core's plan checkpoint; no skill owns it.
+    # v2: no skill owns a written proposal.
     kind: negative
     source: {task: design-decision-record}
     prompt: >-
