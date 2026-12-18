@@ -1,0 +1,4 @@
+{
+  "name": "consult",
+  "description": "Tells a coding agent which design to pick when two or more good options exist. Sets the style for pull requests, review comments, and questions about design."
+}

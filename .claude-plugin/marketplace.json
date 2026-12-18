@@ -1,20 +1,5 @@
 {
   "name": "consult",
-  "owner": { "name": "Dawson Design Ltd.", "url": "https://github.com/dawson-design" },
-  "metadata": {
-    "description": "Consult: skills for AI coding agents that keep software simple enough to understand, change, and test.",
-    "version": "20.0.1",
-    "license": "MIT"
-  },
-  "plugins": [
-    {
-      "name": "consult",
-      "description": "Builds with you in small, tested stages, keeps the code simple, and walks you through every change.",
-      "version": "20.0.1",
-      "author": { "name": "Dawson Design Ltd." },
-      "homepage": "https://github.com/dawson-design/consult",
-      "license": "MIT",
-      "source": "./plugin"
-    }
-  ]
+  "owner": { "name": "Dawson Design Ltd." },
+  "plugins": [{ "name": "consult", "source": "./" }]
 }
