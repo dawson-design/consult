@@ -26,8 +26,8 @@ changes on `main`. Preview it with:
 python3 -m http.server --directory site
 ```
 
-The site names each skill and states the sizes. A change that adds, removes,
-or renames a skill, or changes a size, also changes the site.
+The site quotes the core's opening, names each core rule, describes each
+skill, and states the sizes. A change to any of those also changes the site.
 
 ## Pull requests and bugs
 
