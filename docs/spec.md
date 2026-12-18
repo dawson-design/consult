@@ -354,7 +354,7 @@ files until someone changed it.
     ],
     "SubagentStart": [
       {
-        "matcher": "^(?!Explore$)",
+        "matcher": "^(?:[^E].*|E(?:[^x].*)?|Ex(?:[^p].*)?|Exp(?:[^l].*)?|Expl(?:[^o].*)?|Explo(?:[^r].*)?|Explor(?:[^e].*)?|Explore.+)?$",
         "hooks": [
           {
             "type": "command",
@@ -381,8 +381,17 @@ characters to tokens that `claude plugin details` shows for the skills. Explore
 can't edit files. Claude Code also starts it without the `CLAUDE.md` files, "to
 keep research fast and inexpensive" in the words of its documentation. The Plan
 agent starts without them too, but it receives the core, because the design
-choices apply to a plan. The matcher is a JavaScript regular expression: Claude
-Code reads a matcher as one when it has characters such as `^` or `(`.
+choices apply to a plan.
+
+The matcher is a regular expression that accepts every agent name except
+`Explore`. Claude Code reads a matcher as a JavaScript regular expression when
+it has characters such as `^` or `(`. The shorter pattern `^(?!Explore$)` gives
+the same answers there. Codex reads this file too, and its regular expressions
+have no look-ahead: Codex 0.174.0 reported a parse error for that pattern at
+each session start. The pattern in the file has one branch for each prefix of
+"Explore", and each branch accepts the names that stop matching "Explore" at
+that point. A test on 2026-12-18 ran both patterns on 16 agent names in
+JavaScript, and they agreed on each one.
 
 Claude Code adds a `SubagentStart` hook's output to the subagent's context only
 when the output is JSON, so the command wraps `core.md` with `jq`. On a machine
@@ -390,6 +399,23 @@ without `jq`, the command fails and the subagent starts without the core.
 
 `claude plugin details` counts no tokens for hooks. Its always-on figure, about
 610 tokens for the list of skills, leaves the core out.
+
+### Codex
+
+The repository has no files for Codex. Codex reads
+`.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`, so
+`codex plugin marketplace add` and `codex plugin add consult@consult` install
+this plugin as it is. A test on 2026-12-18 with Codex 0.174.0 and a separate
+Codex home folder installed it both with and without Codex's own manifest
+files. Without them, Codex's plugin list shows no display name, brand colour,
+or starter prompts.
+
+Version 20 had `.codex-plugin/plugin.json` and
+`.agents/plugins/marketplace.json`. Both are removed, so one set of manifests
+serves both tools.
+
+Codex reads `hooks/hooks.json` as well. It asks the user to trust a plugin's
+hook before it runs the hook.
 
 ### Size limits
 
@@ -491,7 +517,7 @@ eval once the core has gone a month without an edit.
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | What is the project called? `consult-next` is only a folder name. | Keep Consult, and archive the old repository at release |
-| 2 | Does the first version support Codex? | No. Claude Code first, Codex when the text settles |
+| 2 | Does the first version support Codex? | Settled on 2026-12-18: Codex installs the plugin from the Claude Code manifests, and the repository has no Codex files. See "Codex" |
 
 The marketplace in this repository is also named `consult`, so the plugin's ID
 is `consult@consult`, the same as the old install. Decision 1 includes whether

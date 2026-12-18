@@ -10,7 +10,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(?!Explore$)",
+        "matcher": "^(?:[^E].*|E(?:[^x].*)?|Ex(?:[^p].*)?|Exp(?:[^l].*)?|Expl(?:[^o].*)?|Explo(?:[^r].*)?|Explor(?:[^e].*)?|Explore.+)?$",
         "hooks": [
           {
             "type": "command",
