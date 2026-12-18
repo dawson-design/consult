@@ -1,4 +1,17 @@
 {
   "name": "consult",
-  "description": "Tells a coding agent which design to pick when two or more good options exist. Sets the style for pull requests, review comments, and questions about design."
+  "description": "Tells a coding agent which design to pick when two or more good options exist. Sets the style for pull requests, review comments, and questions about design.",
+  "author": {
+    "name": "Dawson Design Ltd.",
+    "url": "https://github.com/dawson-design"
+  },
+  "homepage": "https://dawson-design.github.io/consult/",
+  "repository": "https://github.com/dawson-design/consult",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "software-engineering",
+    "design-choices"
+  ]
 }

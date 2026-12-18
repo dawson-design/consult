@@ -1,5 +1,22 @@
 {
   "name": "consult",
-  "owner": { "name": "Dawson Design Ltd." },
-  "plugins": [{ "name": "consult", "source": "./" }]
+  "owner": {
+    "name": "Dawson Design Ltd.",
+    "url": "https://github.com/dawson-design"
+  },
+  "metadata": {
+    "description": "Consult: design choices for AI coding agents, in a small core and skills that load by topic."
+  },
+  "plugins": [
+    {
+      "name": "consult",
+      "description": "Tells a coding agent which design to pick when two or more good options exist. Sets the style for pull requests, review comments, and questions about design.",
+      "author": {
+        "name": "Dawson Design Ltd."
+      },
+      "homepage": "https://dawson-design.github.io/consult/",
+      "license": "MIT",
+      "source": "./"
+    }
+  ]
 }

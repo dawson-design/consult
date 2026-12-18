@@ -1,16 +1,21 @@
 # Consult rebuild: PRD and tech spec
 
-Status: draft, 2026-12-18. The core is in `core.md`, eleven skills are in
-`skills/`, and the plugin files exist. Milestone 1's checks ran on 2026-12-18
-with Claude Code 2.1.352, and each passed in a single run. "Milestones" says
-what they show.
+Status: released as version 21.0.0 of Consult on 2026-12-18. The core is in
+`core.md` and eleven skills are in `skills/`. Milestone 1's checks ran on
+2026-12-18 with Claude Code 2.1.352, and each passed in a single run.
+"Milestones" says what they show, and that the release came before the week of
+real use.
 
 This project is a small set of instructions for coding agents. It tells an
 agent which design to pick when two or more good options exist. It also
 sets the maintainer's style for pull requests, review comments, and questions
 about design.
-It starts from an empty repository and replaces the current Consult, whose rules
-run to 12,336 words across a core and 11 skills.
+It was written in an empty repository and replaced version 20 of Consult, whose
+rules ran to 12,336 words across a core and 11 skills.
+
+In this document, "current Consult", "the old Consult", "the old core", "the old
+eval", and "the old repository" mean version 20. It is at the `v20.0.1` tag of
+this repository, with its eval.
 
 The maintainer has agreed every rule in `core.md`. Rules marked **On hold**
 need a yes before they go in.
@@ -87,7 +92,9 @@ them.
   core has two exceptions. The agent asks before a change deletes or rewrites
   stored data. After a change of more than 50 lines, it asks whether a second
   agent should check the change.
-- CI, a website, a validator, and generated files.
+- CI, a validator, and generated files. The first draft of this spec also ruled
+  out a website. On 2026-12-18 the maintainer chose to keep version 20's
+  website in `site/`, with `pages.yml`, the one workflow that publishes it.
 
 ## Rules
 
@@ -327,17 +334,29 @@ skills/<name>/SKILL.md            topic rules, one folder per skill
 docs/spec.md                      this document
 docs/corrections.md               choices an agent got wrong in real use
 CLAUDE.md                         instructions for working in this repository
+site/                             the website
+.github/workflows/pages.yml       publishes site/ when it changes on main
+README.md, CHANGELOG.md           for people who install or update the plugin
 ```
 
 The repository root is the plugin. No file is generated from another, so an
 edit to `core.md` takes effect in the next session. `docs/corrections.md`
 doesn't exist yet. Milestone 2 adds it with the first correction.
 
+An installed copy contains every file in the repository, the website included.
+Claude Code loads only the core and the skills into context. A commit that
+changes only the website still counts as a new version of the plugin.
+
+The website is written by hand. It names each skill and states the sizes, so a
+change that adds, removes, or renames a skill, or changes a size, also updates
+`site/`.
+
 `plugin.json` has no `version`. Claude Code then takes the version from the
 commit hash, so each commit is a new version. An installed copy gets it from
 `claude plugin update`, or from auto-update, which is off by default for most
 marketplaces. A `version` string would keep installed copies on their cached
-files until someone changed it.
+files until someone changed it. The release numbers are in `CHANGELOG.md` and
+the git tags.
 
 ### Loading the core
 
@@ -453,10 +472,7 @@ When a file reaches its limit, a new line replaces an old one. Check with
 passes with these warnings:
 
 - `plugin.json` has no `version`. The maintainer left it out; see "Layout".
-- The author, the marketplace description, and the icon are missing. Loading
-  doesn't depend on them.
-- The README and the license are missing. The plugin directory refuses a
-  submission without them.
+- The icon is missing. Loading doesn't depend on it.
 - `CLAUDE.md` is at the plugin root. Claude Code doesn't load it from a plugin.
   The file has instructions for working in this repository, not for the
   plugin's users.
@@ -489,7 +505,8 @@ eval once the core has gone a month without an edit.
      a skill stays unloaded for an unrelated task.
    - Two sessions started subagents. A `general-purpose` subagent quoted the
      nesting rule from the core in both. The second session ran with the
-     matcher, and its Explore subagent had no such rule.
+     matcher, and its Explore subagent had no such rule. A third session ran
+     after the matcher lost its look-ahead, with the same result.
    - Three sessions checked the second-check rule, each with a task in a
      throwaway project. After a change of about 130 lines, the agent loaded
      `second-check` and ended its report with the question. After a one-line
@@ -499,34 +516,41 @@ eval once the core has gone a month without an edit.
      own summary. It then fixed one finding, and listed six that it left and
      one that it couldn't confirm. No session changed more than 1,000 lines,
      so no check covers the offer of a group.
-2. **Real use.** Use it on one real project for a week. Load it with
-   `claude --plugin-dir ~/work/consult-next`. The old Consult needs no change. A
-   `--plugin-dir` plugin replaces an installed plugin with the same name for
-   that session, so neither `consult@consult` nor the copy synced from
-   claude.ai, `consult@synced`, loads. A session started without the flag still
-   loads the old Consult. Record corrections. Check how agents use the framework
-   line: reword it if one cites it for a design that the framework doesn't call
-   for. Count how often the second-check question gets a yes, and how many
-   findings hold. Move the 50-line floor if the counts show it is wrong.
+2. **Real use.** Use the released version on real projects for a week and
+   record corrections. The maintainer released version 21 before this
+   milestone, on 2026-12-18. Check how agents use the framework line: reword it
+   if one cites it for a design that the framework doesn't call for. Count how
+   often the second-check question gets a yes, and how many findings hold. Move
+   the 50-line floor if the counts show it is wrong.
 3. **Adjust.** Reword or cut lines based on the corrections. Consider a short skill
    for writing issues.
-4. **Release.** Settle the name and what happens to the old repository.
+4. **Release.** Done on 2026-12-18, before milestones 2 and 3. Version 21.0.0
+   replaced version 20 on `main` of the Consult repository, under the same
+   plugin ID, `consult@consult`.
+
+   A test on that day installed 20.0.1 into a separate config folder, replaced
+   the marketplace's files with this tree, and ran `claude plugin update`. The
+   command reported the update. The next session start printed the new core and
+   listed 11 skills. The test's marketplace was a folder, not GitHub.
 
 ## Open decisions
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
-| 1 | What is the project called? `consult-next` is only a folder name. | Keep Consult, and archive the old repository at release |
+| 1 | What is the project called? `consult-next` is only a folder name. | Settled on 2026-12-18: it is version 21.0.0 of Consult, in the same repository and marketplace |
 | 2 | Does the first version support Codex? | Settled on 2026-12-18: Codex installs the plugin from the Claude Code manifests, and the repository has no Codex files. See "Codex" |
 
-The marketplace in this repository is also named `consult`, so the plugin's ID
-is `consult@consult`, the same as the old install. Decision 1 includes whether
-the new marketplace replaces the old one under that name.
+Both are settled. The plugin's ID stays `consult@consult`, so an installed
+20.0.1 receives version 21 through `claude plugin update`.
 
 ## Source material
 
-The old repository is `~/work/consult`. Read these for wording, not structure:
+Version 20 is at the `v20.0.1` tag. Read these for wording, not structure:
 
-- `rewrite/`: an unreleased shorter draft of the core and six skills.
-- Branch `refactor/modular-skills` (PR 57): the refactored core and skills.
-- `git show origin/main:agents/.agents/core.md`: the released core.
+- `git show v20.0.1:agents/.agents/core.md`: version 20's core.
+- `git show v20.0.1:eval/results/2026-11-04-houseStyle.json`: the eval results
+  that this spec cites.
+- Branch `refactor/modular-skills` (PR 57): an earlier, unmerged draft of a
+  shorter core and skills.
+- `rewrite/`, an untracked folder in the maintainer's checkout: an unreleased
+  shorter draft of the core and six skills.

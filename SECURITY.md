@@ -10,7 +10,7 @@ or pull requests.
 
 Include:
 
-- The skill, script, or manifest affected.
+- The skill, hook, or manifest affected.
 - Steps to reproduce the issue, including agent runtime and version.
 - The observed impact, and what an attacker could do with it.
 - Any suggested mitigation, if you have one.
@@ -20,15 +20,16 @@ timeline is shared once the report is triaged.
 
 ## Scope
 
-Consult ships skill content, maintainer scripts, and plugin
-manifests. Security-relevant surfaces include:
+Consult ships text for agents to read, two hook commands, plugin
+manifests, and a website. Security-relevant surfaces include:
 
-- Scripts under `scripts/` and the eval under `eval/`.
-- Plugin manifests in `.claude-plugin/`, `plugin/.claude-plugin/`, and
-  `plugin/.codex-plugin/`.
-- Pre-commit hook in `.githooks/pre-commit`.
-- Skill bodies that suggest commands, dependency installs, or
-  destructive operations.
+- `hooks/hooks.json`. Its two commands run `cat` and `jq` on `core.md` when
+  a session or a subagent starts.
+- Plugin manifests in `.claude-plugin/`.
+- The text of `core.md` and the skills, where it tells an agent to run a
+  command, install a dependency, or delete something.
+- The website in `site/` and the workflow that publishes it,
+  `.github/workflows/pages.yml`.
 
 Out of scope: behavior of third-party agent runtimes (Claude Code,
 Codex, and other hosts that load the skills), and
