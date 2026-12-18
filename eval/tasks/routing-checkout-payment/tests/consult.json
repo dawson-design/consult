@@ -1,5 +1,0 @@
-{
-  "task": "routing-checkout-payment",
-  "kind": "routing",
-  "intended_skills": ["domain-modeling", "database", "api", "proof"]
-}

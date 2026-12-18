@@ -1,4 +1,0 @@
-name: smoke
-description: Cheap read-only harness wiring check before expensive regression suites.
-trials:
-  - routing-checkout-payment

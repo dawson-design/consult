@@ -1,7 +1,8 @@
 # Publishes the marketing site in site/ to GitHub Pages (https://dawson-design.github.io/consult/).
 # site/ is plain static HTML, CSS, and JavaScript, so it is uploaded as-is with no build step.
 # Runs only when site/ changes on main, or by hand. Uses a GitHub-hosted ubuntu runner, which is
-# free for this public repo. Actions are pinned to commits, like ci.yml.
+# free for this public repo. Each action is pinned to a commit, so a moved tag can't change what
+# runs here. This is the repository's only workflow.
 name: pages
 
 on:
