@@ -62,9 +62,17 @@ Codex installs the same files and asks you to trust Consult's hook.
 
 ## Update from version 20
 
+In Claude Code:
+
 ```sh
 claude plugin marketplace update consult
 claude plugin update consult@consult
+```
+
+In Codex, one command replaces the installed files:
+
+```sh
+codex plugin marketplace upgrade consult
 ```
 
 Read the [changelog](CHANGELOG.md) first. Version 21 removes eight skills. The

@@ -429,6 +429,11 @@ Codex home folder installed it both with and without Codex's own manifest
 files. Without them, Codex's plugin list shows no display name, brand colour,
 or starter prompts.
 
+`codex plugin marketplace upgrade consult` updates an installed copy. In a
+test on the same day, that command alone replaced an install of 20.0.1 from
+the `v20.0.1` tag with the release branch's files. It needed no second
+`codex plugin add`.
+
 Version 20 had `.codex-plugin/plugin.json` and
 `.agents/plugins/marketplace.json`. Both are removed, so one set of manifests
 serves both tools.
