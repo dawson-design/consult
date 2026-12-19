@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/core.md\"" }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(?:[^E].*|E(?:[^x].*)?|Ex(?:[^p].*)?|Exp(?:[^l].*)?|Expl(?:[^o].*)?|Explo(?:[^r].*)?|Explor(?:[^e].*)?|Explore.+)?$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -Rs '{hookSpecificOutput: {hookEventName: \"SubagentStart\", additionalContext: .}}' \"${CLAUDE_PLUGIN_ROOT}/core.md\""
+          }
+        ]
+      }
+    ]
+  }
+}

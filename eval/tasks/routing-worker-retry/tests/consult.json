@@ -1,5 +1,0 @@
-{
-  "task": "routing-worker-retry",
-  "kind": "routing",
-  "intended_skills": ["proof"]
-}

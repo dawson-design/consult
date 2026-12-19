@@ -1,68 +1,43 @@
 # Consult
 
-Put the assistant back in coding assistant.
+Design choices for AI coding agents.
 
-An open-source skills and workflow plugin for AI coding agents, built on one
-rule: keep software simple enough to understand, change, and test.
+Consult is a small plugin. It tells a coding agent which design to pick when
+two or more good options exist. It also sets a style for pull requests, review
+comments, and questions about design.
 
-## Context isn't just for agents
-
-Agents can now write more code than anyone can read. One-shot a feature and
-you get the code without the context of how it was built. Consult builds it
-up with you in small, tested stages, keeps it simple, and walks you through
-every change, so you know how it works as it grows.
-
-### Iterate to build shared understanding
-
-Coding agents were trained on finished code, not on how engineers got there.
-Many engineers who use agents already steer them through plan, build, prove,
-and review by hand. Consult writes that loop into the agent's skills, so it
-runs at every stage without you asking for it.
-
-You and the agent plan together, and you sign off on the plan and on big
-calls. The agent builds the data and interfaces first and shows them to you
-with their tests before it writes the logic on top. Every requirement gets a
-test, and the agent breaks the code by hand to show each test can fail.
-Before you commit, `/consult:code-review` in a fresh session gives you a
-reviewer that tries to break the finished change.
-
-### Hard-won lessons, for free
-
-Consult is built from 25 years of web app, SRE, and developer platform
-experience, with Rich Hickey's Simple Made Easy as its north star. It gives
-your agent the habits and opinions that used to take years of mistakes to
-learn.
-
-- **Designs the data, interfaces, and APIs with you.** It asks before
-  anything hard to undo, and gets on with the small stuff.
-- **Builds in tested stages.** Data and interfaces, then logic. Every
-  requirement gets a test.
-- **Gets a second opinion when you ask.** Run `/consult:code-review` in a
-  new session before you commit. The agent points it at the risky files.
-- **Keeps the code simple.** Seven core rules apply to every change.
-  Functions do one thing in about 25 to 30 lines. Nesting stays under three
-  levels. A condition that joins checks with and/or gets a name that says
-  what it means. Calculations stay apart from I/O, and nothing gets built
-  that you didn't ask for.
-- **Makes your calls.** Where there are several good ways to build
-  something, Consult's house defaults pick one: a functional core, domain
-  folders over layers, and Result-style errors. Where your project has
-  already chosen, your project's choice wins.
-- **Tells you what changed.** So you still know how the code works.
-
-11 skills, 7 core rules, and about 2,200 tokens of always-on text.
+It leaves out the steps that version 20 added to an agent's work: plan
+checkpoints, stops for approval, a check for each requirement, and a closing
+report. In version 20's eval, the design choices changed the code. The steps
+didn't make more tasks pass: 10 of 10 passed without Consult and 9 of 10 with
+it, and Consult used 2.06 times the output tokens. Version 21 keeps the
+choices: 4,659 words, down from 12,336. No eval has run on version 21.
 
 ## What loads
 
-- **The core** (`agents/.agents/core.md`) prints at the start of every
-  session. It holds the core rules, the house defaults, and how the agent
-  works with you.
-- **Seven skills** load on their own when their topic comes up: `proof`,
-  `api`, `database`, `ui-design`, `scaffolding`, `domain-modeling`, and
-  `git`.
-- **Four skills** run only when you invoke them: `/consult:code-review`,
-  `/release`, `/issue-tracking`, and `/documentation`. Claude Code ships its
-  own `/code-review`, so Consult's keeps the `consult:` prefix.
+- **The core** (`core.md`, 524 words) loads at the start of every session, and
+  for each subagent except Explore. It has design choices, limits for
+  functions, rules for changes, and one rule for wording.
+- **Eleven skills** load when their topic comes up. Each has at most 400
+  words.
+
+| Skill | Topic |
+|---|---|
+| `api` | HTTP endpoints, status codes, error bodies, pagination, webhooks |
+| `background-jobs` | Jobs, queues, workers, scheduled tasks, retries |
+| `compare-options` | Two to four options for the user, on an HTML page |
+| `database` | Schemas, constraints, indexes, migrations |
+| `money-and-dates` | Money, dates, times, and time zones |
+| `observability` | Logs, request IDs, health checks, metrics, traces, alerts |
+| `pr-review` | Wording and posting of review comments on a pull request |
+| `pull-request` | Size and description of a pull request |
+| `second-check` | A second agent's check of a finished change |
+| `testing` | Test style, which tests to write, and what they check |
+| `ui-design` | Design defaults and accessibility requirements |
+
+The design choices apply to new code. Three things come before them: the
+project's written instructions, a framework's own style, and code that already
+exists.
 
 ## Install
 
@@ -73,7 +48,8 @@ Run each command inside Claude Code:
 /plugin install consult@consult
 ```
 
-To try a local checkout, run `claude --plugin-dir plugin`.
+A hook sends the core to subagents, and it needs `jq`. Without `jq`, a
+subagent starts without the core. The main session doesn't need it.
 
 In Codex:
 
@@ -82,18 +58,41 @@ codex plugin marketplace add dawson-design/consult
 codex plugin add consult@consult
 ```
 
-Codex then asks you to trust Consult's SessionStart hook, which prints the
-core. Install paths for Cursor and other agents will come later.
+Codex installs the same files and asks you to trust Consult's hook.
 
-## Develop
+## Update from version 20
+
+In Claude Code:
 
 ```sh
-make check      # validator, plugin drift, ruff, mypy, pytest
-make plugin     # regenerate plugin/ after editing agents/.agents/
+claude plugin marketplace update consult
+claude plugin update consult@consult
 ```
 
-`AGENTS.md` has the authoring rules. `eval/README.md` covers the Harbor evals
-that measure lift and cost against bare Claude Code.
+In Codex, one command replaces the installed files:
+
+```sh
+codex plugin marketplace upgrade consult
+```
+
+Read the [changelog](CHANGELOG.md) first. Version 21 removes eight skills. The
+agent also no longer stops for plan approval, or before a migration, a new
+dependency, or a push. Version 20 stays at the
+[`v20.0.1` tag](https://github.com/dawson-design/consult/tree/v20.0.1).
+
+## Change a rule
+
+Edit `core.md` or one `SKILL.md`. Nothing is generated, so no build step
+follows. Check the sizes and the manifests by hand:
+
+```sh
+wc -w core.md skills/*/SKILL.md   # core: 525 words at most; a skill: 400
+claude plugin validate .
+claude --plugin-dir .             # start a session on the working tree
+```
+
+[`docs/spec.md`](docs/spec.md) has the reason for each choice, the limits, and
+the wording rules. `site/` is the website.
 
 ## License
 

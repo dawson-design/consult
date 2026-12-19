@@ -6,6 +6,77 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.0.0] (2026-12-18)
+
+Consult goes on a diet. Version 20's eval scored how often the code followed
+each rule, with and without Consult:
+
+- The design choices changed the code that agents wrote.
+- The rules of general good practice did not, because agents already followed
+  them.
+- The steps that version 20 added to the agent's work, such as the plan
+  checkpoint and the closing report, changed what the agent did. They didn't
+  make more tasks pass: 10 of 10 passed without Consult and 9 of 10 with it.
+- Consult used 2.06 times the output tokens.
+
+Version 21 keeps the choices, removes the steps, and cuts most of the general
+practice. `docs/spec.md` has the reason for each line. No eval has run on
+version 21.
+
+| | 20.0.1 | 21.0.0 |
+|---|---|---|
+| All text | 12,336 words | 4,659 words |
+| Core, loaded in every session | 1,028 words | 524 words |
+| Reference files | 6,867 words | none |
+
+Version 20 stays at the `v20.0.1` tag, with everything this release removes.
+
+### Removed
+
+- The skills `code-review`, `documentation`, `domain-modeling`, `git`,
+  `issue-tracking`, `proof`, `release`, and `scaffolding`.
+- The core's "Working with the human" section:
+  - the plan checkpoint and the data-and-contracts checkpoint;
+  - the closing report;
+  - the stops before a migration, a new dependency, a destructive git
+    operation, and anything that publishes.
+
+  The agent still asks before a change deletes or rewrites stored data.
+- The core rules on untrusted input and on static checks before a commit, and
+  the house defaults for tooling, git, refactors, and comments.
+- The eval, the validator, the build scripts, the tests, CI, and the
+  pre-commit hook. `docs/spec.md` rules them out for this version.
+- The generated `plugin/` folder and `agents/`. The repository root is now the
+  plugin, and `core.md` and `skills/` are the only copies of the rules.
+- The Codex manifests. Codex installs the plugin from the Claude Code
+  manifests.
+- `version` in `plugin.json`. Claude Code takes the version from the commit,
+  so an installed copy shows a commit hash. This changelog and the git tags
+  have the release numbers.
+
+### Changed
+
+- Backward compatibility: the agent no longer asks. It assumes that nobody
+  wants it, updates every caller, and deletes the old code.
+- Nesting: at most three levels of loops and conditionals. The old limit was
+  under three.
+- The design choices state three exceptions: the project's written
+  instructions, a framework's own style, and code that already exists.
+- `api`, `database`, and `ui-design` are rewritten at 400 words or fewer, with
+  no reference files.
+- The plugin and marketplace descriptions say what version 21 does.
+
+### Added
+
+- Eight skills: `background-jobs`, `compare-options`, `money-and-dates`,
+  `observability`, `pr-review`, `pull-request`, `second-check`, and `testing`.
+  `testing` keeps `proof`'s choices about which tests to write, and
+  `money-and-dates` keeps `domain-modeling`'s rules for money and time.
+- A question after a change of more than 50 lines: the agent asks whether a
+  second agent should check it. The agent doesn't start that check unasked.
+- A `SubagentStart` hook that sends the core to each subagent except Explore.
+  It needs `jq`.
+
 ## [20.0.1] (2026-11-05)
 
 ### Fixed

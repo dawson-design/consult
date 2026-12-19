@@ -1,5 +1,0 @@
-{
-  "task": "routing-customer-email-migration",
-  "kind": "routing",
-  "intended_skills": ["database", "proof"]
-}

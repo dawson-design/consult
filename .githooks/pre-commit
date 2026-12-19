@@ -1,3 +1,0 @@
-#!/usr/bin/env sh
-# Repository-local pre-commit guard: the same checks CI runs, cheapest first.
-exec make check

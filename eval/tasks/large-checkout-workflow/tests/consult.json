@@ -1,7 +1,0 @@
-{
-  "task": "large-checkout-workflow",
-  "kind": "code",
-  "intended_skills": ["domain-modeling", "api", "database", "proof"],
-  "visible_test_cmd": "npm test",
-  "test_file": "test/checkout.test.js"
-}

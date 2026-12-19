@@ -1,7 +1,0 @@
-{
-  "task": "design-decision-record",
-  "kind": "code",
-  "intended_skills": [],
-  "visible_test_cmd": "npm test",
-  "test_file": "test/smoke.test.js"
-}
