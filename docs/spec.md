@@ -347,9 +347,8 @@ An installed copy contains every file in the repository, the website included.
 Claude Code loads only the core and the skills into context. A commit that
 changes only the website still counts as a new version of the plugin.
 
-The website is written by hand. It names each skill and states the sizes, so a
-change that adds, removes, or renames a skill, or changes a size, also updates
-`site/`.
+"Website" says what the site contains and when a change to the rules must also
+change it.
 
 `plugin.json` has no `version`. Claude Code then takes the version from the
 commit hash, so each commit is a new version. An installed copy gets it from
@@ -440,6 +439,24 @@ serves both tools.
 
 Codex reads `hooks/hooks.json` as well. It asks the user to trust a plugin's
 hook before it runs the hook.
+
+### Website
+
+`site/` has three pages, written by hand: the home page, `skills/`, and `why/`.
+Version 20's Evidence page and its chart are removed, because no eval has run
+on version 21. The home page and `why/` cite version 20's eval at the `v20.0.1`
+tag.
+
+Every sentence on the site states something that `core.md` or a skill says, or
+a number that someone measured. The site quotes the core's opening, names each
+core rule, describes each skill, and states the sizes. A change to any of those
+also updates `site/`.
+
+`why/` is the maintainer's essay. Its list of influences names only work that a
+rule in version 21 draws on. These entries from version 20's list are removed:
+Alistair Cockburn, Michael Feathers, John Hughes and Koen Claessen, Hillel
+Wayne, Bill Wake, the guides to splitting stories, the three books on
+typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 

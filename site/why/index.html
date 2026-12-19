@@ -1,13 +1,14 @@
 <!doctype html>
-<!-- why/index.html: the "Why Consult" essay, written by hand in the maintainer's voice. It shares
-     the skills page's book layout and styles (site.css), and plays the
-     Simple Made Easy talk only on request (video.js). The site nav and the home page link here. -->
+<!-- why/index.html: the "Why Consult" essay, written by hand in the maintainer's voice: the idea
+     behind the core, why version 21 is smaller than version 20, and whose work the rules draw
+     on. It shares the skills page's book layout and styles (site.css), and plays the Simple Made
+     Easy talk only on request (video.js). The site nav and the home page link here. -->
 <html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Why Consult</title>
-<meta name="description" content="Understand your code again. How Consult turns your agent into an expert you consult on every change, and the ideas it is built on.">
+<meta name="description" content="Why Consult tells coding agents to choose simple over easy, why version 21 is smaller than version 20, and whose ideas its rules draw on.">
 <link rel="canonical" href="https://dawson-design.github.io/consult/why/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../base.css">
@@ -24,14 +25,13 @@
 <main id="main">
 <article class="catalog essay"><div class="wrap wrap-wide catalog-grid">
 <div class="catalog-text">
-<h1>Understand your code again</h1>
-<p>In August 2026, METR, a research group that evaluates AI models, <a href="https://metr.org/blog/2026-08-31-security-update/">disclosed</a> that one of its researchers had put an AI-built app online behind a Google login. A flaw in the code quietly switched the login off, and an attacker used up model credits worth around $600,000. If people who evaluate AI for a living can miss that, anyone can.</p>
-<p>Consult turns your agent into an expert you consult. It plans each change with you, builds in small tested steps, has the work checked, and walks you through the result. You give up a little speed, and you get code you can explain. Most of its rules follow from one idea, taken from a talk by Rich Hickey.</p>
+<h1>Simple over easy</h1>
+<p>Consult tells a coding agent which design to pick when two or more good options exist. Its core opens with one instruction, taken from a talk by Rich Hickey: choose simple over easy.</p>
 
 <h2 id="north-star">The north star: Simple Made Easy</h2>
 <p>In <a href="https://www.youtube.com/watch?v=SxdOUGdseq4">Simple Made Easy</a>, Rich Hickey separates two words we use as if they meant the same thing. <em>Simple</em> means not tangled together: one role, one concept, one job. <em>Easy</em> means close at hand and familiar. Easy things can still be complex, and simple things can take work to reach.</p>
 <p>Code spreads wide when easy wins over simple, and agents excel at easy. They learned from vast amounts of public code, so they reach first for the pattern they saw most, which may not be the best one. Copying a rule is easy. Giving it one home is simple, but it takes a decision about where the rule belongs, and agents skip that step.</p>
-<p>So the rule Consult puts above every other is its Iron Law: <q>Complexity is the enemy: keep software simple enough to understand, change, and prove.</q> Much of the rest follows from it. Keep unrelated parts separate. Make state and effects explicit. Build only what was asked for. Before adding a layer, name what it couples to.</p>
+<p>So Consult’s core opens with the same distinction: <q>Choose simple over easy. Simple means each part does one job, and you can change it without changing the others. Easy means familiar or quick to write. When two designs both work, pick the one with fewer dependencies between its parts.</q> The rest follows from it. Functions take and return plain data. A function that calculates doesn’t read or write. The agent builds only what you asked for, and adds no cache, queue, or service until it can say what fails without one.</p>
 <figure class="video">
 <a class="video-poster" href="https://www.youtube.com/watch?v=SxdOUGdseq4" data-video="SxdOUGdseq4" data-title="Simple Made Easy, Rich Hickey, Strange Loop 2011">
 <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg></span>
@@ -40,76 +40,55 @@
 <figcaption>The video comes from YouTube. Nothing loads from YouTube until you press play. You can also <a href="https://www.youtube.com/watch?v=SxdOUGdseq4">watch it on YouTube</a>.</figcaption>
 </figure>
 
-<h2 id="problem">A mile wide and an inch deep</h2>
-<p>Agents let you ship more. As the code grows, the share of it you understand shrinks. Your understanding ends up a mile wide and an inch deep, and you can drown in two inches of water.</p>
-<p>In <em>Programming as Theory Building</em> (1985), Peter Naur argued that a program is a theory held in its builders’ heads, and the code records only part of it. The theory is what lets you change a program safely. When an agent lays the foundations, its theory ends with the session, and unless you were there, you never form one of your own.</p>
-<p>A small <a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic study</a> suggests the cost. Among 52 mostly junior engineers, those who learned a new library with AI scored 50% on a quiz about it, against 67% for those who coded by hand. The biggest gap was in debugging, the skill you need when code behaves differently from how you believe it does.</p>
-
-<h2 id="consult">An expert to consult on every change</h2>
-<p>It does not have to go this way. <a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report">Google’s 2025 DORA research</a> found that AI amplifies what a team already has: with good tests and fast feedback it makes you faster, and without them you ship more change, and more of it breaks. In the Anthropic study, engineers who asked the AI questions and had it explain its code scored 65% or more, about the same as those who coded by hand. Those who handed it the whole task scored below 40%. The groups were small and the study cannot prove cause, but it points to a practical choice: treat the AI as an expert to consult.</p>
-<p>That idea gave Consult its name. Consult writes what high-quality engineering needs into the agent’s skills, so it applies to every change. You and the agent plan together, and you sign off on the plan and on big calls. The agent then builds in small stages, data, then interfaces, then logic, and tests every requirement before the next stage. The agent explains what changed, why, and what proves it, and you review the change in a fresh session before you commit.</p>
-<p>Those checks show that the code works. Your understanding comes from the conversation, and Consult cannot do that part for you. Read the plan, make the decisions, and ask about anything you could not explain to a teammate.</p>
-<p>At each stage the agent picks a pattern, and it could pick a simpler one or a more complex one. Consult’s defaults make that choice for it.</p>
+<h2 id="smaller">Why Consult got smaller</h2>
+<p>Version 20 did more than choose. It had the agent agree a plan with you and stop for approval before anything hard to undo. The agent then checked every requirement and closed with a report. With its reference files it ran to 12,336 words.</p>
+<p>Its eval ran the same tasks with and without Consult and scored how often the code followed each rule. The design choices changed the code. The score for a functional core went from 0.00 without Consult to 1.00 with it. So did the score for returning expected errors as values. The general good practice did not. Short functions and shallow nesting scored 0.90 without Consult and 0.96 with it, because agents already wrote them.</p>
+<p>The added steps changed how the agent worked, at a cost. Consult used 2.06 times the output tokens, and no more tasks passed: 10 of 10 without Consult and 9 of 10 with it. The samples were small, at five attempts for each of two tasks, so read these numbers for direction and not for exact sizes.</p>
+<p>Version 21 keeps the choices and removes the steps. It has 4,659 words, and the core that loads in every session went from 1,028 words to 524. No eval has run on version 21. <a href="https://github.com/dawson-design/consult/blob/v20.0.1/eval/results/2026-11-04-houseStyle.json">Version 20’s results</a> are at the <code>v20.0.1</code> tag, with its eval.</p>
 
 <h2 id="opinions">Defaults that suit agents</h2>
-<p>A consultant who answers every question with “it depends” is no use. Neither is an agent left to choose, which falls back on the most common pattern. Consult picks a default for the choices every project faces, based on what works best when an agent writes the code and a person has to understand it. In an existing codebase it follows what the project already uses. On new code, it starts here.</p>
+<p>A consultant who answers every question with “it depends” is no use. Neither is an agent left to choose, which falls back on the most common pattern. Consult picks a default for the choices every project faces. New code starts from these defaults, even where the project’s older code differs. Three things come first: the project’s written instructions, a framework’s own style, and code the task doesn’t change.</p>
 <dl class="glossary reasons">
-<dt>Group by feature</dt><dd><p>A feature’s data, rules, and tests live together, instead of spreading across controller, service, and repository folders. The agent, and you, can find one behaviour in one place and change it without touching the rest. A layer has to justify itself with a real boundary, such as a separate process, deploy, or trust boundary.</p></dd>
-<dt>Tests that read like specs</dt><dd><p>Left alone, an agent tests that its code runs, not that the feature works, and tests written by reading the code tend to confirm its bugs. Consult has the agent test each requirement through its behaviour, not its internals, and its reviews favour behaviour-style test libraries, such as RSpec for Ruby and Vitest’s <code>describe</code> and <code>it</code> for TypeScript, where each test states what the feature should do for its user. The test fails when the feature is wrong, and you can review the tests as a list of requirements.</p></dd>
-<dt>Frameworks with less to write</dt><dd><p>On a new frontend, Consult starts from a framework with the basics built in, such as Svelte, which includes scoped styles, transitions, and reactive state. Fewer add-ons should mean less for the agent to write and for you to review. This default is a judgement call, and a project that already uses React stays on React.</p></dd>
-<dt>The API spec comes first</dt><dd><p>You and the agent write the OpenAPI spec ahead of the handler, which settles the contract while it is cheap to change. New resource APIs default to JSON:API, because it already answers questions an agent would otherwise improvise for each endpoint, such as response shape, pagination, and error format.</p></dd>
-<dt>Start from a design system</dt><dd><p>An agent left to style a screen invents one-off values. Consult starts from the product’s own design system, or an established one such as IBM Carbon when there is none, so every screen uses the same tested components.</p></dd>
-<dt>One tool per job</dt><dd><p>Use uv for Python, and the framework’s own bundler for TypeScript. Every extra tool is more configuration for the agent to get wrong and for you to check.</p></dd>
+<dt>Group by domain</dt><dd><p>A domain’s data, rules, and storage code live together, instead of spreading across controller, service, and repository folders. The agent, and you, can find one behaviour in one place and change it without touching the rest. Where a framework defines a folder layout, the agent uses that.</p></dd>
+<dt>Tests that read like specs</dt><dd><p>A test whose expected value was copied from the code’s output passes even when the code is wrong. Consult has the agent take expected values from the request or the spec, and test through the API, command, or screen that callers use. It favours test libraries with <code>describe</code>, <code>context</code>, and <code>it</code> blocks, such as RSpec and Vitest. The block names read as one sentence about what the feature does. You can review the tests as a list of requirements.</p></dd>
+<dt>The contract comes first</dt><dd><p>The agent writes the API spec, types, or schema before the code that implements it. That settles the contract while it is cheap to change. For an HTTP API, it lists every response in the OpenAPI spec, errors included, before it writes the handler.</p></dd>
+<dt>Start from the project’s design system</dt><dd><p>An agent left to style a screen invents one-off values. Consult has it check the project for shared components, tokens, a theme, or a style guide, and use them. Where there are none, it follows the Human Interface Guidelines on Apple platforms and Material 3 on Android.</p></dd>
 </dl>
 
 <h2 id="influences">On the shoulders of giants</h2>
-<p>Consult comes from my 25 years of writing web apps, running production systems, and building developer platforms. Like every engineer, I stand on the shoulders of people who shared what they learned, and Rich Hickey is only one of them. These are the ones the skills draw on most.</p>
+<p>Consult comes from my 25 years of writing web apps, running production systems, and building developer platforms. Like every engineer, I stand on the shoulders of people who shared what they learned, and Rich Hickey is only one of them. These are the ones the rules draw on most.</p>
 
 <h3>Programming</h3>
 <dl class="glossary">
-<dt>Rich Hickey</dt><dd><p><a href="https://www.youtube.com/watch?v=SxdOUGdseq4">Simple Made Easy</a></p><p>Simple over easy, and the Iron Law.</p></dd>
-<dt>Gary Bernhardt</dt><dd><p><a href="https://www.destroyallsoftware.com/talks/boundaries">Boundaries</a></p><p>Functional core, imperative shell: pure logic in the middle, effects at the edges.</p></dd>
-<dt>Alistair Cockburn</dt><dd><p><a href="https://alistair.cockburn.us/hexagonal-architecture">Hexagonal Architecture</a></p><p>Ports and adapters, so the core does not know about databases or HTTP.</p></dd>
-<dt>Yaron Minsky</dt><dd><p><a href="https://blog.janestreet.com/effective-ml-revisited/">Effective ML</a></p><p>Make illegal states unrepresentable.</p></dd>
-<dt>Alexis King</dt><dd><p><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Parse, don’t validate</a></p><p>Check input once at the boundary and keep the result in a type that proves it.</p></dd>
+<dt>Rich Hickey</dt><dd><p><a href="https://www.youtube.com/watch?v=SxdOUGdseq4">Simple Made Easy</a></p><p>Simple over easy, the core’s first line.</p></dd>
+<dt>Gary Bernhardt</dt><dd><p><a href="https://www.destroyallsoftware.com/talks/boundaries">Boundaries</a></p><p>Functional core, imperative shell: functions that calculate, kept apart from the ones that read and write.</p></dd>
+<dt>Yaron Minsky</dt><dd><p><a href="https://blog.janestreet.com/effective-ml-revisited/">Effective ML</a></p><p>Make illegal states unrepresentable: one variant per state.</p></dd>
+<dt>Alexis King</dt><dd><p><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Parse, don’t validate</a></p><p>Convert input once at the boundary and keep the result in a type that proves it.</p></dd>
 <dt>Scott Wlaschin</dt><dd><p><a href="https://fsharpforfunandprofit.com/series/designing-with-types/">Designing with Types</a></p><p>Domain modelling with types.</p></dd>
 <dt>Yehonathan Sharvit</dt><dd><p><a href="https://www.manning.com/books/data-oriented-programming">Data-Oriented Programming</a></p><p>Plain data, kept separate from the code that works on it.</p></dd>
 <dt>Cory Benfield</dt><dd><p><a href="https://sans-io.readthedocs.io/how-to-sans-io.html">How to sans-IO</a></p><p>Protocol logic that never touches a socket, so it can be tested alone.</p></dd>
-<dt>Michael Feathers</dt><dd><p>Working Effectively with Legacy Code</p><p>Seams, and getting untested code under test before changing it.</p></dd>
 <dt>Martin Fowler</dt><dd><p><a href="https://martinfowler.com/articles/practical-test-pyramid.html">The Practical Test Pyramid</a> and <a href="https://martinfowler.com/eaaCatalog/money.html">Money</a></p><p>Where tests belong, and money as an amount and a currency that travel together.</p></dd>
 </dl>
 
 <h3>Testing</h3>
 <dl class="glossary">
-<dt>John Hughes and Koen Claessen</dt><dd><p><a href="https://dl.acm.org/doi/10.1145/351240.351266">QuickCheck</a></p><p>Property-based testing: state the rule, let the tool find the counterexample.</p></dd>
 <dt>Sandi Metz</dt><dd><p><a href="https://www.youtube.com/watch?v=URSWYvyc42M">The Magic Tricks of Testing</a></p><p>Test what a unit does for its callers, not how it does it.</p></dd>
 <dt>Ian Cooper</dt><dd><p><a href="https://www.youtube.com/watch?v=EZ05e7EMOLM">TDD, Where Did It All Go Wrong</a></p><p>Test behaviour, not implementation details.</p></dd>
 <dt>Vladimir Khorikov</dt><dd><p><a href="https://www.manning.com/books/unit-testing">Unit Testing: Principles, Practices, and Patterns</a></p><p>Observable behaviour, and when a mock is the wrong tool.</p></dd>
-<dt>Hillel Wayne</dt><dd><p><a href="https://www.hillelwayne.com/talks/beyond-unit-tests/">Beyond Unit Tests</a></p><p>Invariants and properties as tests.</p></dd>
-<dt>Kent Beck, Simon Willison, Birgitta Böckeler, and Emily Bache</dt><dd><p>Writing on <a href="https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes">agents</a> and <a href="https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/">test-first work</a></p><p>The live debate on how tests and agents fit together. Consult sides with what they agree on: tests the agent cannot weaken are what matter.</p></dd>
+<dt>Kent Beck, Simon Willison, Birgitta Böckeler, and Emily Bache</dt><dd><p>Writing on <a href="https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes">agents</a> and <a href="https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/">test-first work</a></p><p>The live debate on how tests and agents fit together. Consult sides with what they agree on: when a test fails, the agent fixes the code and leaves the test alone.</p></dd>
 </dl>
 
-<h3>Planning</h3>
+<h3>Design</h3>
 <dl class="glossary">
-<dt>Bill Wake</dt><dd><p><a href="https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/">INVEST in Good Stories</a></p><p>What makes a piece of work small and testable.</p></dd>
-<dt>Mike Cohn, Richard Lawrence, and Peter Green</dt><dd><p><a href="https://www.mountaingoatsoftware.com/agile/five-simple-but-powerful-ways-to-split-user-stories">SPIDR</a> and <a href="https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/">the Humanizing Work guide</a> to splitting stories</p><p>Split work into thin end-to-end slices, not layers.</p></dd>
-</dl>
-
-<h3>Design and typography</h3>
-<dl class="glossary">
-<dt>Dieter Rams</dt><dd><p>Ten Principles for Good Design</p><p>Less, but better: the deletion pass on every screen.</p></dd>
-<dt>Don Norman and Nielsen Norman Group</dt><dd><p>The Design of Everyday Things and <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics</a></p><p>Design from the user’s task, and review screens against known failures.</p></dd>
+<dt>Dieter Rams</dt><dd><p>Ten Principles for Good Design</p><p>Less, but better: remove what doesn’t help the user understand, trust, or act.</p></dd>
+<dt>Don Norman and Nielsen Norman Group</dt><dd><p>The Design of Everyday Things and <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics</a></p><p>Design from the user’s task.</p></dd>
 <dt>Josef Müller-Brockmann, Emil Ruder, and Karl Gerstner</dt><dd><p>Grid Systems, Typographie, and Designing Programmes</p><p>Grids and design as a system of rules.</p></dd>
-<dt>Robert Bringhurst, Richard Rutter, and Matthew Butterick</dt><dd><p>The Elements of Typographic Style, <a href="https://webtypography.net/">its web edition</a>, and <a href="https://practicaltypography.com/">Practical Typography</a></p><p>Type scale, measure, and rhythm.</p></dd>
-<dt>IBM Carbon and GOV.UK</dt><dd><p><a href="https://carbondesignsystem.com/">Carbon</a> and the <a href="https://design-system.service.gov.uk/">GOV.UK Design System</a></p><p>Defaults for web tools, and plain, accessible public services.</p></dd>
-<dt>W3C</dt><dd><p><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a></p><p>The accessibility floor every interface has to meet.</p></dd>
-<dt>Peter Saville, Massimo Vignelli, and Jan Tschichold</dt><dd><p>Record sleeves and the modernist canon</p><p>Brand and release pages, this site included.</p></dd>
+<dt>W3C</dt><dd><p><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a></p><p>The accessibility requirements every interface has to meet.</p></dd>
+<dt>Peter Saville, Massimo Vignelli, and Jan Tschichold</dt><dd><p>Record sleeves and the modernist canon</p><p>The design of this site.</p></dd>
 </dl>
-
-<p>The <code>proof</code> skill also draws on recent research into testing code that agents write. The papers are listed in its <a href="https://github.com/dawson-design/consult/blob/main/agents/.agents/skills/proof/references/black-box.md#canon">black-box testing reference</a>.</p>
 
 <h2 id="next">Try it on your next change</h2>
-<p>Consult is free, open source, and <a href="../">quick to install</a>. Give your agent a real feature, read its plan, and make the decisions it brings you. Then <a href="../skills/">read every skill and rule</a>, and <a href="https://github.com/dawson-design/consult/issues">open an issue</a> if you find a gap.</p>
+<p>Consult is free, open source, and <a href="../">quick to install</a>. Give your agent a real feature and read the code it writes. Then <a href="../skills/">read every rule and skill</a>, and <a href="https://github.com/dawson-design/consult/issues">open an issue</a> if you find a gap.</p>
 <p class="signoff">Alastair Dawson</p>
 </div>
 </div></article>
