@@ -1,6 +1,6 @@
 {
   "name": "consult",
-  "description": "Tells a coding agent which design to pick when two or more good options exist. Sets the style for pull requests, review comments, and questions about design.",
+  "description": "Loads a short set of design rules into every session: functions and data over objects, domains over layers, failures as values, small functions, and only what you asked for. Skills add rules for a topic when it comes up, such as APIs, databases, tests, and pull requests.",
   "author": {
     "name": "Dawson Design Ltd.",
     "url": "https://github.com/dawson-design"
