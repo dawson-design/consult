@@ -12,7 +12,6 @@ limits, the wording rules, and the milestones. The core is in `core.md`.
 - The website in `site/` quotes the core's opening, names each core rule,
   describes each skill, and states the sizes. A change to any of those also
   updates `site/`.
-- Use literal verbs and concrete nouns in skills, documentation, PR
-  descriptions, and PR reviews. Code doesn't "hold" a setting or "ask" for a
-  value: it stores one or calls a function. See "Wording" in the spec.
+- Follow "Wording" in `docs/spec.md` for skills, documentation, PR
+  descriptions, and PR reviews.
 - Record a changed decision in `docs/spec.md` in the same change.
