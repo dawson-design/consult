@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Consult</title>
-<meta name="description" content="An open-source plugin that tells AI coding agents which design to pick when two or more good options exist: a 778-word core and 11 skills that load by topic.">
+<meta name="description" content="An open-source plugin that tells AI coding agents which design to pick when two or more good options exist: an 811-word core and 11 skills that load by topic.">
 <link rel="canonical" href="https://dawson-design.github.io/consult/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dawson-design.github.io/consult/">
 <meta property="og:title" content="Consult: design choices for AI coding agents">
-<meta property="og:description" content="An open-source plugin that tells AI coding agents which design to pick when two or more good options exist: a 778-word core and 11 skills that load by topic.">
+<meta property="og:description" content="An open-source plugin that tells AI coding agents which design to pick when two or more good options exist: an 811-word core and 11 skills that load by topic.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="base.css">
@@ -29,7 +29,7 @@
 <div class="wm"><svg class="logo" viewBox="18 30 61.5 40" aria-hidden="true" focusable="false"><use href="#q-open" class="q-open"/><use href="#q-close" class="q-close"/></svg><h1 class="wm-text">consult</h1><button class="wm-play" type="button" aria-label="Pause animation"><canvas data-wordmark data-rows="16" aria-hidden="true"></canvas></button></div>
 <div class="hero-body">
 <div class="hero-copy"><p class="lead">Choose <span class="hl">simple</span> over easy.</p>
-<p class="sub">An open-source plugin for AI&nbsp;coding agents. It tells the agent which design to pick when two or more good options exist. It has a 778-word core and 11&nbsp;skills that load by&nbsp;topic.</p>
+<p class="sub">An open-source plugin for AI&nbsp;coding agents. It tells the agent which design to pick when two or more good options exist. It has an 811-word core and 11&nbsp;skills that load by&nbsp;topic.</p>
 </div>
 <div class="install" data-align="left"><div class="tabs" role="tablist" aria-label="Install with"><button class="tab" type="button" role="tab" id="i0-tc" aria-controls="i0-pc" aria-selected="true" data-key="code">Claude Code</button><button class="tab" type="button" role="tab" id="i0-td" aria-controls="i0-pd" aria-selected="false" tabindex="-1" data-key="desk">Claude Desktop</button></div><div class="panel" role="tabpanel" id="i0-pc" aria-labelledby="i0-tc" data-label="Claude Code"><div class="cmd-row"><pre><span class="n" aria-hidden="true">1</span><code id="i0-c1"><span class="tok">/plugin</span> <span class="tok">marketplace</span> <span class="tok">add</span> <span class="tok">dawson-design/consult</span></code></pre><button class="btn btn-primary" type="button" data-copy="i0-c1">Copy<span class="vh"> Claude Code step 1</span></button></div><div class="cmd-row"><pre><span class="n" aria-hidden="true">2</span><code id="i0-c2"><span class="tok">/plugin</span> <span class="tok">install</span> <span class="tok">consult@consult</span></code></pre><button class="btn btn-primary" type="button" data-copy="i0-c2">Copy<span class="vh"> Claude Code step 2</span></button></div><p class="hint">Run each command inside Claude Code. A hook sends the core to subagents, and it needs <code>jq</code>. Without <code>jq</code>, a subagent starts without the core.</p></div><div class="panel" role="tabpanel" id="i0-pd" aria-labelledby="i0-td" data-label="Claude Desktop" hidden><ol class="desk-steps"><li><p class="step"><b>1</b>Open Customize, then Plugins.</p></li><li><p class="step"><b>2</b>Select Add, then Add marketplace, and enter:</p><div class="cmd-row"><pre><code id="i0-d1"><span class="tok">dawson-design/consult</span></code></pre><button class="btn btn-primary" type="button" data-copy="i0-d1">Copy<span class="vh"> Claude Desktop marketplace</span></button></div></li><li><p class="step"><b>3</b>Find Consult and select Add. It also appears in Claude Code sessions signed in to the same account. Turn on code execution in the app’s settings so skills can run.</p></li></ol><p class="hint">Already added? If Claude says a marketplace with that name exists, install Consult from the existing <code>consult</code> marketplace. If it shows an old version, use Check for updates or restart Claude, or remove it and add it again.</p></div><details class="all"><summary>Codex, and updating from version 20</summary><div class="others"><div><p class="h">Codex</p><div class="cmd-row"><pre><code id="i0-cx1"><span class="tok">codex</span> <span class="tok">plugin</span> <span class="tok">marketplace</span> <span class="tok">add</span> <span class="tok">dawson-design/consult</span></code></pre><button class="btn btn-quiet" type="button" data-copy="i0-cx1">Copy<span class="vh"> Codex step 1</span></button></div><div class="cmd-row"><pre><code id="i0-cx2"><span class="tok">codex</span> <span class="tok">plugin</span> <span class="tok">add</span> <span class="tok">consult@consult</span></code></pre><button class="btn btn-quiet" type="button" data-copy="i0-cx2">Copy<span class="vh"> Codex step 2</span></button></div><p>Codex installs the same files and asks you to trust Consult’s hook.</p></div><div><p class="h">Update from version 20</p><div class="cmd-row"><pre><code id="i0-up1"><span class="tok">claude</span> <span class="tok">plugin</span> <span class="tok">marketplace</span> <span class="tok">update</span> <span class="tok">consult</span></code></pre><button class="btn btn-quiet" type="button" data-copy="i0-up1">Copy<span class="vh"> update step 1</span></button></div><div class="cmd-row"><pre><code id="i0-up2"><span class="tok">claude</span> <span class="tok">plugin</span> <span class="tok">update</span> <span class="tok">consult@consult</span></code></pre><button class="btn btn-quiet" type="button" data-copy="i0-up2">Copy<span class="vh"> update step 2</span></button></div><div class="cmd-row"><pre><code id="i0-up3"><span class="tok">codex</span> <span class="tok">plugin</span> <span class="tok">marketplace</span> <span class="tok">upgrade</span> <span class="tok">consult</span></code></pre><button class="btn btn-quiet" type="button" data-copy="i0-up3">Copy<span class="vh"> Codex update command</span></button></div><p>Version 21 removes eight skills, and the agent no longer stops for plan approval. Read the <a href="https://github.com/dawson-design/consult/blob/main/CHANGELOG.md">changelog</a> first.</p></div></div></details></div>
 </div>
@@ -42,12 +42,12 @@
 <p class="section-lead">Version 21 keeps the choices and removes the steps. No eval has run on version 21. See <a href="https://github.com/dawson-design/consult/blob/v20.0.1/eval/results/2026-11-04-houseStyle.json">version 20’s results</a> and the <a href="https://github.com/dawson-design/consult/blob/main/CHANGELOG.md">changelog</a>.</p>
 </div>
 <table class="results">
-<caption class="vh">Size of Consult in words, version 20.0.1 and version 21.2.0</caption>
-<thead><tr><th scope="col">Words</th><th scope="col" class="num">20.0.1</th><th scope="col" class="num">21.2.0</th></tr></thead>
+<caption class="vh">Size of Consult in words, version 20.0.1 and version 21.3.0</caption>
+<thead><tr><th scope="col">Words</th><th scope="col" class="num">20.0.1</th><th scope="col" class="num">21.3.0</th></tr></thead>
 <tbody>
-<tr><th scope="row">All text</th><td class="num">12,336</td><td class="num">4,932</td></tr>
-<tr><th scope="row">Core, loaded in every session</th><td class="num">1,028</td><td class="num">778</td></tr>
-<tr><th scope="row">Skills, loaded by topic</th><td class="num">4,441</td><td class="num">4,154</td></tr>
+<tr><th scope="row">All text</th><td class="num">12,336</td><td class="num">4,958</td></tr>
+<tr><th scope="row">Core, loaded in every session</th><td class="num">1,028</td><td class="num">811</td></tr>
+<tr><th scope="row">Skills, loaded by topic</th><td class="num">4,441</td><td class="num">4,147</td></tr>
 <tr><th scope="row">Reference files</th><td class="num">6,867</td><td class="num">none</td></tr>
 </tbody>
 </table>
@@ -58,8 +58,8 @@
 <p class="section-lead">When two designs both work, Consult names the one to pick: the one with fewer dependencies between its parts. The core loads in every session and names the topics to load a skill for. A skill loads when its topic comes up.</p>
 <div class="duo">
 <div>
-<h3>Eight <span class="hl">choices</span> for new code.</h3>
-<p class="col-lead">Three things come before them: the project’s written instructions, a framework’s own style, and code that already exists.</p>
+<h3>Eight <span class="hl">choices</span> for new files.</h3>
+<p class="col-lead">Three things come before them: the project’s written instructions, a framework’s own style, and files that already exist.</p>
 <ul class="steps plain">
 <li><p><b>Functions and data over objects.</b> <span>Functions take and return plain, immutable data.</span></p></li>
 <li><p><b>Domains over layers.</b> <span>Each domain’s data, rules, and storage code stay together.</span></p></li>
@@ -78,13 +78,13 @@
 <li><p><b>Functions do one job.</b> <span>About 30 lines at most. Functions that calculate stay apart from the ones that read and write.</span></p></li>
 <li><p><b>Only what you asked for.</b> <span>The agent suggests extras and doesn’t add them. It adds no cache, queue, or service until it can say what fails without one.</span></p></li>
 <li><p><b>Replace, don’t preserve.</b> <span>Unless you ask for backward compatibility, the agent updates every caller in the repository and deletes the old code.</span></p></li>
-<li><p><b>A question about stored data and outside callers.</b> <span>The agent asks you before a change deletes or rewrites stored data, or breaks a released API or package that code outside the repository may use.</span></p></li>
+<li><p><b>A question about stored data and outside callers.</b> <span>The agent asks you before a change deletes or rewrites stored data, or breaks a released API or package that code outside the repository may use. If your request already names that change, it goes ahead and says what it affects.</span></p></li>
 <li><p><b>A type checker and linter in every new project.</b> <span>With strict checks on. In an existing project, the agent keeps its settings.</span></p></li>
 <li><p><b>A second check, on offer.</b> <span>After a change of more than 50 lines, the agent asks whether a second agent should check it. Above 1,000 lines, it offers a group of up to four.</span></p></li>
 <li><p><b>Pull requests under 1,000 changed lines.</b> <span>The description says what changed, then why. Review comments favour questions and suggestions over verdicts, with one problem per comment.</span></p></li>
 <li><p><b>Skills for seven topics.</b> <span>APIs, databases, background jobs, money and dates, observability, testing, and UI design.</span></p></li>
 </ul>
-<p class="note">A 778-word core and 11 skills. <a href="skills/">See every rule and skill</a>, or <a href="why/">read the thinking behind them</a>.</p>
+<p class="note">An 811-word core and 11 skills. <a href="skills/">See every rule and skill</a>, or <a href="why/">read the thinking behind them</a>.</p>
 </div>
 </div>
 </div></section>

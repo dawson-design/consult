@@ -6,6 +6,42 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.3.0] (2026-12-21)
+
+Wording changes for Opus 5.6 and Sonnet 5.6, after a review of every line and 34
+small test runs. `docs/spec.md` has the results. The core grows from 778 to 811
+words.
+
+### Changed
+
+- `api` asks for an OpenAPI spec only where the project has one or the API is
+  new. In tests, Sonnet 5.6 added a spec file for one endpoint to a project that
+  had none.
+- The core says that an agent started by another agent doesn't offer a second
+  check. That line was only in `second-check`.
+- `database` treats a table of unknown size as large. It no longer tells the
+  agent to ask the user.
+- The design choices apply to new files. An addition to a file written another
+  way matches that file. The core gave two answers for this case before.
+- The agent doesn't ask about a deletion, rewrite, or break that the request
+  already names. It makes the change and says what it affects.
+- "Replace, don't preserve" rules out fallbacks to the old behavior, not every
+  fallback.
+- `pull-request` keeps the testing section of a PR template.
+- `testing` allows a test to change for a rename, or for a mistake that the spec
+  shows.
+- `api` says "request ID", as `observability` does, not "correlation ID".
+- The `observability` table lists what a project "needs". The agent still
+  suggests what is missing and doesn't add it.
+- `compare-options` uses the coding tool's preview in a cloud session, and has a
+  label for a fourth option.
+- `money-and-dates` asks about rounding only when the results can differ.
+
+### Removed
+
+- The "Literal verbs" lines in `pull-request` and `pr-review`. The core's line
+  now covers pull requests and reviews.
+
 ## [21.2.0] (2026-12-21)
 
 The core grows from 568 to 778 words, and its size is now a guide and not a

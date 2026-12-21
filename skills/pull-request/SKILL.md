@@ -32,15 +32,13 @@ description: "Size and description rules for pull requests. Use when splitting w
   needs up to five bullets. Put the bullets under a few short headings when the PR
   makes several connected changes.
 
-If the repository has a PR template, fill it in by these rules and delete
-sections that don't apply.
+If the repository has a PR template, fill it in by these rules. Delete a
+section only when it doesn't apply. In a testing section, say what you tested.
 
 ## Wording
 
-- **Literal verbs.** Write "the class stores the timeout", not "the class holds
-  the timeout".
 - **No selling.** Leave out words such as "comprehensive", "robust", and
-  "seamless", and don't report that the tests pass.
+  "seamless". Outside a testing section, don't report that the tests pass.
 
 Examples:
 

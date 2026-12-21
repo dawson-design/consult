@@ -17,15 +17,17 @@ small enough to explain in a sentence or two.
 - **Code architecture.** For each option, show a diagram of the parts and the data
   that moves between them, and a short code sample. Use the same example in every
   option, such as one request from start to finish.
-- **Two to four options that differ in a way that matters.** Label them A, B, and
-  C, so the user can answer with a letter. Show them side by side where they fit.
+- **Two to four options that differ in a way that matters.** Label them with
+  letters from A, so the user can answer with one. Show them side by side where
+  they fit.
 - **A recommendation.** Say which option to pick, why, and its main cost. Put the
   cost of each other option next to it.
 
 ## How to share it
 
-- **A URL the user can click.** Serve the page locally, or use the coding tool's
-  own preview or private page. Open the URL first to check that the page works.
+- **A URL the user can click.** Serve the page locally if the user can open a local
+  URL. In a cloud session, use the coding tool's own preview or private page. Open
+  the URL first to check that the page works.
 - **Private by default.** Ask before publishing a page where other people can open
   it.
 - **The question with the link.** Put the URL, the recommendation, and the question

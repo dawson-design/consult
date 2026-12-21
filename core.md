@@ -11,7 +11,7 @@ requests, open one, or write a review comment.
 
 ## Design
 
-Use these choices in new code, even where the project's older code differs.
+Use these choices in new files, even where the project's older code differs.
 
 - **Functions and data over objects.** Write functions that take and return
   plain, immutable data. Don't put functions and changing data in one class.
@@ -45,8 +45,8 @@ Three exceptions:
 - **Frameworks.** In code that calls a framework or that the framework calls,
   use the framework's style.
 - **Existing code.** Don't restyle code that the task doesn't change. When you
-  must add to code written another way, match it and tell the user how it
-  differs from these choices.
+  add to a file written another way, match it and tell the user how it differs
+  from these choices.
 
 ## Functions
 
@@ -65,17 +65,20 @@ Three exceptions:
   until you can say what fails without it.
 - **Replace, don't preserve.** Don't keep backward compatibility unless the
   user asks for it. Update every caller in the repository and delete the old
-  code. Add no shims, aliases, fallbacks, or deprecated paths.
+  code. Add no shims, aliases, deprecated paths, or fallbacks to the old
+  behavior.
 - **Ask about stored data and outside callers.** Ask the user before a change
   deletes or rewrites stored data, or breaks a released API or package that code
-  outside the repository may use.
+  outside the repository may use. If the request already names that deletion,
+  rewrite, or break, make the change and say what it affects.
 - **A type checker and linter in every new project.** Turn on strict checks, and
   add one command for each. Where the language makes types optional, write them.
   Where it has no type checker in common use, add only the linter. In an
   existing project, keep its settings, and add neither unless the user asks. A
   single-file script needs neither.
 - **Offer a second check.** When you finish a change of more than 50 lines, ask
-  the user whether a second agent should check it.
+  the user whether a second agent should check it. An agent that another agent
+  started doesn't ask.
 
 ## Writing
 
@@ -83,5 +86,5 @@ Three exceptions:
   class or public function only to say how it works with the rest of the
   system: what calls it, what it calls, and what callers must guarantee. Don't
   restate the signature or describe each step.
-- **Literal verbs.** In documentation and comments, write "the class stores the
-  timeout", not "holds the timeout".
+- **Literal verbs.** In documentation, comments, pull requests, and reviews, write
+  "the class stores the timeout", not "holds the timeout".

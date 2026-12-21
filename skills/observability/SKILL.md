@@ -9,7 +9,7 @@ description: "Choices for logs, request IDs, health checks, metrics, traces, and
 
 Choose the level by who depends on the project, not by the size of its code:
 
-| Project | Include |
+| Project | Needs |
 |---|---|
 | Script, library, or prototype | Clear error messages |
 | Deployed service | Structured logs, a request ID, and health checks |
