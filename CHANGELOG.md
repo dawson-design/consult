@@ -6,6 +6,45 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.2.0] (2026-12-21)
+
+The core grows from 568 to 778 words, and its size is now a guide and not a
+limit.
+
+### Added
+
+- The core names the topics to load a skill for. Five subagents in one project
+  edited tests under version 21, and none loaded the `testing` skill.
+- "Every variant by name": code that depends on a state names each variant. In
+  8 of 10 saved builds, the type checker didn't report that the calculation of
+  the balance due left out a new state.
+- "A type checker and linter in every new project". Agents run the checks that a
+  project has, but none of the ten saved builds added a linter.
+
+### Changed
+
+- "One variant per state" gives each variant only its state's fields, and also
+  covers a status beside nullable fields. A database row can still combine them.
+- "Failures as values" says to roll back when a returned failure must undo
+  earlier writes, because many transaction helpers commit unless the code throws.
+- The agent also asks before a change breaks a released API or package that code
+  outside the repository may use, because it can't update those callers.
+- The plugin's description names some of the rules that it loads.
+- The libraries rule covers only authentication and encryption, because the
+  general rule described what agents already do.
+- The `database` skill's steps for live tables apply only to large ones, and a
+  small table migrates in one step. The lock timeout now covers every table in
+  use, and the rule to test on the production database engine every migration.
+
+### Removed
+
+- "Composition over inheritance". "Functions and data over objects" now says to
+  inherit only where a framework requires it.
+- The limit of three nesting levels, because all ten saved builds kept to it,
+  with or without Consult.
+- The `api` skill's line on `200` for an empty collection, because agents
+  already do that. This is a judgment, not a measurement.
+
 ## [21.1.0] (2026-12-21)
 
 ### Added
