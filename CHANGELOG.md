@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The core's "Writing" section has a second rule, "Names over comments": let
+  names and types explain the code, and comment a class or public function only
+  on how it works with the rest of the system. The core grows from 524 to 568
+  words, and its limit from 525 to 575.
+
 ## [21.0.0] (2026-12-18)
 
 Consult goes on a diet. Version 20's eval scored how often the code followed
