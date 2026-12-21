@@ -677,9 +677,23 @@ and instructions loaded:
 - A session that built a new API in Python set up a type checker in strict mode
   and a linter, with one command for each.
 
-The checks ran on drafts of `core.md`, before the last changes to its wording.
-Nobody ran the same prompts on 21.1.0, so the checks don't show that the new
-lines caused these results.
+A longer run built the same small app as the ten saved builds, from the same five
+briefs and on the same model, Opus 5.5:
+
+- After a new status was added to the finished code, the type checker reported
+  the function that shows the balance due. It did so in 2 of the 10 saved builds.
+  It also reported a new kind of failure.
+- The agent loaded `api`, `database`, `money-and-dates`, `testing`,
+  `observability`, and `second-check` in the first stage.
+- In every stage, it ran the type checker and the tests after its last edit.
+- The code has 1,519 lines without tests, comments, and blank lines. The saved
+  builds have 697 to 918 without Consult and 1,129 to 1,352 with version 20.
+- The agent worked for 39 minutes. The saved builds took 22 to 41 minutes without
+  Consult and 47 to 70 with version 20, and both included more turns.
+
+All of these ran on drafts of `core.md`, before the last changes to its wording.
+Nobody ran the same prompts on 21.1.0, and each ran once. They can show that a
+line fails, but not how much the new lines change.
 
 ## Open decisions
 
