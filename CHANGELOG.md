@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.1.0] (2026-12-21)
+
 ### Added
 
 - The core's "Writing" section has a second rule, "Names over comments": let
