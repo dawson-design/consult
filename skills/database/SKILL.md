@@ -24,21 +24,23 @@ description: "Choices for schemas, constraints, indexes, and migrations. Use whe
 - **Migrations in the same PR as the code that needs them.**
 - **A new migration over an edit to an old one.** Once a migration has run anywhere
   outside your own machine, add another migration to correct it.
+- **A short lock timeout, with retries, for a table in use.** A schema change that
+  waits for a lock blocks every query behind it.
+- **The same database engine as production.** Test migrations on it, not on a
+  substitute. A different engine can accept SQL that production rejects.
 
-## Migrations on live tables
+## Migrations on large live tables
 
-A live table is one that the application reads or writes during the migration.
+Use these when the table is large and the application reads or writes it during the
+migration. Migrate a small table in one step. If the project doesn't show how large
+the table is, ask the user.
 
 - **Indexes without blocking writes.** Use the database's online option for
   building them.
-- **A short lock timeout, with retries.** A schema change that waits for a lock
-  blocks every query behind it.
 - **Constraints in two steps.** Add the constraint for new rows first, then validate
   the existing rows in a separate step.
 - **Backfills in small batches.** Run each batch in its own transaction, so that a
   second run continues after the last finished batch.
-- **The same database engine as production.** Test migrations on it, not on a
-  substitute. A different engine can accept SQL that production rejects.
 
 ## Deploys
 

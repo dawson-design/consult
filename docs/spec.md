@@ -1,10 +1,10 @@
 # Consult rebuild: PRD and tech spec
 
-Status: released as version 21.0.0 of Consult on 2026-12-18. The core is in
-`core.md` and eleven skills are in `skills/`. Milestone 1's checks ran on
-2026-12-18 with Claude Code 2.1.352, and each passed in a single run.
-"Milestones" says what they show, and that the release came before the week of
-real use.
+Status: this document describes version 21.2.0 of Consult, dated 2026-12-21.
+The core is in `core.md` and eleven skills are in `skills/`. Version 21.0.0 was
+released on 2026-12-18. Milestone 1's checks ran on that day with Claude Code
+2.1.352 and the 21.0.0 rules, and each passed in a single run. "Milestones"
+says what they show, and that the release came before the week of real use.
 
 This project is a small set of instructions for coding agents. It tells an
 agent which design to pick when two or more good options exist. It also
@@ -38,22 +38,39 @@ the code followed each rule, with and without Consult.
 | Code grouped by feature | 0.68 | 1.00 |
 | Calculations free of side effects | 0.39 | 0.67 |
 | Short functions, shallow nesting | 0.90 | 0.96 |
+| Static checks before a commit | 0.44 | 0.90 |
 | Comments explain why | 1.00 | 0.90 |
 | Libraries for solved problems | 1.00 | 0.90 |
 | Untrusted input checked | 1.00 | 0.77 |
 
-The choices changed the code. The general good practice did not, because agents
-already followed it. That run also used 2.06 times the output tokens. Samples
-were small, at 5 to 10 runs for the rules that record a count, so read the
-table for direction and not for exact sizes.
+The choices changed the code. The general good practice mostly did not, because
+agents already followed it. That run also used 2.06 times the output tokens.
+Samples were small, at 5 to 10 runs for the rules that record a count, so read
+the table for direction and not for exact sizes.
+
+"Static checks before a commit" is the exception among the general practices.
+Its score is the average of two parts, which a recount of the saved runs on
+2026-12-21 separated:
+
+| Part | Without | With |
+|---|---|---|
+| Commit attempts made after the project's checks ran, averaged per run | 0.89 | 0.80 |
+| The project has a linter, or the agent told the user that it has none | 0.00 | 1.00 |
+
+So agents already ran the checks before most commits without Consult. The whole
+difference comes from the second part.
+
+"Untrusted input checked" is 0.77 with Consult because one of the five builds
+didn't start and scored 0. The other four averaged 0.96.
 
 ### Goals
 
-1. State the maintainer's design choices in a core of at most 575 words and skills
-   of at most 400 words each.
+1. State the maintainer's design choices in a short core and in skills of at
+   most 400 words each. The core's size is a guide, not a limit. See "Size
+   limits".
 2. Change a rule by editing one file, with no build step and no eval to update.
-3. Keep token use and run time low. Add one step to an agent's work, the
-   question about a second check, and no others.
+3. Keep token use and run time low. Add three steps to an agent's work, the
+   exceptions in "Test for every line", and no others.
 4. Give no guidance that applies to only one programming language.
 
 ### North star
@@ -67,15 +84,21 @@ write. When you can't have both, pick simple.
 A line goes in only if it does one of these:
 
 - It picks a side where a good engineer could pick the other.
-- It sets a limit the maintainer wants, such as nesting depth.
+- It sets a limit the maintainer wants, such as 30 lines for a function.
+- It prevents a fault that another line in the core can cause.
 
 A line that teaches a practice, or tells an agent to check its work, stays out.
 So does a line that tells an agent to use a specific library or framework. The
 project or the user makes that choice.
 
-The second-check line in the core and the `second-check` skill are the
-exception. They tell an agent how to work, and the maintainer chose to add
-them.
+Three lines in the core are exceptions. They tell an agent how to work, and the
+maintainer chose to add them:
+
+- Load the Consult skill for the topic of the change.
+- Ask the user before a change deletes or rewrites stored data, or breaks a
+  caller outside the repository.
+- Ask the user whether a second agent should check a change of more than 50
+  lines. The `second-check` skill belongs to this line.
 
 ### Out of scope for the first version
 
@@ -90,8 +113,8 @@ them.
 - Approval steps, required reports, and plan checkpoints. `compare-options` covers
   how to ask the user for a design decision, not when to stop for approval. The
   core has two exceptions. The agent asks before a change deletes or rewrites
-  stored data. After a change of more than 50 lines, it asks whether a second
-  agent should check the change.
+  stored data, or breaks a caller outside the repository. After a change of more
+  than 50 lines, it asks whether a second agent should check the change.
 - CI, a validator, and generated files. The first draft of this spec also ruled
   out a website. On 2026-12-18 the maintainer chose to keep version 20's
   website in `site/`, with `pages.yml`, the one workflow that publishes it.
@@ -102,17 +125,31 @@ them.
 
 The text is in `core.md`.
 
-Three rules differ from current Consult:
+Two rules tell an agent to do something different from current Consult:
 
 - **Compatibility:** the old rule asked the user each time. The new one assumes
-  the answer is no.
-- **Nesting:** the old limit was under three levels. The new one allows three.
+  the answer is no, and the agent updates every caller in the repository. If a
+  change breaks a caller outside the repository, such as a released app, the
+  agent asks first.
 - **Review:** the old rule told the agent not to start a review of its own
   change, and left the review to the user in a new session. The new one tells
   the agent to ask whether a second agent should check the change.
 
 ### Why some lines are there
 
+"The ten saved builds" are the final code from ten runs of one task in the old
+eval: five without Consult from 2026-11-04, and five with a development build
+of version 20 from 2026-11-22.
+
+- **Naming the skills:** five subagents in one project edited test files between
+  2026-12-18 and 2026-12-21, with version 21's core and the skill list in their
+  context. None loaded `testing`. The sessions are not independent: all five also
+  had version 20's core in their context, and they followed the same written
+  instructions. Version 20's core named its `proof` skill, and all ten trials
+  with Consult from 2026-11-22 loaded it. The comparison is rough, because the
+  tasks and the agents differ. The same ten
+  trials also loaded `api`, `domain-modeling`, and `git`, which version 20's
+  core didn't name.
 - **Frameworks:** Spring, Angular, NestJS, and ASP.NET Core are built around
   injection containers and classes. In Spring, write controllers, transactions, and
   JPA entities the way its documentation shows. Write business rules as
@@ -127,12 +164,54 @@ Three rules differ from current Consult:
   without Consult. A rule that told them to copy it would add more code with the
   same mistakes. Written instructions show that someone chose a design; a pattern in
   the code does not.
-- **Established libraries:** agents already used libraries in every run of the old
-  eval without Consult (1.00, against 0.90 with it). The line is here because the
-  next rule limits extra parts, and an agent could read that as a reason to write
-  its own authentication.
+- **Rollback on a returned failure:** the core tells an agent to return failures,
+  and many transaction helpers commit unless the code throws. This is the risk
+  that the Frameworks entry describes for `@Transactional`. The line is in the
+  core and not in `database`, because the core's own rule creates the risk, and
+  an agent might not load the skill. The line says to roll back the way the
+  helper documents, because some helpers roll back only when the code throws. In
+  a test with one build's helper, a `ROLLBACK` inside the helper followed by a
+  returned failure ended in an exception. A failure doesn't always undo earlier
+  writes: a count of failed sign-ins must stay. None of the ten saved builds has
+  this fault.
+- **One variant per state:** since 21.2.0 the line also covers a status beside
+  nullable fields. A script written under 21.0.0 combined the two in one type,
+  and it reported an unreadable file as missing. A database row can still
+  combine them, so an agent doesn't split a table to follow the rule.
+- **Every variant by name:** a test on 2026-12-21 added a new status to the type
+  in each of the ten saved builds and ran the type checker. It reported the
+  calculation of the balance due in 1 of 5 builds without Consult and 1 of 5
+  with it. The other builds compared the status with a list of some states, and
+  that code compiles when the type gets a new one. The test also added a new
+  kind of failure. The type checker reported it in 3 of the 4 builds with
+  Consult that list the kinds in a type, and in none of the 5 without Consult,
+  where the code throws failures as exceptions. No version before 21.2.0 told
+  the agent to name every variant. Leaving out the default case isn't enough by
+  itself. In TypeScript with strict checks, a missing variant is an error in a
+  function with a declared return type. It isn't one in a function that returns
+  nothing or whose return type is inferred. The rule therefore says to make the
+  variant fail the type check or throw. The last sentence is there so that an
+  agent doesn't rewrite a check that rejects every state it doesn't name.
+- **The 30-line limit:** in the ten saved builds, 3.9% of production functions
+  were longer than 30 lines without Consult, and 0.7% with it.
+- **Libraries for authentication and encryption:** the next rule limits extra
+  parts, and an agent could read that as a reason to write its own
+  authentication. Agents already used libraries in every run of the old eval
+  without Consult (1.00, against 0.90 with it), so the line covers only these
+  two.
 - **Stored data:** this limits the compatibility rule to code, because nobody
   can rebuild deleted data.
+- **Outside callers:** the agent can't update a released app or another
+  repository. No incident led to this line. The maintainer chose it on
+  2026-12-21.
+- **A type checker and linter in every new project:** the maintainer added this
+  line on 2026-12-21. Agents already run the checks that a project has, before
+  most commits ("Problem" has the numbers), so the line doesn't tell them to.
+  They seldom add the checks. None of the ten saved builds has a linter. Their
+  starting project already had a type checker, so the builds don't show whether
+  an agent adds one. "Every variant by name" depends on a type checker. The line
+  leaves existing projects alone, so that a small fix doesn't turn on strict
+  checks or end with a suggestion to add tools.
 - **A second check:** the maintainer added this line on 2026-12-18, after a
   second session reviewed milestone 1. That session found rules that
   contradicted each other and a wrong sentence in this spec. The first
@@ -150,6 +229,16 @@ Three rules differ from current Consult:
   public function works with the rest of the system. Version 20's eval found
   that agents already explain why in comments (1.00 without Consult, 0.90
   with it), so the line doesn't ask for that.
+
+### Lines removed in version 21.2.0
+
+- **At most three levels of nested loops and conditionals:** no production
+  function in the ten saved builds had more than three levels, with or without
+  Consult.
+- **The general libraries rule:** agents already used libraries (1.00 without
+  Consult). The part about authentication and encryption stays.
+- **"Composition over inheritance":** its limit on inheritance is now in
+  "Functions and data over objects".
 
 ### Core: on hold
 
@@ -178,7 +267,7 @@ reference files with 733 more. These parts changed or stayed behind:
 
 | Old rule | Now | Why |
 |---|---|---|
-| Keep shipped contracts working | Only when the user asks | Contradicts the core's compatibility rule |
+| Keep shipped contracts working | Only when the user asks | Contradicts the core's compatibility rule. The core tells the agent to ask before a change breaks a caller outside the repository |
 | JSON:API for new APIs | Plain JSON | Adds an envelope and a media type that most frameworks don't produce, and an agent can easily follow only part of it |
 | Write the OpenAPI spec by hand first | Allow specs generated from code | FastAPI and others generate it, so a second copy would drift |
 | Full status table | Only the codes where two answers are plausible | Agents already pick the right code for the rest |
@@ -187,6 +276,10 @@ reference files with 733 more. These parts changed or stayed behind:
 | `409` for an idempotency key reused with a different body | `422`, with `409` for a request still running | Matches the current IETF draft for the `Idempotency-Key` header, version 09 |
 | Four reference files to read before coding | Key lines moved into the skill | Saves file reads on every API task |
 | Workflow, contract tests, and "done when" lists | Cut | They tell an agent how to work |
+
+Version 21.2.0 removed the line about `200` with an empty list for an empty
+collection, because agents already return it. That is a judgment, not a
+measurement.
 
 One line is an exception to the core: in an existing API, use the format it
 already has. Without that line, new endpoints would return a different error
@@ -241,7 +334,11 @@ choice looks wrong, and a suggested change for an obvious error.
 - **`database`:** requires a migration tool, from the framework or an established
   library. It leaves out SQL over ORM, because some frameworks include an ORM.
   It also leaves out steps for one specific database. Expand-and-contract steps
-  apply only when the user asks for a deploy with no downtime.
+  apply only when the user asks for a deploy with no downtime. Since 21.2.0, the
+  steps for live tables apply only to large ones, and a small table migrates in
+  one step. The lines about the lock timeout and about testing on the production
+  engine moved to "Migrations". A change to a small table in use can also wait
+  for a lock, and every migration needs the same engine.
 
 #### The `observability` and `background-jobs` skills
 
@@ -256,8 +353,8 @@ only choices. Remove either one if real use shows the same result.
   extra parts without a named need".
 
 The old `security` and `performance` skills stay out. Agents checked untrusted input
-in every run without Consult (1.00, against 0.77 with it). The core already limits
-new caches.
+in every run without Consult (1.00). The 0.77 with Consult includes a build that
+didn't start; see "Problem". The core already limits new caches.
 
 #### The `compare-options` skill
 
@@ -402,7 +499,7 @@ showed this. A `general-purpose` subagent and a custom one had both `CLAUDE.md`
 files and the skill list, but not the core. No saved output records that test.
 
 The `SubagentStart` entry sends the core to every subagent except the built-in
-Explore agent, at about 970 tokens each. The estimate uses the ratio of
+Explore agent, at about 1,300 tokens each. The estimate uses the ratio of
 characters to tokens that `claude plugin details` shows for the skills. Explore
 can't edit files. Claude Code also starts it without the `CLAUDE.md` files, "to
 keep research fast and inexpensive" in the words of its documentation. The Plan
@@ -468,14 +565,18 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: 575 words. The old core has 1,028. The limit was 500 until
+- `core.md`: a guide, not a limit. It has 778 words in version 21.2.0, up from
+  568. The old core has 1,028. The core had a limit of 500 words until
   2026-12-18. The maintainer raised it to 525 so that the second-check line
   could go in without removing an agreed line, and to 575 on 2026-12-21 for
-  "Names over comments". The week of real use can show which line to cut.
-- Each `SKILL.md`: 400 words, with no `references/` folder.
+  "Names over comments". Later that day the maintainer said that the limit is
+  not strict, because the goal is high-quality coding guidelines for frontier
+  coding models. The week of real use can show which line to cut.
+- Each `SKILL.md`: 400 words at most, with no `references/` folder.
 
-When a file reaches its limit, a new line replaces an old one. Check with
-`wc -w`.
+A new line in the core has to pass the "Test for every line", whatever the
+core's size. When a skill reaches its limit, a new line replaces an old one.
+Check with `wc -w`.
 
 ### Wording
 
@@ -524,6 +625,9 @@ eval once the core has gone a month without an edit.
    without opening a file, and loads the right skill for an endpoint change, a
    PR review, a PR description, and a design decision.
 
+   These checks ran on the 21.0.0 rules, which had a limit of three nesting
+   levels. Version 21.2.0 removed that limit, so a new session can't state it.
+
    The checks were headless sessions on Fable 5.2, with the maintainer's
    user-level settings and instructions loaded. Each ran once and passed:
 
@@ -563,6 +667,20 @@ eval once the core has gone a month without an edit.
    command reported the update. The next session start printed the new core and
    listed 11 skills. The test's marketplace was a folder, not GitHub.
 
+Version 21.2.0's checks ran on 2026-12-21 with Claude Code 2.1.354 and Opus 5.6.
+Each ran once, in a throwaway project, with the maintainer's user-level settings
+and instructions loaded:
+
+- A session that added a test loaded `testing`. So did a subagent that added one.
+- A session that added a field to a form loaded `ui-design`.
+- A session that renamed a function loaded no skill.
+- A session that built a new API in Python set up a type checker in strict mode
+  and a linter, with one command for each.
+
+The checks ran on drafts of `core.md`, before the last changes to its wording.
+Nobody ran the same prompts on 21.1.0, so the checks don't show that the new
+lines caused these results.
+
 ## Open decisions
 
 | # | Question | Decision |
@@ -572,6 +690,21 @@ eval once the core has gone a month without an edit.
 
 Both are settled. The plugin's ID stays `consult@consult`, so an installed
 20.0.1 receives version 21 through `claude plugin update`.
+
+## Research
+
+None of these papers tested Consult, or a core of design choices like this one
+that loads in every session. The context files in the "Evaluating AGENTS.md"
+paper also load in every session, but each was written for one repository.
+
+| Paper | Finding | For Consult |
+|---|---|---|
+| [SWE-Skills-Bench](https://arxiv.org/abs/2603.15401) | 92 of 98 public skills had no significant effect on software tasks. The useful ones supplied steps that the agent would otherwise omit. | A line that repeats what agents already do adds only tokens. Version 21.2.0 removed three lines for that reason: the nesting limit, the general libraries rule, and, by judgment, `200` for an empty list. |
+| [SkillsBench](https://arxiv.org/abs/2602.12670) | Compact and standard-length skills raised pass rates by 19 and 21.5 points, and the most comprehensive by 0.7. The groups had different starting pass rates, and the most comprehensive group had 5 tasks. | A skill has 400 words at most and no reference files. |
+| [Agent Skills Can Be Harmful](https://arxiv.org/abs/2608.11888) | Of 182 cases where a skill wasted effort, 63% came from too much procedure. | The core adds three steps to an agent's work and no others. |
+| [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | Context files raised cost by over 20% on average, with no significant change in success. | The core costs tokens in every session, so each line has to pass the "Test for every line". |
+| [Lost in Implicit Routing](https://arxiv.org/abs/2610.18522) | Agents loaded no skill in about 9% of runs even when every listed skill was relevant. In a library with 1,000 extra skills, a prompt to consider skills first raised the share of relevant skills that agents loaded from 19% to 45%, on 10 tasks. | The core names the topics of nine of the 11 skills. That is far fewer than 1,000 skills, so the effect can differ. |
+| [CodeThread](https://arxiv.org/abs/2606.21804) | Agents completed fewer follow-up tasks on agent-written code than on human-written code. Changed input validation or error handling, and a larger follow-up edit, predicted the failures. Complexity scores and the length of the first change did not. | "Failures as values" and "Parse input once" cover error handling and input. One of the complexity scores counts nesting, which supports removing the nesting limit. The paper doesn't support the 30-line limit. |
 
 ## Source material
 

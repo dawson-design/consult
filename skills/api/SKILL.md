@@ -26,7 +26,6 @@ Pick the status by where the failure happens.
 - `422` for well-formed input that breaks a domain rule; `400` for input that
   can't be parsed.
 - `404` over `403` when the response must not show that the resource exists.
-- `200` with an empty list for an empty collection.
 - `503` when a dependency is down, `504` when it times out, and `502` when its
   response is unusable. Don't pass its status or body through.
 

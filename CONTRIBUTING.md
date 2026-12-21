@@ -7,13 +7,14 @@ website in `site/`. Nothing is built or generated.
 
 Read [`docs/spec.md`](docs/spec.md) first. It has the test that every line
 must pass, the size limits, and the wording rules. A rule states a choice
-between sound options or sets a limit. It doesn't tell an agent how to do its
-work.
+between sound options, sets a limit, or prevents a fault that another rule can
+cause. Apart from the three exceptions in the spec, it doesn't tell an agent how
+to do its work.
 
 Before you open a pull request:
 
 ```sh
-wc -w core.md skills/*/SKILL.md   # core: 575 words at most; a skill: 400
+wc -w core.md skills/*/SKILL.md   # a skill: 400 words at most
 claude plugin validate .
 ```
 
