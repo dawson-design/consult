@@ -49,7 +49,7 @@ table for direction and not for exact sizes.
 
 ### Goals
 
-1. State the maintainer's design choices in a core of at most 525 words and skills
+1. State the maintainer's design choices in a core of at most 575 words and skills
    of at most 400 words each.
 2. Change a rule by editing one file, with no build step and no eval to update.
 3. Keep token use and run time low. Add one step to an agent's work, the
@@ -142,6 +142,14 @@ Three rules differ from current Consult:
   time. A change of 50 lines or fewer gets no question, so a small fix doesn't
   end with one. That floor has no exception for a short change to
   authentication or stored data.
+- **Comments:** the maintainer added "Names over comments" on 2026-12-21. It
+  replaces a personal rule that asked for a comment on every public symbol and
+  every file, which steered agents into extra work. A strong engineer could
+  choose either: document everything, or let names and types explain the code.
+  The maintainer chose names and types, with comments only on how a class or
+  public function works with the rest of the system. Version 20's eval found
+  that agents already explain why in comments (1.00 without Consult, 0.90
+  with it), so the line doesn't ask for that.
 
 ### Core: on hold
 
@@ -460,10 +468,10 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: 525 words. The old core has 1,028. The limit was 500 until
-  2026-12-18. The maintainer raised it so that the second-check line could go
-  in without removing an agreed line. The week of real use can show which line
-  to cut.
+- `core.md`: 575 words. The old core has 1,028. The limit was 500 until
+  2026-12-18. The maintainer raised it to 525 so that the second-check line
+  could go in without removing an agreed line, and to 575 on 2026-12-21 for
+  "Names over comments". The week of real use can show which line to cut.
 - Each `SKILL.md`: 400 words, with no `references/` folder.
 
 When a file reaches its limit, a new line replaces an old one. Check with

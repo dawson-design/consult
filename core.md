@@ -63,5 +63,9 @@ Three exceptions:
 
 ## Writing
 
-Use literal verbs and concrete nouns in documentation and code comments. Write
-"the class stores the timeout", not "holds the timeout".
+- **Names over comments.** Let names and types explain the code. Comment a
+  class or public function only to say how it works with the rest of the
+  system: what calls it, what it calls, and what callers must guarantee. Don't
+  restate the signature or describe each step.
+- **Literal verbs.** In documentation and comments, write "the class stores the
+  timeout", not "holds the timeout".

@@ -11,11 +11,11 @@ checkpoints, stops for approval, a check for each requirement, and a closing
 report. In version 20's eval, the design choices changed the code. The steps
 didn't make more tasks pass: 10 of 10 passed without Consult and 9 of 10 with
 it, and Consult used 2.06 times the output tokens. Version 21 keeps the
-choices: 4,659 words, down from 12,336. No eval has run on version 21.
+choices: 4,703 words, down from 12,336. No eval has run on version 21.
 
 ## What loads
 
-- **The core** (`core.md`, 524 words) loads at the start of every session, and
+- **The core** (`core.md`, 568 words) loads at the start of every session, and
   for each subagent except Explore. It has design choices, limits for
   functions, rules for changes, and one rule for wording.
 - **Eleven skills** load when their topic comes up. Each has at most 400
@@ -86,7 +86,7 @@ Edit `core.md` or one `SKILL.md`. Nothing is generated, so no build step
 follows. Check the sizes and the manifests by hand:
 
 ```sh
-wc -w core.md skills/*/SKILL.md   # core: 525 words at most; a skill: 400
+wc -w core.md skills/*/SKILL.md   # core: 575 words at most; a skill: 400
 claude plugin validate .
 claude --plugin-dir .             # start a session on the working tree
 ```

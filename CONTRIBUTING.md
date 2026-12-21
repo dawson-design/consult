@@ -13,7 +13,7 @@ work.
 Before you open a pull request:
 
 ```sh
-wc -w core.md skills/*/SKILL.md   # core: 525 words at most; a skill: 400
+wc -w core.md skills/*/SKILL.md   # core: 575 words at most; a skill: 400
 claude plugin validate .
 ```
 
