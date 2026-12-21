@@ -14,7 +14,7 @@ description: "Choices for storing, calculating, and sending money, dates, and ti
 - **Decimal places from currency data.** Don't multiply by 100 for every currency:
   JPY has no decimal places, and KWD has three.
 - **One rounding rule.** Use the same one in the whole project. If the spec doesn't
-  say whether to round each line or the total, ask.
+  say whether to round each line or the total, and the results can differ, ask.
 - **Convert once.** Store the exchange rate and its time with the converted amount,
   and keep the original amount.
 

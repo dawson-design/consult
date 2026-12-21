@@ -46,5 +46,5 @@ description: "Choices about test style, which tests to write, and what they chec
 - **Tests that a removed feature is gone.** Delete its tests with it. Keep a test
   for a rejection that callers rely on, such as a `403`.
 - **Tests of constants, simple getters, or the framework.**
-- **Edits that make a failing test pass.** Change a test only when the user asked
-  for the behavior to change. Otherwise, fix the code.
+- **Edits that make a failing test pass.** Change a test only for requested
+  behavior, a rename, or a mistake that the spec shows. Otherwise, fix the code.

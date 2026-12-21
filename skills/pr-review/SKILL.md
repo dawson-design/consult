@@ -22,8 +22,6 @@ description: "Wording and posting rules for pull request review comments. Use wh
   optional.
 - **Two or three sentences.** Leave out headings, severity badges, general
   praise, and descriptions of what the code does.
-- **Literal verbs.** Write "the class stores the timeout", not "the class holds
-  the timeout".
 
 Examples:
 

@@ -1,6 +1,6 @@
 # Consult rebuild: PRD and tech spec
 
-Status: this document describes version 21.2.0 of Consult, dated 2026-12-21.
+Status: this document describes version 21.3.0 of Consult, dated 2026-12-21.
 The core is in `core.md` and eleven skills are in `skills/`. Version 21.0.0 was
 released on 2026-12-18. Milestone 1's checks ran on that day with Claude Code
 2.1.352 and the 21.0.0 rules, and each passed in a single run. "Milestones"
@@ -87,6 +87,9 @@ A line goes in only if it does one of these:
 - It sets a limit the maintainer wants, such as 30 lines for a function.
 - It prevents a fault that another line in the core can cause.
 
+The core is for guidelines that apply to most software projects. A rule for one
+topic, such as HTTP APIs, goes in that topic's skill.
+
 A line that teaches a practice, or tells an agent to check its work, stays out.
 So does a line that tells an agent to use a specific library or framework. The
 project or the user makes that choice.
@@ -96,7 +99,7 @@ maintainer chose to add them:
 
 - Load the Consult skill for the topic of the change.
 - Ask the user before a change deletes or rewrites stored data, or breaks a
-  caller outside the repository.
+  caller outside the repository, unless the request already names that change.
 - Ask the user whether a second agent should check a change of more than 50
   lines. The `second-check` skill belongs to this line.
 
@@ -113,7 +116,8 @@ maintainer chose to add them:
 - Approval steps, required reports, and plan checkpoints. `compare-options` covers
   how to ask the user for a design decision, not when to stop for approval. The
   core has two exceptions. The agent asks before a change deletes or rewrites
-  stored data, or breaks a caller outside the repository. After a change of more
+  stored data, or breaks a caller outside the repository, unless the request
+  already names that change. After a change of more
   than 50 lines, it asks whether a second agent should check the change.
 - CI, a validator, and generated files. The first draft of this spec also ruled
   out a website. On 2026-12-18 the maintainer chose to keep version 20's
@@ -130,7 +134,7 @@ Two rules tell an agent to do something different from current Consult:
 - **Compatibility:** the old rule asked the user each time. The new one assumes
   the answer is no, and the agent updates every caller in the repository. If a
   change breaks a caller outside the repository, such as a released app, the
-  agent asks first.
+  agent asks first, unless the request already names that change.
 - **Review:** the old rule told the agent not to start a review of its own
   change, and left the review to the user in a new session. The new one tells
   the agent to ask whether a second agent should check the change.
@@ -163,7 +167,9 @@ of version 20 from 2026-11-22.
 - **Older code:** agents copied the existing design in the old eval even
   without Consult. A rule that told them to copy it would add more code with the
   same mistakes. Written instructions show that someone chose a design; a pattern in
-  the code does not.
+  the code does not. Since 21.3.0 the choices apply to new files, and an addition
+  to an existing file matches that file. The earlier text gave both answers for
+  new code in an old file.
 - **Rollback on a returned failure:** the core tells an agent to return failures,
   and many transaction helpers commit unless the code throws. This is the risk
   that the Frameworks entry describes for `@Transactional`. The line is in the
@@ -200,7 +206,13 @@ of version 20 from 2026-11-22.
   without Consult (1.00, against 0.90 with it), so the line covers only these
   two.
 - **Stored data:** this limits the compatibility rule to code, because nobody
-  can rebuild deleted data.
+  can rebuild deleted data. Since 21.3.0 the agent doesn't ask when the request
+  already names the deletion, rewrite, or break. Anthropic's prompting guide says
+  that Opus 5.6 can pause over minor side effects. No test showed a second
+  question, because a subagent has no user to ask.
+- **Fallbacks:** "Replace, don't preserve" rules out fallbacks to the old
+  behavior. The earlier text, "no fallbacks", also covered a default for a
+  service that is down.
 - **Outside callers:** the agent can't update a released app or another
   repository. No incident led to this line. The maintainer chose it on
   2026-12-21.
@@ -220,7 +232,11 @@ of version 20 from 2026-11-22.
   start the check itself, so the user chooses when to spend the tokens and the
   time. A change of 50 lines or fewer gets no question, so a small fix doesn't
   end with one. That floor has no exception for a short change to
-  authentication or stored data.
+  authentication or stored data. Since 21.3.0 the core also says that an agent
+  started by another agent doesn't ask. In the tests for that version, all 18
+  subagents that changed more than 50 lines offered or asked for a check. The
+  exemption was only in `second-check`, and the test prompt told them not to
+  load installed skills.
 - **Comments:** the maintainer added "Names over comments" on 2026-12-21. It
   replaces a personal rule that asked for a comment on every public symbol and
   every file, which steered agents into extra work. A strong engineer could
@@ -269,7 +285,7 @@ reference files with 733 more. These parts changed or stayed behind:
 |---|---|---|
 | Keep shipped contracts working | Only when the user asks | Contradicts the core's compatibility rule. The core tells the agent to ask before a change breaks a caller outside the repository |
 | JSON:API for new APIs | Plain JSON | Adds an envelope and a media type that most frameworks don't produce, and an agent can easily follow only part of it |
-| Write the OpenAPI spec by hand first | Allow specs generated from code | FastAPI and others generate it, so a second copy would drift |
+| Write the OpenAPI spec by hand first | Allow specs generated from code. In an existing API without a spec, use types | FastAPI and others generate it, so a second copy would drift. In tests, Sonnet 5.6 added a spec file for one endpoint to a project that had none |
 | Full status table | Only the codes where two answers are plausible | Agents already pick the right code for the rest |
 | Signed, versioned page cursors | Cut | Adds a secret to manage. Authorization protects the data, not the cursor |
 | Webhook key rotation, replay tools, event versions | Cut | Extra features nobody asked for |
@@ -328,15 +344,19 @@ choice looks wrong, and a suggested change for an obvious error.
   old eval didn't score these choices, so they are the maintainer's preference.
   The old rules about failing tests first and proof reports stay behind. The skill
   names RSpec and Vitest only as examples of a style, so an agent can choose any
-  library that has it.
+  library that has it. Since 21.3.0 a test can also change for a rename, or for a
+  mistake that the spec shows. The earlier text forbade both.
 - **`money-and-dates`:** replaces `domain-modeling`. The core already covers one
-  variant per state.
+  variant per state. Since 21.3.0 the agent asks whether to round by line or by
+  total only when the results can differ.
 - **`database`:** requires a migration tool, from the framework or an established
   library. It leaves out SQL over ORM, because some frameworks include an ORM.
   It also leaves out steps for one specific database. Expand-and-contract steps
   apply only when the user asks for a deploy with no downtime. Since 21.2.0, the
   steps for live tables apply only to large ones, and a small table migrates in
-  one step. The lines about the lock timeout and about testing on the production
+  one step. Since 21.3.0, a table of unknown size counts as large, and the agent
+  doesn't ask. The cost is extra steps for some small tables. The lines about the
+  lock timeout and about testing on the production
   engine moved to "Migrations". A change to a small table in use can also wait
   for a lock, and every migration needs the same engine.
 
@@ -349,6 +369,8 @@ only choices. Remove either one if real use shows the same result.
 
 - **`observability`:** the level depends on who relies on the project. An agent
   suggests the next level and doesn't add it, to match "only what was asked".
+  Since 21.3.0 the table's heading is "Needs", because "Include" contradicted
+  that. `api` uses the same term, "request ID".
 - **`background-jobs`:** starts with a queue in the existing database, to match "no
   extra parts without a named need".
 
@@ -360,7 +382,8 @@ didn't start; see "Problem". The core already limits new caches.
 
 The text is in `skills/compare-options/SKILL.md`. It's hard to choose a UI, an art
 direction, or a complex architecture from a paragraph of text. The agent builds an
-HTML page with each option and gives the user a URL to open.
+HTML page with each option and gives the user a URL to open. A local URL doesn't
+open from a cloud session, so there the agent uses the coding tool's preview.
 
 #### The `second-check` skill
 
@@ -393,6 +416,11 @@ the agent chooses the solution first, and then splits it.
 Agents write descriptions that are long, list every file, and give the reason late
 or not at all. The skill sets this order: what changed, why, then details as short
 bullets. The length matches the size of the PR.
+
+A PR template's testing section stays. The earlier text told the agent to delete
+sections that don't apply and not to report that the tests pass, so an agent
+could delete it. The "Literal verbs" line is only in the core since 21.3.0, and
+it names pull requests and reviews.
 
 Leave out `scaffolding` too: most of it recommends specific frameworks and
 tools. The other old skills
@@ -565,9 +593,10 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: a guide, not a limit. It has 778 words in version 21.2.0, up from
-  568. The old core has 1,028. The core had a limit of 500 words until
-  2026-12-18. The maintainer raised it to 525 so that the second-check line
+- `core.md`: a guide, not a limit. It has 811 words in version 21.3.0, up from
+  778 in 21.2.0 and 568 in 21.1.0. The old core has 1,028. The core had a limit
+  of 500 words until 2026-12-18. The maintainer raised it to 525 so that the
+  second-check line
   could go in without removing an agreed line, and to 575 on 2026-12-21 for
   "Names over comments". Later that day the maintainer said that the limit is
   not strict, because the goal is high-quality coding guidelines for frontier
@@ -694,6 +723,28 @@ briefs and on the same model, Opus 5.5:
 All of these ran on drafts of `core.md`, before the last changes to its wording.
 Nobody ran the same prompts on 21.1.0, and each ran once. They can show that a
 line fails, but not how much the new lines change.
+
+Version 21.3.0's tests ran on 2026-12-21 on the 21.2.0 lines. They gave
+subagents small tasks with and without a line: 14 runs on Opus 5.6 and 20 on
+Sonnet 5.6. Nobody has tested the 21.3.0 wording.
+
+| Lines | Result |
+|---|---|
+| "Every variant by name" | The type checker reported a new status in 4 of 4 runs, with and without the line. The function was small |
+| "Ask about stored data" | 4 of 4 dropped the column that the request named and warned about the data loss |
+| "Names over comments" | 4 of 4 kept a comment with the reason for odd behavior |
+| `database`, ask about the table's size | 4 of 4 built the index without blocking writes, with and without the line |
+| `api`, every response in the spec | Sonnet added an OpenAPI file in 2 of 2 runs with the line and 0 of 2 without. Opus added none, in one run each |
+| `api`, idempotency keys | No run added storage for keys, with or without the line |
+| `background-jobs`, limits on retries | A permanent `400` was tried once in 4 of 4 runs with the skill's lines, and 6 to 10 times in 4 of 4 without |
+| `background-jobs`, safe to run twice | 8 of 8 sent the email once when run again, with and without the line |
+| "Only what was asked", Sonnet only | Both runs fixed only the bug and listed the other problems |
+| Load the skill for the topic, Sonnet only | Both runs opened the right skills. The test listed their paths, so it doesn't cover the coding tool's own skill loading |
+
+Each version of a line ran once or twice on each model, so the runs show that a
+line can fail, not how often. A subagent can't ask the user, so they don't show
+whether a main session would stop to ask. The other changes in 21.3.0 come from
+reading the text.
 
 ## Open decisions
 

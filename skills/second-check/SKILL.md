@@ -16,8 +16,6 @@ description: "Rules for a second agent's check of a finished change: the offer, 
   one business domain. Use four agents at most.
 - **The user's answer, not your judgment.** Don't start a check before the user
   says yes. Don't leave the question out because the change looks safe.
-- **Only the agent that reports to the user asks.** An agent that another agent
-  started doesn't ask.
 
 ## The brief
 

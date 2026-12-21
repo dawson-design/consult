@@ -9,12 +9,12 @@ In an existing API, keep its response and error format.
 
 ## Contract
 
-- **Every response in the spec.** Before writing the handler, list them all in
-  the OpenAPI spec, errors included. Where the framework generates the spec from
-  code, list them in its types and annotations.
+- **Every response in the contract.** Before writing the handler, list them all,
+  errors included. Use the OpenAPI spec if the project has one or the API is new.
+  If the framework generates the spec, or an existing API has none, use types.
 - **Plain JSON for data, Problem Details (RFC 9457) for errors.** Report all
   input errors together, and name each field.
-- **A correlation ID in every error.** Log the same ID with the failure.
+- **A request ID in every error.** Log the same ID with the failure.
 - **A new version only when asked.** If the user asks for backward
   compatibility, add one and mark the old one with `Deprecation` and `Sunset`
   headers.

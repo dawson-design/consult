@@ -33,7 +33,7 @@ description: "Choices for schemas, constraints, indexes, and migrations. Use whe
 
 Use these when the table is large and the application reads or writes it during the
 migration. Migrate a small table in one step. If the project doesn't show how large
-the table is, ask the user.
+the table is, treat it as large.
 
 - **Indexes without blocking writes.** Use the database's online option for
   building them.
