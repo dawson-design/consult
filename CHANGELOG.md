@@ -6,6 +6,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [21.3.1] (2026-12-22)
+
+The core grows from 811 to 837 words.
+
+### Changed
+
+- "Literal verbs" is now "Literal verbs and concrete nouns". It says to write what
+  the code or a person does, and to keep exact technical terms. Before, it gave
+  one example and no rule.
+- `docs/spec.md` has the results of 34 runs that tested 21.3.0. None showed a
+  fault in its wording.
+
 ## [21.3.0] (2026-12-21)
 
 Wording changes for Opus 5.6 and Sonnet 5.6, after a review of every line and 34
