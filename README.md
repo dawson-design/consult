@@ -11,11 +11,11 @@ checkpoints, stops for approval, a check for each requirement, and a closing
 report. In version 20's eval, the design choices changed the code. The steps
 didn't make more tasks pass: 10 of 10 passed without Consult and 9 of 10 with
 it, and Consult used 2.06 times the output tokens. Version 21 keeps the
-choices: 4,958 words, down from 12,336. No eval has run on version 21.
+choices: 4,984 words, down from 12,336. No eval has run on version 21.
 
 ## What loads
 
-- **The core** (`core.md`, 811 words) loads at the start of every session, and
+- **The core** (`core.md`, 837 words) loads at the start of every session, and
   for each subagent except Explore. It has design choices, limits for
   functions, rules for changes, and two rules for writing. It also names the
   topics to load a skill for.

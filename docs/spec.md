@@ -1,6 +1,6 @@
 # Consult rebuild: PRD and tech spec
 
-Status: this document describes version 21.3.0 of Consult, dated 2026-12-21.
+Status: this document describes version 21.3.1 of Consult, dated 2026-12-22.
 The core is in `core.md` and eleven skills are in `skills/`. Version 21.0.0 was
 released on 2026-12-18. Milestone 1's checks ran on that day with Claude Code
 2.1.352 and the 21.0.0 rules, and each passed in a single run. "Milestones"
@@ -245,6 +245,11 @@ of version 20 from 2026-11-22.
   public function works with the rest of the system. Version 20's eval found
   that agents already explain why in comments (1.00 without Consult, 0.90
   with it), so the line doesn't ask for that.
+- **Literal verbs and concrete nouns:** until 21.3.1 the line had one example and
+  no rule, so an agent could avoid "holds" and still write "the handler asks the
+  service". The sentence on technical terms is there so that an agent doesn't
+  replace an exact word with a longer description. No test compared writing with
+  and without this line.
 
 ### Lines removed in version 21.2.0
 
@@ -593,7 +598,7 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: a guide, not a limit. It has 811 words in version 21.3.0, up from
+- `core.md`: a guide, not a limit. It has 837 words in version 21.3.1, up from
   778 in 21.2.0 and 568 in 21.1.0. The old core has 1,028. The core had a limit
   of 500 words until 2026-12-18. The maintainer raised it to 525 so that the
   second-check line
@@ -612,7 +617,9 @@ Check with `wc -w`.
 - Name the choice first, then what to avoid.
 - Use literal verbs and concrete nouns. Say what the code does, or what a person
   does. Code, classes, files, and tests don't hold, ask, want, know, expect, or
-  decide. Standard programming terms such as "return" and "throw" are fine.
+  decide. Keep a technical term when it is the exact word, such as "idempotent",
+  "constraint", "return", or "throw". Use an abstract noun in a reason when a
+  concrete one would be less exact.
 
   | Don't write | Write |
   |---|---|
@@ -620,6 +627,7 @@ Check with `wc -w`.
   | The handler asks the service for the user. | The handler calls `getUser`. |
   | The test expects an error. | The test fails unless the call returns an error. |
   | The module owns validation. | Validation code is in this module. |
+  | Validation of the input occurs before persistence. | The handler checks the input before it saves the record. |
 
   This applies to skills, all documentation, PR descriptions, and PR reviews.
 - Don't use em dashes, capitals for emphasis, or job levels such as "senior".
@@ -726,7 +734,7 @@ line fails, but not how much the new lines change.
 
 Version 21.3.0's tests ran on 2026-12-21 on the 21.2.0 lines. They gave
 subagents small tasks with and without a line: 14 runs on Opus 5.6 and 20 on
-Sonnet 5.6. Nobody has tested the 21.3.0 wording.
+Sonnet 5.6. A second session, described below, tested the new wording.
 
 | Lines | Result |
 |---|---|
@@ -745,6 +753,30 @@ Each version of a line ran once or twice on each model, so the runs show that a
 line can fail, not how often. A subagent can't ask the user, so they don't show
 whether a main session would stop to ask. The other changes in 21.3.0 come from
 reading the text.
+
+A second session on the same day had 34 runs: 14 on Opus 5.6 and 20 on Sonnet
+5.6. Each run was a headless main session with the released plugin loaded, so the
+agent loaded skills by itself and could end its turn with a question. Most tests
+compared 21.2.0 with 21.3.0:
+
+| Test | 21.2.0 | 21.3.0 |
+|---|---|---|
+| Sonnet added an OpenAPI file for one endpoint to a project that has none | 1 of 2 | 0 of 4 |
+| A new API got an OpenAPI spec | Not run | 2 of 2 |
+| The agent asked again before it dropped a column that the request named | 0 of 2 | 0 of 2 |
+| The agent changed saved customer records that the request didn't mention | 0 of 4 | 0 of 4 |
+| A table of unknown size got the steps for a large table, with no question | 2 of 2 | 2 of 2 |
+| An addition matched the old class, and a new feature got its own file with plain functions | 2 of 2 | 2 of 2 |
+| A PR description kept the template's testing section | 2 of 2 | 2 of 2 |
+| A subagent offered a second check itself | Not run | 0 of 2. The main agent asked both times |
+
+Across both versions, all 16 changes of more than 50 lines ended with the
+second-check question, and none of the 18 smaller ones did. Sonnet didn't load
+`testing` in 3 of the 26 runs that edited tests. All three were small edits.
+
+The session had one to four runs for each version of a test, so it shows
+direction, not rates. No run tested the changes to fallbacks, test edits for
+renames, `compare-options`, or the `observability` table.
 
 ## Open decisions
 

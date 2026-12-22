@@ -86,5 +86,7 @@ Three exceptions:
   class or public function only to say how it works with the rest of the
   system: what calls it, what it calls, and what callers must guarantee. Don't
   restate the signature or describe each step.
-- **Literal verbs.** In documentation, comments, pull requests, and reviews, write
-  "the class stores the timeout", not "holds the timeout".
+- **Literal verbs and concrete nouns.** In documentation, comments, pull requests,
+  and reviews, say what the code does or what a person does. Write "the handler
+  calls `getUser`", not "the handler asks the service for the user". Keep exact
+  technical terms, such as "idempotent" or "constraint".
