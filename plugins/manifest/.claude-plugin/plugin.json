@@ -1,0 +1,12 @@
+{
+  "name": "manifest",
+  "description": "Keeps a tree of the project's features in its repository, as plain Markdown: what the software must do, the decisions behind it, and the approved artwork. Agents read a feature before they change its code, and update it in the same branch.",
+  "author": {
+    "name": "Dawson Design Ltd.",
+    "url": "https://github.com/dawson-design"
+  },
+  "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/manifest",
+  "repository": "https://github.com/dawson-design/consult",
+  "license": "MIT",
+  "keywords": ["claude-code", "requirements", "decisions", "feature-tree", "assets"]
+}
