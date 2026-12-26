@@ -476,6 +476,8 @@ site/                             the website
 .github/workflows/pages.yml       publishes site/ when it changes on main
 README.md, CHANGELOG.md           for people who install or update the plugin
 plugins/orchestrator/             a second plugin; see "The orchestrator plugin"
+plugins/manifest/                 a third plugin; see "The Manifest plugin"
+plugins/all/                      installs the other three; see "Installing all three"
 ```
 
 The repository root is the plugin. No file is generated from another, so an
@@ -504,9 +506,48 @@ sessions as workers and checks their work.
 
 It tells an agent how to work, which Consult doesn't do, so it is a separate
 plugin and not a skill. "Product", "Rules", and "Size limits" cover Consult only.
-"Wording" covers both. An installed copy of Consult contains the orchestrator's
-files, but Claude Code doesn't load them from there. Its README describes its
-files and how to test them.
+"Wording" covers both. An installed copy of Consult contains the files of the
+other plugins, but Claude Code doesn't load them from there. The orchestrator's
+README describes its files and how to test them.
+
+When a project has a feature tree, the orchestrator uses it as the record of
+requirements, decisions, and artwork, and its board has only live work. Without
+one, it works as before. It doesn't need the Manifest plugin for this, because
+the tree is plain Markdown.
+
+### The Manifest plugin
+
+On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
+tree of the project's features in the project's repository: requirements,
+decisions, and artwork. The maintainer's reason was a game project with about 140
+decisions and many mocks, where agents used artwork that had been replaced,
+decisions were lost in chat, and each session needed the same explanation.
+
+- **Its own plugin.** It tells an agent how to work, so it is outside Consult's
+  scope. "Wording" covers it, and its skills have Consult's limit of 400 words
+  each.
+- **The file format of Manifest Docs.** The specs in the `manifestdocs` repository
+  define it, so a tree works with this plugin and with the `mfd` command. A tree
+  that the skills write must pass `mfd check --strict --offline`.
+- **No need for `mfd`.** The command has no release yet. The skills run it when it
+  is installed, and otherwise read and check the files themselves.
+- **The skills write files directly.** They don't use `mfd init` or `mfd decide`,
+  so there is one way to do each job.
+- **One hook.** It prints an outline of the tree at session start, and nothing in
+  a project with no tree.
+- **A tree only when the user asks for one.**
+
+### Installing all three
+
+On 2026-12-26 the maintainer also chose that people can install the plugins one
+at a time or together, and that none of them may need another. The `all` plugin
+has only a `plugin.json`, whose `dependencies` name the other three. A test on
+that day with Claude Code 2.1.358 installed and enabled all three with
+`/plugin install all@consult`. Uninstalling `all` leaves them until
+`claude plugin prune`.
+
+The `plugin.json` files in `plugins/` have no `version`, for the reason in
+"Layout".
 
 ### Loading the core
 
@@ -649,8 +690,9 @@ Check with `wc -w`.
 
 ### Checks
 
-`claude plugin validate .` is the only check, run by hand before a release. It
-passes with these warnings:
+For Consult, `claude plugin validate .` is the only check, run by hand before a
+release. The orchestrator and Manifest each also have a `scripts/test.sh`, run by
+hand after a change to their scripts. The validator passes with these warnings:
 
 - `plugin.json` has no `version`. The maintainer left it out; see "Layout".
 - The icon is missing. Loading doesn't depend on it.

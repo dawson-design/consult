@@ -15,6 +15,10 @@ limits, the wording rules, and the milestones. The core is in `core.md`.
 - Follow "Wording" in `docs/spec.md` for skills, documentation, PR
   descriptions, and PR reviews.
 - Record a changed decision in `docs/spec.md` in the same change.
-- `plugins/orchestrator/` is a separate plugin with its own README. Consult's
-  scope and size limits don't cover it. "Wording" does. After a change to its
-  scripts, run `plugins/orchestrator/scripts/test.sh`.
+- `plugins/orchestrator/`, `plugins/manifest/`, and `plugins/all/` are separate
+  plugins, each with its own README. Consult's scope and size limits don't cover
+  them. "Wording" does. No plugin may need another one, except `all`, which only
+  installs the other three.
+- After a change to the scripts of the orchestrator or Manifest, run that
+  plugin's `scripts/test.sh`. Manifest's skills have at most 400 words each, and
+  its files keep the format that `mfd check` accepts.

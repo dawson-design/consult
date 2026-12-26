@@ -14,6 +14,13 @@ Consult's core and skills don't change.
   for Claude Code that splits work between background sessions, checks what they
   return, and joins it on one branch. Install it separately with
   `/plugin install orchestrator@consult`.
+- A third plugin, `manifest`, in `plugins/manifest/`. It keeps a tree of the
+  project's features in its repository: requirements, decisions, and artwork. It
+  has four skills and one hook, and works on plain Markdown. Install it with
+  `/plugin install manifest@consult`.
+- `/plugin install all@consult` installs Consult, the orchestrator, and Manifest.
+- The orchestrator uses a project's feature tree when there is one. Its README
+  says which plugins the workers load.
 
 ## [21.3.1] (2026-12-22)
 

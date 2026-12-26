@@ -96,15 +96,34 @@ claude --plugin-dir .             # start a session on the working tree
 [`docs/spec.md`](docs/spec.md) has the reason for each choice, the limits, and
 the wording rules. `site/` is the website.
 
-## The orchestrator plugin
+## Two more plugins
 
-This repository also has a second plugin,
-[`orchestrator`](plugins/orchestrator/README.md): a lead agent that runs other
-Claude Code sessions as workers and checks their work. Installing Consult
-doesn't turn it on. To install it:
+This repository has two more plugins for Claude Code. Each of the three works
+alone, and installing Consult doesn't install the others.
+
+| Plugin | What it is for |
+|---|---|
+| `consult` | Which design to pick for the code |
+| [`orchestrator`](plugins/orchestrator/README.md) | A lead agent that agrees features with you, runs other Claude Code sessions as workers, and checks their work |
+| [`manifest`](plugins/manifest/README.md) | A tree of the project's features in its repository: requirements, decisions, and approved artwork |
+
+Together, on one project: you agree a feature with the orchestrator, and it reads
+that feature's requirements and decisions from the tree. Its workers update the
+tree, then write the code with Consult's design choices. The orchestrator compares
+the result with the requirements, and shows you the decisions that the workers
+proposed.
+
+Install all three:
+
+```
+/plugin install all@consult
+```
+
+Or install one:
 
 ```
 /plugin install orchestrator@consult
+/plugin install manifest@consult
 ```
 
 ## License

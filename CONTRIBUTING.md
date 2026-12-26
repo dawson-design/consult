@@ -1,7 +1,8 @@
 # Contributing
 
 Consult is a set of text files: `core.md`, eleven `SKILL.md` files, and the
-website in `site/`. Nothing is built or generated.
+website in `site/`. Nothing is built or generated. The other plugins are in
+`plugins/`, each with its own README.
 
 ## Rules
 
@@ -16,6 +17,14 @@ Before you open a pull request:
 ```sh
 wc -w core.md skills/*/SKILL.md   # a skill: 400 words at most
 claude plugin validate .
+```
+
+For a change in `plugins/`, also run these for the plugin that you changed:
+
+```sh
+wc -w plugins/manifest/skills/*/SKILL.md   # 400 words at most
+claude plugin validate plugins/<name>
+plugins/<name>/scripts/test.sh             # orchestrator and manifest
 ```
 
 ## The site
