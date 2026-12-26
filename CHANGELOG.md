@@ -6,6 +6,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+Consult's core and skills don't change.
+
+### Added
+
+- A second plugin, `orchestrator`, in `plugins/orchestrator/`. It is a lead agent
+  for Claude Code that splits work between background sessions, checks what they
+  return, and joins it on one branch. Install it separately with
+  `/plugin install orchestrator@consult`.
+
 ## [21.3.1] (2026-12-22)
 
 The core grows from 811 to 837 words.

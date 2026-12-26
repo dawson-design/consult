@@ -17,6 +17,16 @@
       "homepage": "https://dawson-design.github.io/consult/",
       "license": "MIT",
       "source": "./"
+    },
+    {
+      "name": "orchestrator",
+      "description": "A lead agent for Claude Code. You agree features and decisions with it. It splits the work, runs background workers, checks what they return, and gives you one combined branch. Works in Rex, Herdr, Tern, and tmux.",
+      "author": {
+        "name": "Dawson Design Ltd."
+      },
+      "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/orchestrator",
+      "license": "MIT",
+      "source": "./plugins/orchestrator"
     }
   ]
 }
