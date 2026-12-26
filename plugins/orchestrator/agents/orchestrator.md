@@ -106,7 +106,8 @@ Leave out secrets. The brief is saved to disk.
 - `claude agents --json --all` gives each worker's `state` and `waitingFor`.
   `claude logs` prints raw screen output, so ask the worker instead.
 - **A worker waits on a permission prompt:** make sure it has a tab, then tell
-  the user the tab's name and what the prompt asks for. Bring the tab forward
+  the user at once the tab's name and what the prompt asks for. Claude Code can
+  decline a prompt that nobody answers in a few minutes. Bring the tab forward
   with `pane.sh focus <pane id>` only when the user asks, because a key they are
   typing could answer the prompt. Never answer it yourself, and never do a
   denied step yourself or through another worker.

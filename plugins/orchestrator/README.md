@@ -54,7 +54,8 @@ When one runs inside another, the inner one gets the tabs. In any other
 terminal, the orchestrator gives you the `claude attach` command.
 
 When a worker stops at a permission prompt, the orchestrator tells you which
-tab has it. It never answers the prompt.
+tab has it. It never answers the prompt. Claude Code can decline a prompt that
+nobody answers within a few minutes. The worker then reports what it couldn't do.
 
 ### Add a multiplexer
 
