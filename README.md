@@ -96,6 +96,17 @@ claude --plugin-dir .             # start a session on the working tree
 [`docs/spec.md`](docs/spec.md) has the reason for each choice, the limits, and
 the wording rules. `site/` is the website.
 
+## The orchestrator plugin
+
+This repository also has a second plugin,
+[`orchestrator`](plugins/orchestrator/README.md): a lead agent that runs other
+Claude Code sessions as workers and checks their work. Installing Consult
+doesn't turn it on. To install it:
+
+```
+/plugin install orchestrator@consult
+```
+
 ## License
 
 MIT

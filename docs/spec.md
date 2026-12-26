@@ -475,6 +475,7 @@ CLAUDE.md                         instructions for working in this repository
 site/                             the website
 .github/workflows/pages.yml       publishes site/ when it changes on main
 README.md, CHANGELOG.md           for people who install or update the plugin
+plugins/orchestrator/             a second plugin; see "The orchestrator plugin"
 ```
 
 The repository root is the plugin. No file is generated from another, so an
@@ -494,6 +495,18 @@ commit hash, so each commit is a new version. An installed copy gets it from
 marketplaces. A `version` string would keep installed copies on their cached
 files until someone changed it. The release numbers are in `CHANGELOG.md` and
 the git tags.
+
+### The orchestrator plugin
+
+On 2026-12-26 the maintainer chose to add a second plugin to this repository
+and its marketplace. `orchestrator` is a lead agent that runs other Claude Code
+sessions as workers and checks their work.
+
+It tells an agent how to work, which Consult doesn't do, so it is a separate
+plugin and not a skill. "Product", "Rules", and "Size limits" cover Consult only.
+"Wording" covers both. An installed copy of Consult contains the orchestrator's
+files, but Claude Code doesn't load them from there. Its README describes its
+files and how to test them.
 
 ### Loading the core
 
