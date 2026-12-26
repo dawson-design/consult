@@ -5,7 +5,7 @@ driver_open() {
     local pane
     pane=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --label "$1" --cwd "$2" --no-focus |
         jq -er '.result.root_pane.pane_id')
-    herdr pane run "$pane" "claude attach $3" >/dev/null
+    herdr pane run "$pane" "claude attach $3" >/dev/null || { driver_close "$pane"; return 1; }
     echo "$pane"
 }
 

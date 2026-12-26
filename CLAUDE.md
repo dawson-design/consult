@@ -17,4 +17,4 @@ limits, the wording rules, and the milestones. The core is in `core.md`.
 - Record a changed decision in `docs/spec.md` in the same change.
 - `plugins/orchestrator/` is a separate plugin with its own README. Consult's
   scope and size limits don't cover it. "Wording" does. After a change to its
-  scripts, run `plugins/orchestrator/scripts/pane-test.sh`.
+  scripts, run `plugins/orchestrator/scripts/test.sh`.

@@ -34,6 +34,9 @@ Then describe a feature. Run `claude` in the project once before the first
 use and accept the trust question. A background worker can't start in a folder
 that isn't trusted.
 
+Workers run in auto mode, whichever permission mode you started the orchestrator
+in. To use another mode, tell the orchestrator.
+
 Workers use the same model and effort as the orchestrator, and each is a full
 session, so several at once use your plan's limits faster.
 
@@ -69,7 +72,7 @@ Write `scripts/drivers/<name>.sh` with four functions, and add the name to
 | `driver_focus PANE_ID` | Brings the pane's tab to the front |
 | `driver_close PANE_ID` | Closes the pane |
 
-Add a case to `scripts/pane-test.sh`, which uses stub commands, then try it in
+Add a case to `scripts/test.sh`, which uses stub commands, then try it in
 the real multiplexer.
 
 ## Files
@@ -81,4 +84,4 @@ the real multiplexer.
 | `scripts/board.sh` | Finds the board: one Markdown file per repository in `~/.local/state/orchestrator/`, with the goal, decisions, and workers |
 | `scripts/pane.sh`, `scripts/drivers/` | Open, focus, and close worker tabs |
 | `scripts/watch.sh` | Waits until a worker changes state, such as stopping at a permission prompt |
-| `scripts/pane-test.sh` | Tests `pane.sh`. Run it by hand |
+| `scripts/test.sh` | Tests the scripts with stub commands. Run it by hand |

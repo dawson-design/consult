@@ -47,7 +47,10 @@ all you have after compaction. Change it whenever one of these changes:
 - **Next step**
 
 If the board lists workers when you start, find out where each one is before
-you do anything else. Clear the board when the work is finished.
+you do anything else. Keep the board under 9,000 characters: replace old
+entries, and leave out history. When the work is finished, clear everything
+except the feature branch and its worktree. Remove those entries once the user
+has taken the work and you have cleaned up.
 
 ## Split the work
 
@@ -66,9 +69,10 @@ you do anything else. Clear the board when the work is finished.
    on a goal starts from the same commit.
 2. Create the worktree in the folder that the project's instructions name:
    `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
-3. In that worktree, run
-   `claude --bg -n <name> --model <model> --effort <effort> --permission-mode auto "<brief>"`.
-   Give the worker your own model ID and effort (`$CLAUDE_EFFORT`). Never choose
+3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
+   shell doesn't run or expand anything in it. Then, in that worktree, run
+   `claude --bg -n <name> --model <model> --effort <effort> --permission-mode auto "$(cat <brief file>)"`.
+   Use another permission mode if the user asks for one. Give the worker your own model ID and effort (`$CLAUDE_EFFORT`). Never choose
    a smaller one to save tokens. If the command says the folder isn't trusted, ask the user to
    run `claude` in the repository once.
 4. Send the worker a message with SendMessage and `notify_when_idle`: "Reply to
@@ -76,7 +80,8 @@ you do anything else. Clear the board when the work is finished.
    message to have an address to reply to.
 5. Show it: `"${CLAUDE_PLUGIN_ROOT}/scripts/pane.sh" open <name> <worktree> <id>`
    opens a background tab and prints its pane id. Exit code 3 means that there
-   is no supported multiplexer. The worker runs either way.
+   is no supported multiplexer. After any failure the worker still runs, and
+   `claude attach <id>` shows it.
 
 A worker knows only its brief and the repository. Write into the brief:
 
@@ -101,7 +106,9 @@ Leave out secrets. The brief is saved to disk.
   `"${CLAUDE_PLUGIN_ROOT}/scripts/watch.sh" <id>=<state> ...` with Bash's
   `run_in_background`, listing every worker that is working or blocked with the
   state it has now. It exits at the first change and starts your next turn. Act
-  on the change, then start it again with the new states. Run one at a time.
+  on the change, then start it again with the new states. It sees only the
+  workers you listed, so when you start a worker or send one more work, stop the
+  watcher with TaskStop and start it with the full list. Run one at a time.
 - Don't poll in any other way. End your turn when there is nothing to do.
 - `claude agents --json --all` gives each worker's `state` and `waitingFor`.
   `claude logs` prints raw screen output, so ask the worker instead.
@@ -132,7 +139,11 @@ Nothing is done until all of this is true.
    better brief, or take the missing decision to the user.
 4. **The branches are joined** on one feature branch in its own worktree, in
    the planned order. Run the project's full checks there. Branches that pass
-   alone can fail together. A worker fixes what breaks.
+   alone can fail together. A fault in one worker's part goes back to that
+   worker, and you merge its branch again. For a conflict, or a fault that
+   appears only in the joined code, start one worker in the feature branch's
+   worktree. Its brief says to commit to that branch, and to finish the merge if
+   one is open.
 5. **A fresh reviewer read the combined change.** Start one with the Agent
    tool on your own model. Give it the user's request in their words, the
    command that prints the diff, and the project's instructions. Leave out
@@ -155,5 +166,5 @@ Then clean up what you started, and nothing else: close its tabs, run
 `claude rm <id>`, remove its worktrees with `git worktree remove`, and delete
 branches that are merged into the feature branch. Keep the feature branch and
 its worktree until the user has taken the work. If a command refuses because
-work isn't saved, stop and tell the user. Never use a force option, `rm -rf`, or a
-history rewrite without asking.
+work isn't saved, stop and tell the user. Never use a force option or `rm -rf`,
+and never rewrite history.

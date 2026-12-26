@@ -9,7 +9,9 @@
 # worker that is no longer listed prints as "gone".
 set -euo pipefail
 
-seconds=${WATCH_SECONDS:-5}
+# A short wait, because a worker can go from one prompt through working to the
+# next prompt, and both prompts read as blocked.
+seconds=${WATCH_SECONDS:-2}
 
 [ $# -gt 0 ] || { echo "usage: watch.sh WORKER_ID=STATE..." >&2; exit 2; }
 for pair in "$@"; do
