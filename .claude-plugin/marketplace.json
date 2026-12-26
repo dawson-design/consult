@@ -27,6 +27,26 @@
       "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/orchestrator",
       "license": "MIT",
       "source": "./plugins/orchestrator"
+    },
+    {
+      "name": "manifest",
+      "description": "Keeps a tree of the project's features in its repository, as plain Markdown: what the software must do, the decisions behind it, and the approved artwork. Agents read a feature before they change its code, and update it in the same branch.",
+      "author": {
+        "name": "Dawson Design Ltd."
+      },
+      "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/manifest",
+      "license": "MIT",
+      "source": "./plugins/manifest"
+    },
+    {
+      "name": "all",
+      "description": "Installs Consult, Orchestrator, and Manifest together. It has no skills, agents, or hooks of its own.",
+      "author": {
+        "name": "Dawson Design Ltd."
+      },
+      "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/all",
+      "license": "MIT",
+      "source": "./plugins/all"
     }
   ]
 }

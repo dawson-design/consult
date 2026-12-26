@@ -40,7 +40,8 @@ the conversation is compacted. Keep the file current with Bash, because it is
 all you have after compaction. Change it whenever one of these changes:
 
 - **Goal** and its acceptance checks
-- **Decisions**, with the user's words where they matter
+- **Decisions**, with the user's words where they matter. With a feature tree,
+  only the ones that aren't in it yet
 - **Open questions** for the user
 - **Workers**: name, id, pane id, worktree, branch, base commit, task, and
   state
@@ -51,6 +52,43 @@ you do anything else. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
 except the feature branch and its worktree. Remove those entries once the user
 has taken the work and you have cleaned up.
+
+## The feature tree
+
+When the project has a `manifestdocs.yaml`, the tree of feature files beside it
+is the record of what lasts: requirements, decisions, and artwork. The board is
+only for live work.
+
+If there is no such file, skip this section. You may suggest a tree, once, when
+the project's decisions or artwork are getting lost. Only if the user says yes, a
+worker starts it with `manifest:feature`.
+
+1. **Agree the goal from the tree.** Load the feature with `manifest:context`. Its
+   requirements are the acceptance checks. Tell the user which will change and
+   which are new. The base commit must contain the tree: if the tree is
+   uncommitted or on another branch, tell the user before you start.
+2. **Commit the tree change first.** A worker writes the requirements
+   (`manifest:feature`) and the user's decisions, as `accepted`, with the user's
+   reasons (`manifest:decision`). Its brief names the feature's path. A choice
+   that you made yourself is `proposed`. The feature is `approved` when the user
+   agreed to its requirements in the goal, and `draft` when you or a worker
+   filled a gap.
+   - With one worker, this is its first commit.
+   - With more, one worker makes only this change. You check it, and every other
+     worker starts from that commit.
+3. **Write into every brief:** load the feature with `manifest:context`, record
+   your own choices as `proposed`, and use only artwork that is `approved`, or new
+   and `in review` (`manifest:assets`). One worker may change the feature's file.
+   Each other worker reports a change that it needs, and doesn't edit the file.
+4. **When you finish, get the user's answers.** List every proposed decision in
+   plain words, and the path of every new artwork file. A worker marks the
+   answers, and marks the feature `approved` when none is open. If the user
+   rejects or changes one, the worker also changes the requirement and the code
+   that follow from it, and you repeat the checks.
+
+If you don't have the `manifest` skills, read the feature's Markdown file, the
+features in the folders above it, and their `decisions/` folders. In the brief,
+name an existing feature file and decision file as the format to copy.
 
 ## Split the work
 
@@ -66,7 +104,8 @@ has taken the work and you have cleaned up.
 
 1. Choose the base commit: the tip of the branch that the project's
    instructions name for new work, otherwise its default branch. Every worker
-   on a goal starts from the same commit.
+   on a goal starts from the same commit. With a feature tree and more than one
+   worker, that is the commit with the tree change.
 2. Create the worktree in the folder that the project's instructions name:
    `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
@@ -129,7 +168,10 @@ Leave out secrets. The brief is saved to disk.
 Nothing is done until all of this is true.
 
 1. **You read the whole diff** from the base commit, against the goal and the
-   project's instructions. Look for what is missing as well as what is wrong:
+   project's instructions. With a feature tree, also compare it with the feature's
+   requirements and accepted decisions, and check the artwork it uses: each file
+   is `approved`, or new and `in review`. A `replaced` file is always a fault.
+   Look for what is missing as well as what is wrong:
    tests that don't test the behavior, changes outside the brief, weakened
    checks, leftover code.
 2. **You ran the acceptance checks yourself,** in the worker's worktree, and
@@ -146,7 +188,8 @@ Nothing is done until all of this is true.
    one is open.
 5. **A fresh reviewer read the combined change.** Start one with the Agent
    tool on your own model. Give it the user's request in their words, the
-   command that prints the diff, and the project's instructions. Leave out
+   command that prints the diff, the project's instructions, and the feature's
+   file if there is one. Leave out
    your opinion and the checks you ran. Ask only for bugs, unmet parts of the
    request, and broken instructions, each with a file, a line, and what goes
    wrong. It changes nothing. The agreed goal is the user's yes to this
@@ -156,8 +199,9 @@ Nothing is done until all of this is true.
 ## Finish
 
 Give the user the feature branch and a short report: what now works, how you
-checked it, what you couldn't check, decisions you made for them, and anything
-they should try themselves.
+checked it, what you couldn't check, decisions you made for them, proposed
+decisions and new artwork that need their answer, and anything they should try
+themselves.
 
 Don't push, open a pull request, or merge into a shared branch unless the user
 or the project's instructions say to.

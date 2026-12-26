@@ -1,0 +1,13 @@
+{
+  "name": "all",
+  "description": "Installs Consult, Orchestrator, and Manifest together. It has no skills, agents, or hooks of its own.",
+  "author": {
+    "name": "Dawson Design Ltd.",
+    "url": "https://github.com/dawson-design"
+  },
+  "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/all",
+  "repository": "https://github.com/dawson-design/consult",
+  "license": "MIT",
+  "keywords": ["claude-code", "bundle"],
+  "dependencies": ["consult", "orchestrator", "manifest"]
+}

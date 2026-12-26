@@ -19,8 +19,42 @@ Inside Claude Code:
 /plugin install orchestrator@consult
 ```
 
-It works without the Consult plugin. With both installed, the workers follow
-Consult's design choices.
+It works alone. Two other plugins in this marketplace add to it, and
+`/plugin install all@consult` installs all three:
+
+- **Consult:** the workers follow its design choices.
+- **[Manifest](../manifest/README.md):** in a project with a feature tree, the
+  orchestrator uses the feature's requirements as its acceptance checks. The
+  workers update the tree before the code. At the end you accept or reject the
+  decisions that they proposed and the artwork that they made. The board then has
+  only the work in progress.
+
+If a project has a feature tree and you don't have Manifest, the orchestrator
+reads the tree's Markdown files. If a project has no tree, it can suggest one, and
+a worker starts it only if you say yes. The tree must be committed on the branch
+that the work starts from.
+
+### Plugins in the workers' sessions
+
+Each worker is a new Claude Code session in a new git worktree. It loads your
+plugins and runs their hooks, so Consult's rules reach it. What you need to do
+depends on the scope that you installed the plugin in:
+
+| Scope | Do workers get the plugin? |
+|---|---|
+| `user`, the default | Yes |
+| `local` | Yes, in every worktree of the repository, with Claude Code 2.1.211 or later. A separate clone doesn't get it |
+| `project` | Only when `.claude/settings.json` is committed in the commit that the workers start from. Commit it first |
+
+For `project` scope, each person also does this once on their own machine:
+
+```sh
+claude plugin marketplace add dawson-design/consult
+claude plugin install <name>@consult --scope project
+```
+
+The table was tested on 2026-12-26 with Claude Code 2.1.358 and a plugin whose
+hook wrote a file. The sessions ran with `claude -p`, not `claude --bg`.
 
 ## Start
 
