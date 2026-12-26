@@ -64,7 +64,7 @@ cp -R "$work/docs/docs" "$work/docs/.claude/worktrees/copy/docs"
 tree "$work/docs/node_modules/pkg"
 check "ignores worktrees and node_modules" "$(features "$work/docs")" "$(expected docs/)"
 check "starts in a worktree: uses its own copy" \
-    "$(outline "$work/docs/.claude/worktrees/w" | grep -c "start at $work/docs/.claude/worktrees/w/")" 1
+    "$(outline "$work/docs/.claude/worktrees/w" | grep -c "in $work/docs/.claude/worktrees/w/docs/. Paths start at $work/docs/.claude/worktrees/w/.")" 1
 
 tree "$work/plain/docs"; mkdir -p "$work/plain/.claude/worktrees" "$work/plain/src"
 cp -R "$work/plain/docs" "$work/plain/.claude/worktrees/docs"
@@ -104,23 +104,23 @@ check "a deleted feature: its child moves up" "$(features "$work/skip" | sed -n 
 repo "$work/two"; tree "$work/two/a"; tree "$work/two/b"
 check "two trees: prints both" "$(features "$work/two")" "$(expected a/; echo; expected b/)"
 
-mkdir -p "$work/space/.manifestdocs"; echo 'tree: "the docs" # shared' > "$work/space/.manifestdocs/config.yaml"
-tree "$work/space/the docs"; repo "$work/space/app"; mkdir "$work/space/app/src"
-check "pointer above the repository" "$(features "$work/space/app/src")" "$(expected '')"
-check "pointer: says where the paths start" "$(has "$(outline "$work/space/app")" "start at $work/space/the docs/")" yes
-tree "$work/space/app/spec"
-check "the repository's own tree comes before that pointer" "$(features "$work/space/app")" "$(expected spec/)"
 repo "$work/pointed"; tree "$work/pointed/design"; tree "$work/pointed/tests/sample"
 mkdir "$work/pointed/.manifestdocs"; echo 'tree: design' > "$work/pointed/.manifestdocs/config.yaml"
 check "pointer in the repository picks one of its trees" "$(features "$work/pointed")" "$(expected design/)"
-repo "$work/broken"; mkdir "$work/broken/.manifestdocs"; echo 'tree: gone' > "$work/broken/.manifestdocs/config.yaml"
-check "pointer to a missing tree: prints nothing" "$(outline "$work/broken")" ""
+echo 'tree: "the docs" # shared' > "$work/pointed/.manifestdocs/config.yaml"; tree "$work/pointed/the docs"
+check "pointer with quotes, a space, and a comment" "$(features "$work/pointed")" "$(expected 'the docs/')"
+echo 'tree: gone' > "$work/pointed/.manifestdocs/config.yaml"
+check "pointer to a missing tree: prints nothing" "$(outline "$work/pointed")" ""
+tree "$work/outside"; echo 'tree: ../outside' > "$work/pointed/.manifestdocs/config.yaml"
+check "pointer that leads outside the repository: prints nothing" "$(outline "$work/pointed")" ""
 
-repo "$work/main"; git -C "$work/main" commit -q --allow-empty -m x
-git -C "$work/main" worktree add -q "$work/main/.claude/worktrees/w" 2>/dev/null
-tree "$work/main/docs"; mkdir "$work/main/.manifestdocs"; echo 'tree: docs' > "$work/main/.manifestdocs/config.yaml"
-check "a worktree without a tree: ignores the pointer in the main checkout" \
-    "$(outline "$work/main/.claude/worktrees/w")" ""
+mkdir -p "$work/space/.manifestdocs"; echo 'tree: one/docs' > "$work/space/.manifestdocs/config.yaml"
+repo "$work/space/one"; tree "$work/space/one/docs"; repo "$work/space/two"
+check "pointer above the repository: prints nothing" "$(outline "$work/space/two")" ""
+rm -r "$work/space/.manifestdocs"
+check "no git: ignores the repositories inside" "$(outline "$work/space")" ""
+tree "$work/space/notes"
+check "no git: finds its own tree beside them" "$(features "$work/space")" "$(expected notes/)"
 
 repo "$work/large"; tree "$work/large/docs"
 for i in $(seq 10 34); do

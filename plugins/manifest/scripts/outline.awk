@@ -6,7 +6,7 @@
 BEGIN {
     FS = "\t"
     tree = ENVIRON["TREE"]; top = ENVIRON["TOP"]; limit = ENVIRON["LIMIT"] + 0
-    # Paths start at the repository, or at the tree when it is somewhere else.
+    # Paths start at the repository, or without git, at a tree above the session.
     base = tree; prefix = ""
     if (tree != top && index(tree, top "/") == 1) {
         base = top; prefix = substr(tree, length(top) + 2) "/"
@@ -25,7 +25,7 @@ BEGIN {
 }
 
 END {
-    print "Tree \"" name "\", with paths that start at " clean(base, 300) "/"
+    print "Tree \"" name "\" in " clean(tree, 200) "/. Paths start at " clean(base, 200) "/."
     if (!count) { print "It has no features yet."; exit }
     deepest = deepest_that_fits()
     for (i = 1; i <= count; i++) {
@@ -36,7 +36,7 @@ END {
         print lines[i]
     }
     if (printed < count)
-        print "This outline is cut: it shows " printed " of " count " features. To find the rest, search the Markdown files in " clean(tree, 300) " for lines that start with \"id: fd-\"."
+        print "This outline is cut: it shows " printed " of " count " features. To find the rest, search the tree's Markdown files for lines that start with \"id: fd-\"."
 }
 
 # Adds the feature in a file. Returns 0 when the file isn't a feature.

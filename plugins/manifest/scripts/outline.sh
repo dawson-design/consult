@@ -4,8 +4,8 @@
 # only each feature's title, ID, status, and path, on one short line.
 #
 # It looks for manifestdocs.yaml in this order: this folder and the ones above
-# it, the repository's pointer file (.manifestdocs/config.yaml), the rest of the
-# repository, and a pointer file above the repository.
+# it, the folder that the repository's pointer file (.manifestdocs/config.yaml)
+# names, and the rest of the repository. The context skill uses the same order.
 #
 # It always exits 0, so a problem here never stops a session.
 set -uo pipefail
@@ -27,12 +27,14 @@ git_files() {
         tr '\n\0' '?\n' | keep_own_files
 }
 
-# find_files DIR PATTERN [FIND_OPTION...]: the same, without git.
+# find_files DIR PATTERN [FIND_OPTION...]: the same, without git. It leaves out
+# the folders inside DIR that are repositories, because each is another project.
 find_files() {
     local dir=$1 pattern=$2
     shift 2
-    (cd "$dir" && find . "$@" \( -name .git -o -name node_modules -o -path '*/.claude/worktrees' \) -prune \
-        -o -type f -name "$pattern" -print 2>/dev/null) | sed 's|^\./||'
+    (cd "$dir" && find . "$@" \( -name node_modules -o -path '*/.claude/worktrees' \) -prune \
+        -o -name .git -print -prune -o -type f -name "$pattern" -print 2>/dev/null) |
+        sed 's|^\./||' | awk -f "$scripts/own-files.awk"
 }
 
 # Trees below DIR, one folder a line.
@@ -56,13 +58,15 @@ nearest_with() {
     done
 }
 
-# Prints the tree that the pointer file in folder $1 names.
+# Prints the tree that the pointer file in folder $1 names, when it is inside
+# the repository $2.
 pointed_tree() {
     local tree
     tree=$(sed -n -e 's/[[:space:]]*$//' -e 's/^tree:[[:space:]]*//p' "$1/.manifestdocs/config.yaml" |
         head -n 1 | sed -e 's/[[:space:]]#.*$//' -e "s/^[\"']\(.*\)[\"']\$/\1/")
     [ -n "$tree" ] || return 1
     tree=$(CDPATH='' cd -- "$1" && CDPATH='' cd -- "$tree" 2>/dev/null && pwd -P) || return 1
+    case "$tree/" in "${2%/}"/*) ;; *) return 1 ;; esac
     [ -f "$tree/manifestdocs.yaml" ] && echo "$tree"
 }
 
@@ -70,15 +74,10 @@ find_trees() {
     local here=$1 top=$2 found
     nearest_with "$here" "$top" manifestdocs.yaml && return
     if found=$(nearest_with "$here" "$top" .manifestdocs/config.yaml); then
-        pointed_tree "$found" && return
+        pointed_tree "$found" "$top"
+        return
     fi
-    found=$(trees_below "$top")
-    if [ -n "$found" ]; then echo "$found"; return; fi
-    # A pointer above this repository can be in a folder that contains several
-    # repositories. One in another checkout, such as the checkout that a worktree
-    # is in, isn't for this one.
-    found=$(nearest_with "$(dirname "$top")" / .manifestdocs/config.yaml) || return
-    if [ ! -e "$found/.git" ]; then pointed_tree "$found"; fi
+    trees_below "$top"
 }
 
 # print_outline TREE TOP LIMIT: LIMIT is the most bytes for the feature lines.
@@ -109,7 +108,7 @@ main() {
     fi
     echo "$trees" | head -n "$max_trees" | while IFS= read -r tree; do
         echo
-        print_outline "$tree" "$top" $((output_limit / count - 500))
+        print_outline "$tree" "$top" $((output_limit / count - 700))
     done
 }
 
