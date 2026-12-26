@@ -20,6 +20,7 @@ print_board() {
     agent=$(jq -r '.agent_type // ""')
     [ "$agent" = "orchestrator:orchestrator" ] || return 0
     path=$(board_path)
+    mkdir -p "$(dirname "$path")"
     echo "Board file: $path"
     if [ -s "$path" ]; then cat "$path"; else echo "The board is empty. No work is in progress."; fi
 }
