@@ -529,19 +529,27 @@ decisions were lost in chat, and each session needed the same explanation.
 - **The file format of Manifest Docs.** The specs in the `manifestdocs` repository
   define it, so a tree works with this plugin and with the `mfd` command. A tree
   that the skills write must pass `mfd check --strict --offline`.
-- **No need for `mfd`.** The command has no release yet. The skills run it when it
-  is installed, and otherwise read and check the files themselves.
+- **No need for `mfd`.** The command has no release yet. The skills run `mfd check`
+  when it is installed, and otherwise check the files themselves.
+- **One way to load a feature.** The `context` skill reads the files. It doesn't
+  run `mfd context`, which leaves out rejected decisions and prints one line for
+  each accepted one.
 - **The skills write files directly.** They don't use `mfd init` or `mfd decide`,
   so there is one way to do each job.
 - **One hook.** It prints an outline of the tree at session start, and nothing in
   a project with no tree.
-- **A tree only when the user asks for one.**
+- **A tree only when the user asks for one,** or says yes to the orchestrator's
+  suggestion. It goes in its own folder, `docs/features/` by default, because
+  `mfd check` reads every Markdown file in the tree's folder.
+- **A tree in the project's own repository.** Neither the hook nor the skills
+  support a tree in another one, because workers couldn't change the tree and the
+  code in one branch.
 
 ### Installing all three
 
 On 2026-12-26 the maintainer also chose that people can install the plugins one
 at a time or together, and that none of them may need another. The `all` plugin
-has only a `plugin.json`, whose `dependencies` name the other three. A test on
+has only a README and a `plugin.json`, whose `dependencies` name the other three. A test on
 that day with Claude Code 2.1.358 installed and enabled all three with
 `/plugin install all@consult`. Uninstalling `all` leaves them until
 `claude plugin prune`.
