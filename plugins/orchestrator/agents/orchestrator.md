@@ -40,7 +40,8 @@ the conversation is compacted. Keep the file current with Bash, because it is
 all you have after compaction. Change it whenever one of these changes:
 
 - **Goal** and its acceptance checks
-- **Decisions**, with the user's words where they matter
+- **Decisions**, with the user's words where they matter. With a feature tree,
+  only the ones that aren't in it yet
 - **Open questions** for the user
 - **Workers**: name, id, pane id, worktree, branch, base commit, task, and
   state
@@ -51,6 +52,30 @@ you do anything else. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
 except the feature branch and its worktree. Remove those entries once the user
 has taken the work and you have cleaned up.
+
+## The feature tree
+
+When the project has a `manifestdocs.yaml`, the tree of feature files beside it
+is the record of what lasts: requirements, decisions, and artwork. The board is
+only for live work. When there is no such file, skip this section and don't
+create one. You may suggest a tree, once, if the project's decisions or artwork
+are getting lost.
+
+- **Before you agree the goal,** load the feature with `manifest:context`. Use its
+  requirements as the acceptance checks. Tell the user which requirements will
+  change and which are new.
+- **A worker changes the tree.** Its brief names the feature's path, the
+  requirements to write or change before the code (`manifest:feature`), and the
+  user's decisions to record as `accepted`, with the user's reasons
+  (`manifest:decision`). Only one worker changes a given feature's file.
+- **Every worker's brief** says to load the feature first with
+  `manifest:context`, to record a choice that the worker made itself as
+  `proposed`, and to use only artwork marked `approved` (`manifest:assets`).
+- **When you finish,** list every proposed decision to the user in plain words.
+  Then have a worker mark each one with the user's answer.
+- **If you don't have the `manifest` skills,** read the feature's Markdown file, the
+  features in the folders above it, and their `decisions/` folders. In the brief,
+  name an existing feature file and decision file as the format to copy.
 
 ## Split the work
 
@@ -129,7 +154,9 @@ Leave out secrets. The brief is saved to disk.
 Nothing is done until all of this is true.
 
 1. **You read the whole diff** from the base commit, against the goal and the
-   project's instructions. Look for what is missing as well as what is wrong:
+   project's instructions. With a feature tree, also compare it with the feature's
+   requirements and accepted decisions, and check that the artwork it uses is
+   marked `approved`. Look for what is missing as well as what is wrong:
    tests that don't test the behavior, changes outside the brief, weakened
    checks, leftover code.
 2. **You ran the acceptance checks yourself,** in the worker's worktree, and
@@ -146,7 +173,8 @@ Nothing is done until all of this is true.
    one is open.
 5. **A fresh reviewer read the combined change.** Start one with the Agent
    tool on your own model. Give it the user's request in their words, the
-   command that prints the diff, and the project's instructions. Leave out
+   command that prints the diff, the project's instructions, and the feature's
+   file if there is one. Leave out
    your opinion and the checks you ran. Ask only for bugs, unmet parts of the
    request, and broken instructions, each with a file, a line, and what goes
    wrong. It changes nothing. The agreed goal is the user's yes to this
@@ -156,8 +184,8 @@ Nothing is done until all of this is true.
 ## Finish
 
 Give the user the feature branch and a short report: what now works, how you
-checked it, what you couldn't check, decisions you made for them, and anything
-they should try themselves.
+checked it, what you couldn't check, decisions you made for them, proposed
+decisions that need their answer, and anything they should try themselves.
 
 Don't push, open a pull request, or merge into a shared branch unless the user
 or the project's instructions say to.
