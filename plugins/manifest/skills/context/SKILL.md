@@ -24,9 +24,9 @@ description: "Loads a feature's requirements, decisions, linked docs, and approv
      `grep -E '^(title|status):' <feature folder>/decisions/*.md`, then read the
      accepted ones in full, and the reason in each rejected one
    - the docs that the feature links to
-4. **Open the approved files** that the feature links to, such as mocks. The
-   `index.md` in an `assets/` folder gives each file's status. Never copy, match,
-   or build on a file marked `replaced`.
+4. **Open the approved files** that the feature links to. The `index.md` in an
+   `assets/` folder gives each file's status and what it is the reference for.
+   Never copy, match, or build on a `replaced` file.
 
 Follow accepted decisions. A proposed one isn't agreed yet. Don't suggest a
 rejected one again without a new reason. If the task contradicts a requirement
