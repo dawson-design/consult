@@ -565,9 +565,10 @@ decisions were lost in chat, and each session needed the same explanation.
   what an approved file is the reference for. A lasting rule about the look is an
   accepted decision, with the user's reason. A look that the user rejects goes
   under **Rejected** in that decision, or in a `rejected` one when nothing replaces
-  it. A rejected new file is deleted after a commit, because the reason stops the
-  same idea from coming back, and an agent could copy the file. `mfd` checks only
-  the links in an `index.md`, so its columns are this plugin's own.
+  it. A new file that the user rejects or doesn't pick is deleted after a commit,
+  because the reason stops the same idea from coming back, and an agent could copy
+  the file. `mfd` checks only the links in an `index.md`, so its columns are this
+  plugin's own.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.

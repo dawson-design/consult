@@ -84,8 +84,8 @@ For artwork, the tree also records:
 | A look that you turned down, with nothing chosen instead | A rejected decision |
 | What a picture must show | A requirement |
 
-When you reject a new file, the agent commits it, then deletes it and its row. The
-decision keeps your reason.
+When you reject a new file, or pick another option, the agent commits it, then
+deletes it and its row. The decision keeps your reason.
 
 ## The hook
 
