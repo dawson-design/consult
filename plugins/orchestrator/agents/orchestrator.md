@@ -99,21 +99,22 @@ check sound or motion.
 1. **One before a set.** The user approves one, as the reference, before a worker
    makes the others. They also approve a reference for each recurring character or
    object before a set uses it.
-2. **Look at every image before the user does,** at the size people will
-   see, and enlarged to find and measure faults. Render an SVG or a page first.
+2. **Look at every image before the user does,** at the size people will see, and
+   enlarged to find and measure faults. Render an SVG or a page first.
    - **Style:** put it on a contact sheet, in a temporary folder, among approved
      files of the same kind. It mustn't stand out. Then crop the same kind of
-     thing from it and two or three of them, at the same scale. Clearly busier or
-     plainer is a fault.
+     thing from it and two or three of them, at the same scale. One thing
+     clearly busier, plainer, or rougher is a fault.
    - **Each character, object, or place:** compare its parts and markings with its
      reference, which wins over other approved files. Measure proportions in
      both, such as height in heads, along the body if a figure leans. More than
      about a tenth off is a fault, whatever the pose.
    - **What the brief says it shows:** a mismatch is a fault. Judge position by what
      overlaps what, and where feet and bases meet the ground.
-3. **Send back each such fault, and any other that people would notice at the size
-   they see.** A detail that varies between approved files, or that the brief
-   asks for, isn't one. Show the user the rest with its small differences, your
+3. **Send back each such fault, even if it is hard to notice, and any other that
+   people would notice at the size they see.** What the brief asks for isn't a
+   fault. Nor is a detail, such as a marking, that varies between approved files. A
+   proportion still is. Show the user the rest with its small differences, your
    doubts, and anything you had no approved file for.
 4. **Have a worker record the user's answer and reason, even if no work follows,**
    in the feature tree (`manifest:assets`). Without a tree, use the project's

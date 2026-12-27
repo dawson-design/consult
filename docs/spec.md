@@ -548,6 +548,15 @@ missed two faults and sent back two good pictures:
 - **Two good pictures, sent back for small details.** The text now separates a fault
   from a small difference. The agent lists small differences for the user.
 
+Two new agents then tried the second version on the same six pictures. They found
+all four faults, for the right reasons, and passed the picture that the user had
+approved. They sent back the sixth, because its fence was drawn more roughly than
+approved fences. The lead agent had passed that picture, and agreed with them after
+it looked again at an enlarged copy. Both agents asked whether a difference between
+approved files excuses a proportion, and whether a measured fault must also be easy
+to notice. The text now answers no to both, and says that one thing drawn
+differently is enough for a fault. That last change wasn't tried on pictures.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
