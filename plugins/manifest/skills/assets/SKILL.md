@@ -1,59 +1,61 @@
 ---
 name: assets
-description: "Files artwork, audio, video, mocks, diagrams, and other non-code files with the feature they belong to, and marks which are approved. Use in a project that has a manifestdocs.yaml before using, adding, generating, or replacing such a file."
+description: "Files artwork, audio, video, mocks, diagrams, and other non-code files with their feature, and marks which are approved. Use in a project that has a manifestdocs.yaml before using, adding, generating, or replacing such a file."
 ---
 
 # Artwork and other files
 
-## Before you use one
+## Use or make one
 
-Read its row in the `index.md` of the feature's `assets/` folder, or of one above
-it. Use only `approved` files as references. Never copy, match, or build on a
-replaced one. A file without a row isn't approved: tell the user. Code can use
-your own new file while it is `in review`.
+Read the `index.md` of the feature's `assets/` folder, and those above it. Never
+copy, match, or build on a file that isn't `approved`. A file without a row isn't
+approved: tell the user. If asked for a change, rework the `in review` file: it
+stays `in review`. Code can use it, but no other artwork may match it.
+
+Before you make one, open the reference for its style and for each character,
+object, or place in it.
 
 ## Where files go
 
-Put a file in its feature's `assets/` folder, or in the nearest common parent's
-if several features use it.
+Put a file in the `assets/` folder of its feature, or of the nearest parent of
+several.
 
-Leave a file that the project's build reads where the build needs it, and link
-it from the index. Don't move or delete existing files unless the user asks.
+If the build reads a file, link it without moving it. Don't move or delete
+existing files unless the user asks.
 
 For large binary files, suggest Git LFS. Don't set it up.
 
 ## The index
 
-Each `assets/` folder has an `index.md` with a row for every file:
+Each folder's `index.md` has a row for every file:
 
 ```markdown
-# Search assets
-
 | File | Shows | Status | From |
 |---|---|---|---|
-| [results-v2.png](results-v2.png) | Results page | approved | Prompt: "calm list, large photos" |
-| [results-v1.png](results-v1.png) | Results page | replaced by [results-v2.png](results-v2.png) | `scripts/mock.py` |
-| [app icon](../../../../public/icon.png) | App icon | in review | [icon.svg](icon.svg) |
+| [chef-v2.png](chef-v2.png) | Chef reference: front, side | approved | `chef-prompt.txt` |
+| [chef-v1.png](chef-v1.png) | Chef | replaced by [chef-v2.png](chef-v2.png) | `draw.py` |
 ```
 
-- **Status:** `approved` when a person approved it, `in review` before that, or
-  `replaced by` with a link to the new file.
-- **From:** the prompt, script, or source file that made it.
-- **Links:** relative paths to files that exist. Write a space as `%20`.
+- **Shows:** the content, and any style, character, or place it is the
+  reference for.
+- **Status:** `in review` until a person answers, then `approved`,
+  `rejected`, or `replaced by` with a link.
+- **From:** the prompt, script, or source file.
+- **Links:** relative paths, with `%20` for a space.
 
-In the feature's file, link the index and each approved file that code must
-match: "The page matches [the approved mock](assets/results-v2.png)."
+Options outside the repository need no row.
 
-## Replace a file
+In the feature's file, link the index and each approved file that code must match.
 
-Add the new file under a new name and keep the old one. When a person approves
-the new one:
+Add a replacement under a new name, and keep the old file.
 
-1. Change both rows in the index.
-2. Change every link in the features from the old file to the new one.
+## When a person answers
 
-When a person picks between options, record the pick and the reason with
-`manifest:decision`.
+- **Approved:** change its row, any replaced file's row, and every link to the
+  replaced file.
+- **Rejected or not picked:** set `rejected`, keep the file, and stop using it in
+  code.
+- **Set a rule, or turned down a look, for later work:** use `manifest:decision`.
 
 ## Check
 

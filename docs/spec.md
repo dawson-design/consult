@@ -515,6 +515,49 @@ requirements, decisions, and artwork, and its board has only live work. Without
 one, it works as before. It doesn't need the Manifest plugin for this, because
 the tree is plain Markdown.
 
+On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
+game with approved pictures and character model sheets, the user rejected three
+rounds of pictures: a whole set in the wrong style, then options that overdid the
+style and didn't match a character's model sheet, then a character with the wrong
+proportions. The lead agent had judged each picture on its own. These steps found
+the faults:
+
+- **One picture before a set.** The user approves it, and it becomes the reference
+  for the others.
+- **Comparison with approved files.** The lead agent looks at each picture on a
+  contact sheet of approved ones, compares each character part by part with its
+  reference, and measures proportions. It also compares the picture with what it
+  must show.
+- **A record of each answer,** even when no work follows. It goes in the feature
+  tree, or in the project's document for this when there is no tree. The board
+  isn't the record, because the orchestrator clears it when the work is finished.
+
+The steps also cover icons, mocks, and diagrams. For audio and video, the agent
+tells the user that it can't check sound or motion.
+
+The first version of the wording was tried on six real pictures, by two agents
+with three pictures each. The agents found both pictures in the wrong style. They
+missed two faults and sent back the other two pictures for small details:
+
+- **A character that was too tall.** The agent measured 3.2 heads against 2.8 and
+  called it a difference in pose. The text now gives a limit, about a tenth, that
+  applies whatever the pose.
+- **A character on the wrong side of a fence.** The agent wrote that the position
+  was correct. The text now says to judge position by what overlaps what, and
+  where feet meet the ground.
+- **Two pictures sent back for small details.** The user had approved one of them.
+  The second trial found a real fault in the other. The text now separates a fault
+  from a small difference. The agent lists small differences for the user.
+
+Two new agents then tried the second version on the same six pictures. They found
+all four faults, for the right reasons, and passed the picture that the user had
+approved. They sent back the sixth, because its fence was drawn more roughly than
+approved fences. The lead agent had passed that picture, and agreed with them after
+it looked again at an enlarged copy. Both agents asked whether a difference between
+approved files excuses a proportion, and whether a measured fault must also be easy
+to notice. The text now answers no to both, and says that one thing drawn
+differently is enough for a fault. That last change wasn't tried on pictures.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
@@ -541,6 +584,17 @@ decisions were lost in chat, and each session needed the same explanation.
 - **A tree only when the user asks for one,** or says yes to the orchestrator's
   suggestion. It goes in its own folder, `docs/features/` by default, because
   `mfd check` reads every Markdown file in the tree's folder.
+- **The record of how artwork looks.** Since 2026-12-27, the "Shows" column says what
+  an approved file is the reference for. A rule about the look, or a look that later
+  work must avoid, is a decision, even when it is a matter of taste. The decision is
+  `accepted`, with what the user turned down under **Rejected**, or `rejected` when
+  they chose nothing instead. A one-off fault, such as an extra finger, isn't a
+  decision.
+- **A `rejected` status for artwork.** A file that the user rejects or doesn't pick
+  stays, and code stops using it. The skill doesn't delete it: Manifest also works
+  in a user's own session, where a deletion needs a commit first that nobody asked
+  for. `mfd` checks only the links in an `index.md`, so its columns and statuses
+  are this plugin's own.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.

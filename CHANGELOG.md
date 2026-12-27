@@ -21,6 +21,12 @@ Consult's core and skills don't change.
 - `/plugin install all@consult` installs Consult, the orchestrator, and Manifest.
 - The orchestrator uses a project's feature tree when there is one. Its README
   says which plugins the workers load.
+- The orchestrator checks artwork before you see it. You approve one picture before
+  a worker makes the rest of a set, and it compares each picture with approved
+  artwork and with what it must show. It sends faults back, and tells you the small
+  differences.
+- Manifest records which approved file is the reference for a style, a character,
+  or a place, and which look later work must avoid. Artwork can be `rejected`.
 
 ## [21.3.1] (2026-12-22)
 
