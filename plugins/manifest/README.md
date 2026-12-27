@@ -75,6 +75,18 @@ Old decisions and replaced files stay in the tree, with one exception: removing 
 feature that nothing replaces deletes its folder, and the decisions and files in
 it. The agent asks you first, and git history keeps them.
 
+For artwork, the tree also records:
+
+| What | Where |
+|---|---|
+| Which approved file is the reference for a style, a character, or a place | The "Shows" column of the `index.md` in `assets/` |
+| A lasting rule about the look, with your reason | An accepted decision. The look that you turned down goes under "Rejected" in it |
+| A look that you turned down, with nothing chosen instead | A rejected decision |
+| What a picture must show | A requirement |
+
+When you reject a new file, the agent commits it, then deletes it and its row. The
+decision keeps your reason.
+
 ## The hook
 
 When a session starts, and after the conversation is cleared or compacted, a hook

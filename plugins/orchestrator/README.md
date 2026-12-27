@@ -9,6 +9,12 @@ diff, runs the checks itself, joins the branches, tests the result, and gets a
 fresh review. It doesn't push, open a pull request, or merge into a shared
 branch unless you or the project's instructions say to.
 
+For artwork, you approve one picture before a worker makes the rest of a set. The
+orchestrator looks at each image before you do, and compares it with approved
+artwork and with what it must show. It can't check sound or motion. When you
+reject one, a worker records your reason in the feature tree, or in a project
+document such as `docs/artwork.md`.
+
 ## Install
 
 You need Claude Code with background sessions (`claude --bg`), `git`, and `jq`.

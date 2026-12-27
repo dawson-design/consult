@@ -515,6 +515,26 @@ requirements, decisions, and artwork, and its board has only live work. Without
 one, it works as before. It doesn't need the Manifest plugin for this, because
 the tree is plain Markdown.
 
+On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
+game with approved pictures and character model sheets, the user rejected three
+rounds of pictures: a whole set in the wrong style, then options that overdid the
+style and didn't match a character's model sheet, then a character with the wrong
+proportions. The lead agent had judged each picture on its own. These steps found
+the faults:
+
+- **One picture before a set.** The user approves it, and it becomes the reference
+  for the others.
+- **Comparison with approved files.** The lead agent looks at each picture on a
+  contact sheet of approved ones, compares each character part by part with its
+  reference, and measures proportions. It also compares the picture with what it
+  must show.
+- **A record of each rejection.** It goes in the feature tree, or in the project's
+  document about its look when there is no tree. The board isn't the record,
+  because the orchestrator clears it when the work is finished.
+
+The steps also cover icons, mocks, and diagrams. For audio and video, the agent
+tells the user that it didn't check sound or motion.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
@@ -541,6 +561,13 @@ decisions were lost in chat, and each session needed the same explanation.
 - **A tree only when the user asks for one,** or says yes to the orchestrator's
   suggestion. It goes in its own folder, `docs/features/` by default, because
   `mfd check` reads every Markdown file in the tree's folder.
+- **No new file or status for artwork.** Since 2026-12-27, the "Shows" column says
+  what an approved file is the reference for. A lasting rule about the look is an
+  accepted decision, with the user's reason. A look that the user rejects goes
+  under **Rejected** in that decision, or in a `rejected` one when nothing replaces
+  it. A rejected new file is deleted after a commit, because the reason stops the
+  same idea from coming back, and an agent could copy the file. `mfd` checks only
+  the links in an `index.md`, so its columns are this plugin's own.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.
