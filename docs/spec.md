@@ -537,7 +537,7 @@ tells the user that it can't check sound or motion.
 
 The first version of the wording was tried on six real pictures, by two agents
 with three pictures each. The agents found both pictures in the wrong style. They
-missed two faults and sent back two good pictures:
+missed two faults and sent back the other two pictures for small details:
 
 - **A character that was too tall.** The agent measured 3.2 heads against 2.8 and
   called it a difference in pose. The text now gives a limit, about a tenth, that
@@ -545,7 +545,8 @@ missed two faults and sent back two good pictures:
 - **A character on the wrong side of a fence.** The agent wrote that the position
   was correct. The text now says to judge position by what overlaps what, and
   where feet meet the ground.
-- **Two good pictures, sent back for small details.** The text now separates a fault
+- **Two pictures sent back for small details.** The user had approved one of them.
+  The second trial found a real fault in the other. The text now separates a fault
   from a small difference. The agent lists small differences for the user.
 
 Two new agents then tried the second version on the same six pictures. They found
