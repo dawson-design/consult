@@ -96,7 +96,8 @@ For pictures, icons, mocks, and diagrams. For audio and video too, but tell the
 user that you didn't check sound or motion.
 
 1. **One before a set.** The user approves one before a worker makes the others. It
-   becomes their reference. A recurring character or object needs its own.
+   becomes their reference. The user also approves a reference for each recurring
+   character or object before a set uses it.
 2. **Look at every image yourself before the user does,** enlarged and at the size
    people will see. Render an SVG or a page first. Send it back if:
    - it stands out on a contact sheet, in a temporary folder, among approved files
