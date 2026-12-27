@@ -5,12 +5,13 @@ Each feature's folder has:
 
 - what the software must do, as requirements and scenarios
 - the decisions behind it, with the reasons and the rejected options
-- its artwork, mocks, and other files, each marked approved, in review, or
-  replaced
+- its artwork, mocks, and other files, each marked approved, in review,
+  rejected, or replaced
 
 Agents read a feature before they change its code, and update it in the same
 branch. A new session reads what you decided from the repository, so you don't
-explain it again. An agent can also see which artwork has been replaced.
+explain it again. An agent can also see which artwork has been replaced
+or rejected.
 
 ## Install
 
@@ -80,12 +81,9 @@ For artwork, the tree also records:
 | What | Where |
 |---|---|
 | Which approved file is the reference for a style, a character, or a place | The "Shows" column of the `index.md` in `assets/` |
-| A lasting rule about the look, with your reason | An accepted decision. The look that you turned down goes under "Rejected" in it |
-| A look that you turned down, with nothing chosen instead | A rejected decision |
-| What a picture must show | A requirement |
-
-When you reject a new file, or pick another option, the agent commits it, then
-deletes it and its row. The decision keeps your reason.
+| A rule about the look, with your reason | An accepted decision. What you turned down goes under "Rejected" in it |
+| A look that later work must avoid, with nothing chosen instead | A rejected decision |
+| A file that you rejected or didn't pick | Its status, `rejected`. The file stays, and code stops using it |
 
 ## The hook
 

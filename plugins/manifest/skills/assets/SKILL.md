@@ -9,11 +9,11 @@ description: "Files artwork, audio, video, mocks, diagrams, and other non-code f
 
 Read the `index.md` of the feature's `assets/` folder, and those above it. Never
 copy, match, or build on a file that isn't `approved`. A file without a row isn't
-approved: tell the user. You can rework your own `in review` file, and code
-can use it, but no other artwork may match it.
+approved: tell the user. If asked for a change, rework the `in review` file: it
+stays `in review`. Code can use it, but no other artwork may match it.
 
 Before you make one, open the reference for its style and for each character,
-object, or place in it. What it must show is a requirement: `manifest:feature`.
+object, or place in it.
 
 ## Where files go
 
@@ -32,16 +32,18 @@ Each folder's `index.md` has a row for every file:
 ```markdown
 | File | Shows | Status | From |
 |---|---|---|---|
-| [chef-v2.png](chef-v2.png) | Reference for the chef: front, side | approved | `chef-prompt.txt` |
+| [chef-v2.png](chef-v2.png) | Chef reference: front, side | approved | `chef-prompt.txt` |
 | [chef-v1.png](chef-v1.png) | Chef | replaced by [chef-v2.png](chef-v2.png) | `draw.py` |
 ```
 
 - **Shows:** the content, and any style, character, or place it is the
   reference for.
-- **Status:** `in review` until a person approves it, then `approved`, or
-  `replaced by` with a link.
+- **Status:** `in review` until a person answers, then `approved`,
+  `rejected`, or `replaced by` with a link.
 - **From:** the prompt, script, or source file.
-- **Links:** relative paths to files that exist. Write a space as `%20`.
+- **Links:** relative paths, with `%20` for a space.
+
+Options outside the repository need no row.
 
 In the feature's file, link the index and each approved file that code must match.
 
@@ -51,9 +53,9 @@ Add a replacement under a new name, and keep the old file.
 
 - **Approved:** change its row, any replaced file's row, and every link to the
   replaced file.
-- **Rejected or not picked:** commit your new file, then delete it and its row.
-- **A pick, a rejection, or a rule about the look:** record it and why:
-  `manifest:decision`.
+- **Rejected or not picked:** set `rejected`, keep the file, and stop using it in
+  code.
+- **Set a rule, or turned down a look, for later work:** use `manifest:decision`.
 
 ## Check
 
