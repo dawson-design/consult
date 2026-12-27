@@ -77,8 +77,8 @@ worker starts it with `manifest:feature`.
    - With more, one worker makes only this change. You check it, and every other
      worker starts from that commit.
 3. **Write into every brief:** load the feature with `manifest:context`, record
-   your own choices as `proposed`, and use only artwork that is `approved`, or new
-   and `in review` (`manifest:assets`). One worker may change the feature's file.
+   your own choices as `proposed`, and use only `approved` artwork, or new artwork
+   `in review` (`manifest:assets`). One worker may change the feature's file.
    Each other worker reports a change that it needs, and doesn't edit the file.
 4. **When you finish, get the user's answers.** List every proposed decision in
    plain words, and the path of every new artwork file. A worker marks the
@@ -88,31 +88,37 @@ worker starts it with `manifest:feature`.
 
 If you don't have the `manifest` skills, read the feature's Markdown file, the
 features in the folders above it, and their `decisions/` folders. In the brief,
-name an existing feature file and decision file as the format to copy.
+name an existing feature file, decision file, and `assets/index.md` as the
+formats to copy.
 
 ## Artwork
 
-For pictures, icons, mocks, and diagrams. For audio and video too, but tell the
-user that you didn't check sound or motion.
+This includes icons, mocks, diagrams, audio, and video. Tell the user you can't
+check sound or motion.
 
-1. **One before a set.** The user approves one before a worker makes the others. It
-   becomes their reference. The user also approves a reference for each recurring
-   character or object before a set uses it.
-2. **Look at every image yourself before the user does,** enlarged and at the size
-   people will see. Render an SVG or a page first. Send it back if:
-   - it stands out on a contact sheet, in a temporary folder, among approved files
-     of the same kind. Compare the parts that they keep plain too.
-   - a character, object, or place differs from its reference. Compare each part
-     and marking, and measure proportions in both images, such as height in heads.
-   - it doesn't show what the brief says, such as who stands where.
-
-   If nothing is approved yet to compare with, tell the user so.
-3. **Don't show a file that you doubt.** If you must, say the doubt.
-4. **Write a rejection into the next brief,** in the user's words, with the reason.
-   A worker first records it, and what each approved file is the reference for, in
-   the feature tree (`manifest:assets`). Without a tree, it uses the project's
-   document for this, or a new `docs/artwork.md`, linked from the project's
-   instructions.
+1. **One before a set.** The user approves one, as the reference, before a worker
+   makes the others. They also approve a reference for each recurring character or
+   object before a set uses it.
+2. **Look at every image before the user does,** at the size people will
+   see, and enlarged to find and measure faults. Render an SVG or a page first.
+   - **Style:** put it on a contact sheet, in a temporary folder, among approved
+     files of the same kind. It mustn't stand out. Then crop the same kind of
+     thing from it and two or three of them, at the same scale. Clearly busier or
+     plainer is a fault.
+   - **Each character, object, or place:** compare its parts and markings with its
+     reference, which wins over other approved files. Measure proportions in
+     both, such as height in heads, along the body if a figure leans. More than
+     about a tenth off is a fault, whatever the pose.
+   - **What the brief says it shows:** a mismatch is a fault. Judge position by what
+     overlaps what, and where feet and bases meet the ground.
+3. **Send back each such fault, and any other that people would notice at the size
+   they see.** A detail that varies between approved files, or that the brief
+   asks for, isn't one. Show the user the rest with its small differences, your
+   doubts, and anything you had no approved file for.
+4. **Have a worker record the user's answer and reason, even if no work follows,**
+   in the feature tree (`manifest:assets`). Without a tree, use the project's
+   document for this, or tell the user before a worker adds `docs/artwork.md` and
+   links it from the project's instructions. Quote it in the next brief.
 
 ## Split the work
 
@@ -129,8 +135,9 @@ user that you didn't check sound or motion.
 1. Choose the base commit: the tip of the branch that the project's
    instructions name for new work, otherwise its default branch. Every worker
    on a goal starts from the same commit. With a feature tree and more than one
-   worker, that is the commit with the tree change. For the rest of a set of
-   artwork, it is the commit with the approved one.
+   worker, that is the commit with the tree change. For the rest of an
+   artwork set, it is the commit that records the first one as approved, and what it
+   is the reference for.
 2. Create the worktree in the folder that the project's instructions name:
    `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
@@ -152,8 +159,8 @@ A worker knows only its brief and the repository. Write into the brief:
 - the goal, and why it matters to the people who use the software
 - files and documents to read first, and decisions already made
 - the paths it may change, and the interfaces it must match
-- for artwork: what it must show, and which approved file to match for what, such
-  as the style or a character
+- for artwork: what it must show, and which approved file to match for what (style, a
+  character)
 - the environment: commands, ports, variables, and what it must not run or touch
 - acceptance checks that it can run
 - "Follow the repository's instructions. Commit to this branch in small steps.
@@ -196,8 +203,8 @@ Nothing is done until all of this is true.
 
 1. **You read the whole diff** from the base commit, against the goal and the
    project's instructions. With a feature tree, also compare it with the feature's
-   requirements and accepted decisions, and check that it uses only artwork that is
-   `approved`, or new and `in review`. Look for what is missing as well as what is
+   requirements and accepted decisions, and check that it uses only `approved`
+   artwork, or new artwork `in review`. Look for what is missing as well as what is
    wrong: tests that don't test the behavior, changes outside the brief, weakened
    checks, leftover code.
 2. **You ran the acceptance checks yourself,** in the worker's worktree, and
@@ -225,9 +232,8 @@ Nothing is done until all of this is true.
 ## Finish
 
 Give the user the feature branch and a short report: what now works, how you
-checked it, what you couldn't check, decisions you made for them, proposed
-decisions and new artwork that need their answer, and anything they should try
-themselves.
+checked it, what you couldn't check, decisions you made for them, what needs their
+answer, and anything they should try themselves.
 
 Don't push, open a pull request, or merge into a shared branch unless the user
 or the project's instructions say to.

@@ -11,9 +11,10 @@ branch unless you or the project's instructions say to.
 
 For artwork, you approve one picture before a worker makes the rest of a set. The
 orchestrator looks at each image before you do, and compares it with approved
-artwork and with what it must show. It can't check sound or motion. When you
-reject one, a worker records your reason in the feature tree, or in a project
-document such as `docs/artwork.md`.
+artwork and with what it must show. It sends faults back to a worker, and tells you
+the small differences and the doubts that are left. It can't check sound or motion.
+A worker records your answer in the feature tree, or in a project document. If there
+is neither, the orchestrator tells you before a worker adds `docs/artwork.md`.
 
 ## Install
 

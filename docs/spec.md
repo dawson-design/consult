@@ -528,12 +528,25 @@ the faults:
   contact sheet of approved ones, compares each character part by part with its
   reference, and measures proportions. It also compares the picture with what it
   must show.
-- **A record of each rejection.** It goes in the feature tree, or in the project's
-  document about its look when there is no tree. The board isn't the record,
-  because the orchestrator clears it when the work is finished.
+- **A record of each answer,** even when no work follows. It goes in the feature
+  tree, or in the project's document for this when there is no tree. The board
+  isn't the record, because the orchestrator clears it when the work is finished.
 
 The steps also cover icons, mocks, and diagrams. For audio and video, the agent
-tells the user that it didn't check sound or motion.
+tells the user that it can't check sound or motion.
+
+The first version of the wording was tried on six real pictures, by two agents
+with three pictures each. The agents found both pictures in the wrong style. They
+missed two faults and sent back two good pictures:
+
+- **A character that was too tall.** The agent measured 3.2 heads against 2.8 and
+  called it a difference in pose. The text now gives a limit, about a tenth, that
+  applies whatever the pose.
+- **A character on the wrong side of a fence.** The agent wrote that the position
+  was correct. The text now says to judge position by what overlaps what, and
+  where feet meet the ground.
+- **Two good pictures, sent back for small details.** The text now separates a fault
+  from a small difference. The agent lists small differences for the user.
 
 ### The Manifest plugin
 
@@ -561,14 +574,17 @@ decisions were lost in chat, and each session needed the same explanation.
 - **A tree only when the user asks for one,** or says yes to the orchestrator's
   suggestion. It goes in its own folder, `docs/features/` by default, because
   `mfd check` reads every Markdown file in the tree's folder.
-- **No new file or status for artwork.** Since 2026-12-27, the "Shows" column says
-  what an approved file is the reference for. A lasting rule about the look is an
-  accepted decision, with the user's reason. A look that the user rejects goes
-  under **Rejected** in that decision, or in a `rejected` one when nothing replaces
-  it. A new file that the user rejects or doesn't pick is deleted after a commit,
-  because the reason stops the same idea from coming back, and an agent could copy
-  the file. `mfd` checks only the links in an `index.md`, so its columns are this
-  plugin's own.
+- **The record of how artwork looks.** Since 2026-12-27, the "Shows" column says what
+  an approved file is the reference for. A rule about the look, or a look that later
+  work must avoid, is a decision, even when it is a matter of taste. The decision is
+  `accepted`, with what the user turned down under **Rejected**, or `rejected` when
+  they chose nothing instead. A one-off fault, such as an extra finger, isn't a
+  decision.
+- **A `rejected` status for artwork.** A file that the user rejects or doesn't pick
+  stays, and code stops using it. The skill doesn't delete it: Manifest also works
+  in a user's own session, where a deletion needs a commit first that nobody asked
+  for. `mfd` checks only the links in an `index.md`, so its columns and statuses
+  are this plugin's own.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.
