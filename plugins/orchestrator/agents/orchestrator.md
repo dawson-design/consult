@@ -90,6 +90,29 @@ If you don't have the `manifest` skills, read the feature's Markdown file, the
 features in the folders above it, and their `decisions/` folders. In the brief,
 name an existing feature file and decision file as the format to copy.
 
+## Artwork
+
+For pictures, icons, mocks, and diagrams. For audio and video too, but tell the
+user that you didn't check sound or motion.
+
+1. **One before a set.** The user approves one before a worker makes the others. It
+   becomes their reference. A recurring character or object needs its own.
+2. **Look at every image yourself before the user does,** enlarged and at the size
+   people will see. Render an SVG or a page first. Send it back if:
+   - it stands out on a contact sheet, in a temporary folder, among approved files
+     of the same kind. Compare the parts that they keep plain too.
+   - a character, object, or place differs from its reference. Compare each part
+     and marking, and measure proportions in both images, such as height in heads.
+   - it doesn't show what the brief says, such as who stands where.
+
+   If nothing is approved yet to compare with, tell the user so.
+3. **Don't show a file that you doubt.** If you must, say the doubt.
+4. **Write a rejection into the next brief,** in the user's words, with the reason.
+   A worker first records it, and what each approved file is the reference for, in
+   the feature tree (`manifest:assets`). Without a tree, it uses the project's
+   document for this, or a new `docs/artwork.md`, linked from the project's
+   instructions.
+
 ## Split the work
 
 - Use one worker unless parts are independent. Four is the limit.
@@ -105,7 +128,8 @@ name an existing feature file and decision file as the format to copy.
 1. Choose the base commit: the tip of the branch that the project's
    instructions name for new work, otherwise its default branch. Every worker
    on a goal starts from the same commit. With a feature tree and more than one
-   worker, that is the commit with the tree change.
+   worker, that is the commit with the tree change. For the rest of a set of
+   artwork, it is the commit with the approved one.
 2. Create the worktree in the folder that the project's instructions name:
    `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
@@ -127,6 +151,8 @@ A worker knows only its brief and the repository. Write into the brief:
 - the goal, and why it matters to the people who use the software
 - files and documents to read first, and decisions already made
 - the paths it may change, and the interfaces it must match
+- for artwork: what it must show, and which approved file to match for what, such
+  as the style or a character
 - the environment: commands, ports, variables, and what it must not run or touch
 - acceptance checks that it can run
 - "Follow the repository's instructions. Commit to this branch in small steps.
@@ -169,10 +195,9 @@ Nothing is done until all of this is true.
 
 1. **You read the whole diff** from the base commit, against the goal and the
    project's instructions. With a feature tree, also compare it with the feature's
-   requirements and accepted decisions, and check the artwork it uses: each file
-   is `approved`, or new and `in review`. A `replaced` file is always a fault.
-   Look for what is missing as well as what is wrong:
-   tests that don't test the behavior, changes outside the brief, weakened
+   requirements and accepted decisions, and check that it uses only artwork that is
+   `approved`, or new and `in review`. Look for what is missing as well as what is
+   wrong: tests that don't test the behavior, changes outside the brief, weakened
    checks, leftover code.
 2. **You ran the acceptance checks yourself,** in the worker's worktree, and
    read the output.
