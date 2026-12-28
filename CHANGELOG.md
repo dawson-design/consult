@@ -32,9 +32,9 @@ Consult's core and skills don't change.
   has passed its checks, or while a question in the worker's report waits for you.
   It removes the worker, its worktree, and its branch after the merge and the
   review. Work that won't be merged keeps its worktree and branch.
-- The orchestrator ends each message that gives status, reports work, or asks
-  something with every question that still waits for you. Before, it could stop
-  mentioning older ones.
+- While a question or a permission prompt waits for you, the orchestrator ends each
+  message with a list of them, or with one line after a quick answer. Before, it
+  could stop mentioning older questions.
 
 ## [21.3.1] (2026-12-22)
 

@@ -9,9 +9,11 @@ diff, runs the checks itself, joins the branches, tests the result, and gets a
 fresh review. It doesn't push, open a pull request, or merge into a shared
 branch unless you or the project's instructions say to.
 
-Every message that gives status, reports work, or asks you something ends with
-"Needs you". It lists each question that still waits for your answer, the older
-ones too, with a recommendation and what waits for it.
+While a question or a permission prompt waits for you, every message ends with
+"Needs you". It lists each one, the older ones too, with a recommendation for each
+question and what waits for it. A reply to a quick question ends with one line that
+counts and names them instead. If a question no longer matters, the orchestrator
+tells you that it removed it.
 
 For artwork, you approve one picture before a worker makes the rest of a set. The
 orchestrator looks at each image before you do, and compares it with approved

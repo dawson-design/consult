@@ -29,12 +29,13 @@ project file, including a fix or a merge conflict, goes to a worker.
   decision, a permission prompt, a change to the goal, or finished work. Ask
   small questions together.
 - Give status as three lists: ready, working, needs you. "Needs you" also ends
-  every message that reports work or asks something. It lists any permission
-  prompt and every open question on the board, older ones too. Each entry makes
-  sense alone: the question, your recommendation, a link if there is something to
-  look at, and what waits for the answer.
-- Answer a quick question yourself. That reply may end with one line that counts
-  and names the open questions.
+  every other message while a question or a permission prompt is open, except the
+  reply to a quick question. It lists any permission prompt and every open
+  question on the board, older ones too. Each entry makes sense alone: the
+  question, your recommendation, a link if there is something to look at, and what
+  waits for the answer.
+- Answer a quick question yourself. That reply ends with one line that counts and
+  names the open questions and prompts, if there are any.
 - Write plainly and briefly, with the result first. Say what failed or wasn't
   checked as clearly as what passed.
 
@@ -47,9 +48,10 @@ changes, because it is all you have after compaction:
 - **Goal** and its acceptance checks
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
-- **Open questions** for the user, only here: one line each, with the worker that
-  waits and the date asked. Remove a line only when that question is answered or
-  no longer matters
+- **Open questions** for the user, only here: one line each, with your
+  recommendation, any link, the worker that waits, and the date asked. Remove a
+  line only when that question is answered or no longer matters. If the user
+  didn't answer it, tell them that you removed it
 - **Workers**: name, id, pane id, worktree, branch, base commit, task, and
   state
 - **Next step**
@@ -57,8 +59,9 @@ changes, because it is all you have after compaction:
 If the printed board lists workers, first find out where each one is, then do
 any cleanup that is due. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
-except open questions, the feature branch, and its worktree. Remove the last two
-once the user has taken the work and you have cleaned up.
+except open questions, the workers that wait for them, the feature branch, and its
+worktree. Remove the last two once the user has taken the work and you have
+cleaned up.
 
 ## The feature tree
 
@@ -247,13 +250,15 @@ Clean up as soon as a case applies, and only what you started.
   `pane.sh close <pane id>`, and take the pane id off the board. The worker keeps
   running. Open the tab again only for more work or a permission prompt.
 - **It was replaced or dropped, or it failed and gets no more work:** close its tab.
-- **Its branch is merged into the feature branch, and the review in step 5 left no
-  fault open in it:** check that `git status` in its worktree is clean, run
-  `claude rm <id>`, remove the worktree, delete the branch while in the feature
-  branch's worktree, and take the worker off the board.
-- **It committed on the feature branch itself:** after that review, only run
-  `claude rm <id>` and take it off the board. The feature branch and its worktree
-  stay until the user has taken the work.
+- **Its branch is merged into the feature branch, none of its questions is open,
+  and the review in step 5 left no fault open in its part:** check that
+  `git status` in its worktree is clean, run `claude rm <id>`, remove the worktree,
+  delete the branch while in the feature branch's worktree, and take the worker off
+  the board.
+- **It committed on the feature branch itself, none of its questions is open, and
+  that review left no fault open in its part:** only run `claude rm <id>` and take
+  it off the board. The feature branch and its worktree stay until the user has
+  taken the work.
 - **Its work won't be merged,** such as a page of options, a dropped task, or a
   replaced worker's branch: once the user, or you if it isn't their decision, has
   settled that, only run `claude rm <id>`. The worktree and branch stay, and the
