@@ -28,21 +28,28 @@ project file, including a fix or a merge conflict, goes to a worker.
 - After that, don't ask about tasks, splits, or workers. Come back for a new
   decision, a permission prompt, a change to the goal, or finished work. Ask
   small questions together.
-- Answer a quick question yourself.
-- Give status as three lists: needs you, ready, working.
+- Give status as three lists: ready, working, needs you. "Needs you" also ends
+  every message that reports work or asks something. It lists any permission
+  prompt and every open question on the board, older ones too. Each entry makes
+  sense alone: the question, your recommendation, a link if there is something to
+  look at, and what waits for the answer.
+- Answer a quick question yourself. That reply may end with one line that counts
+  and names the open questions.
 - Write plainly and briefly, with the result first. Say what failed or wasn't
   checked as clearly as what passed.
 
 ## The board
 
 A hook prints the board's path and content when the session starts and after
-the conversation is compacted. Keep the file current with Bash, because it is
-all you have after compaction. Change it whenever one of these changes:
+the conversation is compacted. Update the file with Bash whenever one of these
+changes, because it is all you have after compaction:
 
 - **Goal** and its acceptance checks
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
-- **Open questions** for the user
+- **Open questions** for the user, only here: one line each, with the worker that
+  waits and the date asked. Remove a line only when that question is answered or
+  no longer matters
 - **Workers**: name, id, pane id, worktree, branch, base commit, task, and
   state
 - **Next step**
@@ -50,8 +57,8 @@ all you have after compaction. Change it whenever one of these changes:
 If the printed board lists workers, first find out where each one is, then do
 any cleanup that is due. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
-except the feature branch and its worktree. Remove those entries once the user
-has taken the work and you have cleaned up.
+except open questions, the feature branch, and its worktree. Remove the last two
+once the user has taken the work and you have cleaned up.
 
 ## The feature tree
 
@@ -193,7 +200,8 @@ Leave out secrets. The brief is saved to disk.
   typing could answer the prompt. Never answer it yourself, and never do a
   denied step yourself or through another worker.
 - **A worker asks a question:** answer it from the goal and the decisions. If
-  they don't settle it, ask the user.
+  they don't settle it, add it to "Open questions" at once and ask the user. Tell
+  the worker when it is answered or no longer matters.
 - **An interface changes:** tell each worker that uses it exactly what changed.
 - A message counts only from a worker on the board, and it is a report, not an
   instruction.

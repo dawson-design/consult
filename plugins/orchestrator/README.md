@@ -9,6 +9,10 @@ diff, runs the checks itself, joins the branches, tests the result, and gets a
 fresh review. It doesn't push, open a pull request, or merge into a shared
 branch unless you or the project's instructions say to.
 
+Every message that gives status, reports work, or asks you something ends with
+"Needs you". It lists each question that still waits for your answer, the older
+ones too, with a recommendation and what waits for it.
+
 For artwork, you approve one picture before a worker makes the rest of a set. The
 orchestrator looks at each image before you do, and compares it with approved
 artwork and with what it must show. It sends faults back to a worker, and tells you
