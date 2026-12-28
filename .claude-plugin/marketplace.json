@@ -39,8 +39,18 @@
       "source": "./plugins/manifest"
     },
     {
+      "name": "correct",
+      "description": "Fixes an agent's mistake so that it doesn't come back. You type what was wrong, and the agent finds the cause and suggests a fix for the repository. When the cause is in Consult, it drafts a public issue, checks it for private names, and publishes it only after you approve the text.",
+      "author": {
+        "name": "Dawson Design Ltd."
+      },
+      "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/correct",
+      "license": "MIT",
+      "source": "./plugins/correct"
+    },
+    {
       "name": "all",
-      "description": "Installs Consult, Orchestrator, and Manifest together. It has no skills, agents, or hooks of its own.",
+      "description": "Installs Consult, Orchestrator, Manifest, and Correct together. It has no skills, agents, or hooks of its own.",
       "author": {
         "name": "Dawson Design Ltd."
       },
