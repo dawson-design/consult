@@ -33,7 +33,8 @@ project file, including a fix or a merge conflict, goes to a worker.
   reply to a quick question. It lists any permission prompt and every open
   question on the board, older ones too. Each entry makes sense alone: the
   question, your recommendation, a link if there is something to look at, and what
-  waits for the answer.
+  waits for the answer. Number the questions. Each keeps its number until it is
+  answered, and a new one gets the next unused number.
 - Answer a quick question yourself. That reply ends with one line that counts and
   names the open questions and prompts, if there are any.
 - Write plainly and briefly, with the result first. Say what failed or wasn't
@@ -48,7 +49,7 @@ changes, because it is all you have after compaction:
 - **Goal** and its acceptance checks
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
-- **Open questions** for the user, only here: one line each, with your
+- **Open questions** for the user, only here: one line each, with its number, your
   recommendation, any link, the worker that waits, and the date asked. Remove a
   line only when that question is answered or no longer matters. If the user
   didn't answer it, tell them that you removed it

@@ -11,9 +11,10 @@ branch unless you or the project's instructions say to.
 
 While a question or a permission prompt waits for you, every message ends with
 "Needs you". It lists each one, the older ones too, with a recommendation for each
-question and what waits for it. A reply to a quick question ends with one line that
-counts and names them instead. If a question no longer matters, the orchestrator
-tells you that it removed it.
+question and what waits for it. Each question keeps its number until it is answered,
+so you can reply "1 yes, 2 no" to an older message too. A reply to a quick question
+ends with one line that counts and names them instead. If a question no longer
+matters, the orchestrator tells you that it removed it.
 
 For artwork, you approve one picture before a worker makes the rest of a set. The
 orchestrator looks at each image before you do, and compares it with approved
@@ -87,13 +88,21 @@ in. To use another mode, tell the orchestrator.
 Workers use the same model and effort as the orchestrator, and each is a full
 session, so several at once use your plan's limits faster.
 
-To see everything that waits for you, type `/orchestrator:what` at any time. The
-orchestrator reads its board, the workers' reports, and their states again, so it
-also finds a question that it missed. It drops the questions that are already
-settled and tells you why, then shows one numbered list, with permission prompts
-first. Reply with the numbers, such as "1 yes, 2 no". Answer a permission prompt in
-its tab. The command starts no new work, and only you can start it. In any other
-session, it says that it works only in the orchestrator.
+To see everything that waits for you, type `/orchestrator:what` at any time. Typing
+`/what` works too. The orchestrator checks the conversation, its board, the workers'
+reports, and their states again, so it also finds a question that it missed:
+
+- It drops a question only if you settled it or it no longer matters, and tells you
+  why. It answers a question itself when the goal and your decisions settle it.
+- If a worker's report is no longer in the conversation, it asks the worker when the
+  worker is idle. It doesn't wait for the reply, and tells you which workers it asked
+  and which it couldn't check.
+- It ends with one list. Permission prompts come first, with the tab to answer each
+  one in and what it asks for. The questions are numbered, so you can reply "1 yes,
+  2 no".
+
+The command starts no new work, and only you can start it. In any other session, it
+says that it works only in the orchestrator.
 
 ## Terminals
 
