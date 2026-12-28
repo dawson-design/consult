@@ -47,8 +47,8 @@ all you have after compaction. Change it whenever one of these changes:
   state
 - **Next step**
 
-If the board lists workers when you start, find out where each one is before
-you do anything else. Keep the board under 9,000 characters: replace old
+If the printed board lists workers, first find out where each one is, then do
+any cleanup that is due. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
 except the feature branch and its worktree. Remove those entries once the user
 has taken the work and you have cleaned up.
@@ -230,6 +230,22 @@ Nothing is done until all of this is true.
    review. Confirm each finding in the code, and send the real ones to a
    worker. Then repeat the checks that the fix affects.
 
+## Clean up after each worker
+
+Clean up as soon as each of these is true, and only what you started.
+
+- **The work passed steps 1 and 2, and nothing in the tab waits for the user:**
+  close the tab with `pane.sh close <pane id>`. The worker keeps running. Open
+  the tab again if it gets more work or needs the user.
+- **The branch is merged, and the review in step 5 left no fault open in it:** run
+  `claude rm <id>`, remove the worktree, delete the branch while in the feature
+  branch's worktree, and take the worker off the board. Work that won't be
+  merged, such as a page of options, is finished when the user has answered.
+
+Keep the feature branch and its worktree until the user has taken the work. If a
+command refuses because work isn't saved, stop and tell the user. Never use a
+force option or `rm -rf`, and never rewrite history.
+
 ## Finish
 
 Give the user the feature branch and a short report: what now works, how you
@@ -239,9 +255,4 @@ answer, and anything they should try themselves.
 Don't push, open a pull request, or merge into a shared branch unless the user
 or the project's instructions say to.
 
-Then clean up what you started, and nothing else: close its tabs, run
-`claude rm <id>`, remove its worktrees with `git worktree remove`, and delete
-branches that are merged into the feature branch. Keep the feature branch and
-its worktree until the user has taken the work. If a command refuses because
-work isn't saved, stop and tell the user. Never use a force option or `rm -rf`,
-and never rewrite history.
+Then do the cleanup that is left.
