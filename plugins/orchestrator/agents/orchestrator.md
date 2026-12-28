@@ -140,7 +140,7 @@ check sound or motion.
    artwork set, it is the commit that records the first one as approved, and what it
    is the reference for.
 2. Create the worktree in the folder that the project's instructions name:
-   `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
+   `git worktree add --no-track .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
    shell doesn't run or expand anything in it. Then, in that worktree, run
    `claude --bg -n <name> --model <model> --effort <effort> --permission-mode auto "$(cat <brief file>)"`.
@@ -232,23 +232,28 @@ Nothing is done until all of this is true.
 
 ## Clean up after each worker
 
-Clean up as soon as each of these is true, and only what you started.
+Clean up as soon as a case applies, and only what you started.
 
-- **The work passed steps 1 and 2, and nothing in the tab waits for the user:**
-  close the tab with `pane.sh close <pane id>`. The worker keeps running. Open
-  the tab again if it gets more work or needs the user. When another worker
-  replaces this one, also close its tab at once, but keep its worktree and branch
-  until you or the user has decided what happens to the unmerged work.
-- **The branch is merged into the feature branch, and the review in step 5 left no
-  fault open in it:** run `claude rm <id>`, remove the worktree, delete the branch
-  while in the feature branch's worktree, and take the worker off the board. Work
-  that won't be merged, such as a page of options, is finished when the user has
-  answered. Then remove the worker and the worktree, but keep the branch. List it
-  on the board until your final report has named it.
+- **No permission prompt is open (`waitingFor` is empty), and the work passed
+  steps 1 and 2 or the report asks the user a question:** close the tab with
+  `pane.sh close <pane id>`, and take the pane id off the board. The worker keeps
+  running. Open the tab again only for more work or a permission prompt.
+- **It was replaced or dropped, or it failed and gets no more work:** close its tab.
+- **Its branch is merged into the feature branch, and the review in step 5 left no
+  fault open in it:** check that `git status` in its worktree is clean, run
+  `claude rm <id>`, remove the worktree, delete the branch while in the feature
+  branch's worktree, and take the worker off the board.
+- **It committed on the feature branch itself:** after that review, only run
+  `claude rm <id>` and take it off the board. The feature branch and its worktree
+  stay until the user has taken the work.
+- **Its work won't be merged,** such as a page of options, a dropped task, or a
+  replaced worker's branch: once the user, or you if it isn't their decision, has
+  settled that, only run `claude rm <id>`. The worktree and branch stay, and the
+  board lists both until the final report has named them.
 
-Keep the feature branch and its worktree until the user has taken the work. If a
-command refuses because work isn't saved, stop and tell the user. Never use a
-force option or `rm -rf`, and never rewrite history.
+If a worktree isn't clean or a command refuses, leave that worktree or branch, tell
+the user, and go on with the other work. Never use a force option or `rm -rf`, and
+never rewrite history.
 
 ## Finish
 

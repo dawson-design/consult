@@ -97,12 +97,13 @@ background tab that you can watch or type in:
 When one runs inside another, the inner one gets the tabs. In any other
 terminal, the orchestrator gives you the `claude attach` command.
 
-The orchestrator closes a worker's tab when the work has passed its checks and
-nothing in the tab waits for you, or when another worker replaces that one. It
-opens the tab again if the worker gets more work or needs you. After the merge and
-the review, it removes the worker, its worktree, and its branch. A branch that
-won't be merged stays, and the final report names it. The feature branch and its
-worktree stay until you have taken the work.
+The orchestrator closes a worker's tab when the work has passed its checks, when
+the worker's report has a question for you, or when the worker gets no more work.
+It passes your answer on. It opens the tab again for more work or a permission
+prompt. After the merge and the review, it removes the worker, its worktree, and
+its branch. If the work won't be merged, the worktree and branch stay, and the
+final report names them. The feature branch and its worktree stay until you have
+taken the work.
 
 When a worker stops at a permission prompt, the orchestrator tells you which
 tab has it. It never answers the prompt. Claude Code can decline a prompt that

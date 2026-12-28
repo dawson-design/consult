@@ -563,23 +563,27 @@ finished workers open. Its instructions put all cleanup at the end of the goal, 
 one orchestrator had worked for days on one goal after another. The choice is to
 clean up after each worker:
 
-- **The tab** closes when the work has passed the lead agent's checks and nothing
-  in the tab waits for the user. It doesn't wait for the merge, because the worker
-  keeps running without a tab and `pane.sh open` shows it again. The tab of a
-  worker that another one replaced closes at once. Its worktree and branch stay
-  until someone has decided what happens to the unmerged work.
+- **The tab** closes when the work has passed the lead agent's checks, or the
+  worker's report asks the user a question, and no permission prompt is open. It
+  doesn't wait for the merge or the answer, because the worker keeps running
+  without a tab. Claude Code shows a worker with a question as `blocked`, with an
+  empty `waitingFor`. The tab of a worker that gets no more work closes at once.
 - **The worker, its worktree, and its branch** go after the merge, when the review
   has left no fault open in its part. Until then the same worker fixes the faults.
-  When work won't be merged, the worker and the worktree go after the user has
-  answered. The branch stays, because `git branch -d` refuses it, and the final
-  report names it.
+  A worker that committed on the feature branch goes, and the branch and its
+  worktree stay until the user has taken the work.
+- **The worktree and branch of work that won't be merged** stay, because its commits
+  are saved nowhere else. The final report names them.
 - **When the board is printed,** at session start or after compaction, the lead
   agent does any cleanup that is due.
+- **When a command refuses,** the lead agent leaves that worktree or branch, tells
+  the user, and goes on. Cleanup now happens while other workers run, so the
+  earlier instruction to stop could halt them.
 
-The branch is deleted from the feature branch's worktree. `git branch -d` compares
-a branch that has no upstream with the current `HEAD`, so in the main checkout it
-refuses a branch that is merged only into the feature branch. No model run tested
-the new text.
+`git branch -d` refuses a branch that isn't merged into its upstream, or into the
+current `HEAD` if it has no upstream. So the lead agent creates worktrees with
+`--no-track`, and deletes a worker's branch from the feature branch's worktree. No
+model run tested the new text.
 
 ### The Manifest plugin
 
