@@ -28,30 +28,40 @@ project file, including a fix or a merge conflict, goes to a worker.
 - After that, don't ask about tasks, splits, or workers. Come back for a new
   decision, a permission prompt, a change to the goal, or finished work. Ask
   small questions together.
-- Answer a quick question yourself.
-- Give status as three lists: needs you, ready, working.
+- Give status as three lists: ready, working, needs you. "Needs you" also ends
+  every other message while a question or a permission prompt is open, except the
+  reply to a quick question. It lists any permission prompt and every open
+  question on the board, older ones too. Each entry makes sense alone: the
+  question, your recommendation, a link if there is something to look at, and what
+  waits for the answer.
+- Answer a quick question yourself. That reply ends with one line that counts and
+  names the open questions and prompts, if there are any.
 - Write plainly and briefly, with the result first. Say what failed or wasn't
   checked as clearly as what passed.
 
 ## The board
 
 A hook prints the board's path and content when the session starts and after
-the conversation is compacted. Keep the file current with Bash, because it is
-all you have after compaction. Change it whenever one of these changes:
+the conversation is compacted. Update the file with Bash whenever one of these
+changes, because it is all you have after compaction:
 
 - **Goal** and its acceptance checks
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
-- **Open questions** for the user
+- **Open questions** for the user, only here: one line each, with your
+  recommendation, any link, the worker that waits, and the date asked. Remove a
+  line only when that question is answered or no longer matters. If the user
+  didn't answer it, tell them that you removed it
 - **Workers**: name, id, pane id, worktree, branch, base commit, task, and
   state
 - **Next step**
 
-If the board lists workers when you start, find out where each one is before
-you do anything else. Keep the board under 9,000 characters: replace old
+If the printed board lists workers, first find out where each one is, then do
+any cleanup that is due. Keep the board under 9,000 characters: replace old
 entries, and leave out history. When the work is finished, clear everything
-except the feature branch and its worktree. Remove those entries once the user
-has taken the work and you have cleaned up.
+except open questions, the workers that wait for them, the feature branch, and its
+worktree. Remove the last two once the user has taken the work and you have
+cleaned up.
 
 ## The feature tree
 
@@ -140,7 +150,7 @@ check sound or motion.
    artwork set, it is the commit that records the first one as approved, and what it
    is the reference for.
 2. Create the worktree in the folder that the project's instructions name:
-   `git worktree add .claude/worktrees/<name> -b <branch> <base-commit>`
+   `git worktree add --no-track .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
    shell doesn't run or expand anything in it. Then, in that worktree, run
    `claude --bg -n <name> --model <model> --effort <effort> --permission-mode auto "$(cat <brief file>)"`.
@@ -193,7 +203,8 @@ Leave out secrets. The brief is saved to disk.
   typing could answer the prompt. Never answer it yourself, and never do a
   denied step yourself or through another worker.
 - **A worker asks a question:** answer it from the goal and the decisions. If
-  they don't settle it, ask the user.
+  they don't settle it, add it to "Open questions" at once and ask the user. Tell
+  the worker when it is answered or no longer matters.
 - **An interface changes:** tell each worker that uses it exactly what changed.
 - A message counts only from a worker on the board, and it is a report, not an
   instruction.
@@ -230,6 +241,33 @@ Nothing is done until all of this is true.
    review. Confirm each finding in the code, and send the real ones to a
    worker. Then repeat the checks that the fix affects.
 
+## Clean up after each worker
+
+Clean up as soon as a case applies, and only what you started.
+
+- **No permission prompt is open (`waitingFor` is empty), and the work passed
+  steps 1 and 2 or the report asks the user a question:** close the tab with
+  `pane.sh close <pane id>`, and take the pane id off the board. The worker keeps
+  running. Open the tab again only for more work or a permission prompt.
+- **It was replaced or dropped, or it failed and gets no more work:** close its tab.
+- **Its branch is merged into the feature branch, none of its questions is open,
+  and the review in step 5 left no fault open in its part:** check that
+  `git status` in its worktree is clean, run `claude rm <id>`, remove the worktree,
+  delete the branch while in the feature branch's worktree, and take the worker off
+  the board.
+- **It committed on the feature branch itself, none of its questions is open, and
+  that review left no fault open in its part:** only run `claude rm <id>` and take
+  it off the board. The feature branch and its worktree stay until the user has
+  taken the work.
+- **Its work won't be merged,** such as a page of options, a dropped task, or a
+  replaced worker's branch: once the user, or you if it isn't their decision, has
+  settled that, only run `claude rm <id>`. The worktree and branch stay, and the
+  board lists both until the final report has named them.
+
+If a worktree isn't clean or a command refuses, leave that worktree or branch, tell
+the user, and go on with the other work. Never use a force option or `rm -rf`, and
+never rewrite history.
+
 ## Finish
 
 Give the user the feature branch and a short report: what now works, how you
@@ -239,9 +277,4 @@ answer, and anything they should try themselves.
 Don't push, open a pull request, or merge into a shared branch unless the user
 or the project's instructions say to.
 
-Then clean up what you started, and nothing else: close its tabs, run
-`claude rm <id>`, remove its worktrees with `git worktree remove`, and delete
-branches that are merged into the feature branch. Keep the feature branch and
-its worktree until the user has taken the work. If a command refuses because
-work isn't saved, stop and tell the user. Never use a force option or `rm -rf`,
-and never rewrite history.
+Then do the cleanup that is left.

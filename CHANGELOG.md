@@ -27,6 +27,14 @@ Consult's core and skills don't change.
   differences.
 - Manifest records which approved file is the reference for a style, a character,
   or a place, and which look later work must avoid. Artwork can be `rejected`.
+- The orchestrator cleans up after each worker, and no longer waits for the end of
+  the goal, which left tabs open for days. It closes a worker's tab when the work
+  has passed its checks, or while a question in the worker's report waits for you.
+  It removes the worker, its worktree, and its branch after the merge and the
+  review. Work that won't be merged keeps its worktree and branch.
+- While a question or a permission prompt waits for you, the orchestrator ends each
+  message with a list of them, or with one line after a quick answer. Before, it
+  could stop mentioning older questions.
 
 ## [21.3.1] (2026-12-22)
 

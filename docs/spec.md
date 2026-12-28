@@ -558,6 +558,54 @@ approved files excuses a proportion, and whether a measured fault must also be e
 to notice. The text now answers no to both, and says that one thing drawn
 differently is enough for a fault. That last change wasn't tried on pictures.
 
+On 2026-12-28 the maintainer reported that the orchestrator left the tabs of
+finished workers open. Its instructions put all cleanup at the end of the goal, and
+one orchestrator had worked for days on one goal after another. The choice is to
+clean up after each worker:
+
+- **The tab** closes when the work has passed the lead agent's checks, or the
+  worker's report asks the user a question, and no permission prompt is open. It
+  doesn't wait for the merge or the answer, because the worker keeps running
+  without a tab. Claude Code shows a worker with a question as `blocked`, with an
+  empty `waitingFor`. The tab of a worker that gets no more work closes at once.
+- **The worker, its worktree, and its branch** go after the merge, when the review
+  has left no fault open in its part and none of its questions is open. Until then
+  the same worker fixes the faults. A worker that committed on the feature branch
+  goes on the same conditions, and the branch and its worktree stay until the user
+  has taken the work.
+- **The worktree and branch of work that won't be merged** stay, because its commits
+  are saved nowhere else. The final report names them.
+- **When the board is printed,** at session start or after compaction, the lead
+  agent does any cleanup that is due.
+- **When a command refuses,** the lead agent leaves that worktree or branch, tells
+  the user, and goes on. Cleanup now happens while other workers run, so the
+  earlier instruction to stop could halt them.
+
+`git branch -d` refuses a branch that isn't merged into its upstream, or into the
+current `HEAD` if it has no upstream. So the lead agent creates worktrees with
+`--no-track`, and deletes a worker's branch from the feature branch's worktree. No
+model run tested the new text.
+
+On the same day the maintainer reported that the orchestrator stopped mentioning
+decisions that workers in other tabs waited for. It had listed them under "Needs
+you" several times, then left them out of every message for about an hour and a
+half, while they were still open. Its instructions named the list, but didn't say
+that a question stays in it. On its board, the questions were spread over the
+workers, the facts, and the next step. The choice:
+
+- **"Needs you" ends every message** while a question or a permission prompt is
+  open. It lists every one, and each entry makes sense without earlier messages. A
+  reply to a quick question ends with one line that counts and names them instead.
+- **The board has one place for open questions.** The lead agent writes the list
+  from there, so each line has the recommendation and any link. It removes a line
+  only when the question is answered or no longer matters, and tells the user if
+  they didn't answer it. Open questions, and the workers that wait for them, stay on
+  the board when the rest is cleared.
+- **The worker is told** when its question is answered or no longer matters. One
+  worker still showed a question from two days earlier that later work had settled.
+
+There is no script, hook, or marker on tabs for this. No model run tested the text.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a

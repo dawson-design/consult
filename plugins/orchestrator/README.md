@@ -9,6 +9,12 @@ diff, runs the checks itself, joins the branches, tests the result, and gets a
 fresh review. It doesn't push, open a pull request, or merge into a shared
 branch unless you or the project's instructions say to.
 
+While a question or a permission prompt waits for you, every message ends with
+"Needs you". It lists each one, the older ones too, with a recommendation for each
+question and what waits for it. A reply to a quick question ends with one line that
+counts and names them instead. If a question no longer matters, the orchestrator
+tells you that it removed it.
+
 For artwork, you approve one picture before a worker makes the rest of a set. The
 orchestrator looks at each image before you do, and compares it with approved
 artwork and with what it must show. It sends faults back to a worker, and tells you
@@ -96,6 +102,14 @@ background tab that you can watch or type in:
 
 When one runs inside another, the inner one gets the tabs. In any other
 terminal, the orchestrator gives you the `claude attach` command.
+
+The orchestrator closes a worker's tab when the work has passed its checks, when
+the worker's report has a question for you, or when the worker gets no more work.
+It passes your answer on. It opens the tab again for more work or a permission
+prompt. After the merge and the review, it removes the worker, its worktree, and
+its branch. If the work won't be merged, the worktree and branch stay, and the
+final report names them. The feature branch and its worktree stay until you have
+taken the work.
 
 When a worker stops at a permission prompt, the orchestrator tells you which
 tab has it. It never answers the prompt. Claude Code can decline a prompt that
