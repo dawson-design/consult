@@ -911,8 +911,8 @@ The validator also prints "Hosts not declared", because `plugin.json` has no
 When an agent makes a choice that someone has to correct, that person opens an issue
 whose title starts with "Correction: ", by hand or with the `correct` plugin.
 `CONTRIBUTING.md` lists what it must have. Two corrections of the same kind justify a
-new or reworded line. Consider a small
-eval once the core has gone a month without an edit.
+new or reworded line. Consider a small eval once the core has gone a month without an
+edit.
 
 ## Milestones
 
