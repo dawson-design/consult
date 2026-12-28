@@ -5,6 +5,14 @@
 - **Date:** 2026-12-28
 - **Applies to:** `plugins/orchestrator/`, `plugins/manifest/`, `docs/spec.md`, and one line in `CLAUDE.md`
 
+## Decisions
+
+The maintainer decided these on 2026-12-28. Building the RFC isn't agreed yet.
+
+- **The `assets` skill loses two things** to make room for the comparison: the Git LFS line, and the example row for a replaced file.
+- **The comparison also checks position,** such as which side of a fence a character is on.
+- **No tests of the core, one line at a time, when a new model becomes the default.** An earlier version of this RFC proposed them.
+
 ## Summary
 
 Art style has drifted on a project that uses Consult. This RFC keeps the user's corrections in front of the orchestrator, its workers, and its reviewer. Manifest gains a short comparison step for images, so that sessions without the orchestrator are covered too. Consult's core stays as it is. The RFC also sets when evals return, because they show whether these checks help.
@@ -48,7 +56,7 @@ Add a check only where nothing automatic catches the mistake, and say exactly wh
 
 ### 1. The orchestrator
 
-These edits add 25 words to an agent file of 2,400.
+These edits add 25 words to an agent file of 2,779.
 
 **Keep corrections on the board.** Change the "Decisions" line:
 
@@ -78,17 +86,18 @@ the user.
 A worker loads the `assets` skill, and so does a session that the user leads directly. Add to "Use or make one":
 
 ```markdown
-Before you report an image, put it beside each reference that you opened and up to
-two approved files of its kind. Compare line or carving, color, detail, each
-character's features, and measured proportions, where a tenth off is a fault. Redo
-a fault once, then report what still differs.
+Before reporting an image, put it beside each reference you opened and up to two
+approved files of its kind. Compare line or carving, color, detail, each
+character's features, and measured proportions: a tenth off is a fault. Check
+position against the request, such as which side of a fence, by what overlaps what.
+Redo a fault once, then report what differs.
 ```
 
-The text has 50 words, and the skill has 397 of its 400. A trial edit came to exactly 400. It lost:
+The text has 62 words, and the skill has 397 of its 400. A trial edit came to exactly 400. It lost:
 
 - "For large binary files, suggest Git LFS. Don't set it up."
 - the example row for a replaced file. The "Status" line still says how to write one.
-- 25 words from nine other lines, with the same instructions
+- 37 words from 15 other lines, with the same instructions
 
 "Options outside the repository need no row" stays. Without it, an agent might commit every option that nobody picked.
 
@@ -117,28 +126,6 @@ The conditions go only in "Learning without evals". It already says to consider 
 - **Run it for a new model or a release,** and not for each edit.
 - **Take cases from real corrections.** A correction issue describes the task, what went wrong, and the expected result.
 
-### 5. Until then
-
-Add to "Learning without evals" in `docs/spec.md`:
-
-```markdown
-When a new model becomes the default, run a few small tasks without each core
-line that describes good practice, such as the type checker and linter line.
-Before the runs, write down the result that would cut the line. Cut the line if
-the model does the same work without it. Keep the lines that choose between two
-good options.
-```
-
-Start with these lines:
-
-| Line | What we know |
-|---|---|
-| A type checker and linter in every new project | The maintainer's observation, not a test: Opus 5.6 agents have said that they don't need it. None of ten Opus 5.5 builds added a linter without it. The spec has no Opus 5.6 run without it |
-| `background-jobs`: safe to run twice | 8 of 8 runs did this, with and without the line |
-| `api`: idempotency keys | No run added storage for keys, with or without the line. It may need new wording |
-
-These samples are small. They don't justify a cut by themselves.
-
 ## Held
 
 These edits wait until real use shows a need:
@@ -149,7 +136,7 @@ These edits wait until real use shows a need:
 
 ## Test plan
 
-1. **Test the comparison text on pictures that exist.** `docs/spec.md` describes six pictures: five with a fault, and one that the user approved. Give them to fresh agents with the old and the new text, and count the faults that each finds. This needs no new images. The new text doesn't mention position, so expect it to miss the character on the wrong side of a fence.
+1. **Test the comparison text on pictures that exist.** `docs/spec.md` describes six pictures: five with a fault, and one that the user approved. Give them to fresh agents with the old and the new text, and count the faults that each finds. This needs no new images. The new text names each kind of fault in them, so expect it to find all five.
 2. **Compare one pair at a time,** with the edited plugin loaded from a branch with `--plugin-dir`. Write down the expected result first.
 
    | Pair | What it shows |
@@ -164,6 +151,7 @@ The maintainer marks each new picture as on style or off style without knowing i
 ## Alternatives considered
 
 - **Add a sentence to the core that turns on linter rules** for unhandled variants and function length. It gives two limits, 30 lines in the core and 40 in the linter, and it restarts the month without edits. With Consult, only 0.7% of functions were longer than 30 lines.
+- **Test the core one line at a time** when a new model becomes the default. A few runs for each line can't show a difference that justifies a cut.
 - **Restore version 20's checks in the core.** Every session would pay for them, including small code fixes that tests already cover. Version 20 didn't mention artwork.
 - **Have Consult offer a second check for artwork.** The offer counts changed lines, and an image has none.
 - **Review with several models,** as pstack does by default. It costs more on every run, and nothing here shows that one reviewer isn't enough.
@@ -179,10 +167,3 @@ A session with Consult alone still has no artwork check. The README should say t
 2. Merge the `CLAUDE.md` line and the `docs/spec.md` text.
 3. Run the first step of the test plan, and then each pair.
 4. Merge the Manifest edit and the orchestrator edits that passed, in separate pull requests.
-
-## Open questions
-
-| # | Question | Recommendation |
-|---|---|---|
-| 1 | Can `assets` lose the Git LFS line and the example row for a replaced file? | Yes. Neither is about which artwork is approved |
-| 2 | Should the comparison also name position, such as what overlaps what? | Decide after the six pictures. The orchestrator's check already names it |
