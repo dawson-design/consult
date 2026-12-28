@@ -558,6 +558,24 @@ approved files excuses a proportion, and whether a measured fault must also be e
 to notice. The text now answers no to both, and says that one thing drawn
 differently is enough for a fault. That last change wasn't tried on pictures.
 
+On 2026-12-28 the maintainer reported that the orchestrator left the tabs of
+finished workers open. Its instructions put all cleanup at the end of the goal, and
+one orchestrator had worked for days on one goal after another. The choice is to
+clean up after each worker:
+
+- **The tab** closes when the work has passed the lead agent's checks and nothing
+  in the tab waits for the user. It doesn't wait for the merge, because the worker
+  keeps running without a tab and `pane.sh open` shows it again.
+- **The worker, its worktree, and its branch** go after the merge, when the review
+  has left no fault open in its part. Until then the same worker fixes the faults.
+- **When the board is printed,** at session start or after compaction, the lead
+  agent does any cleanup that is due.
+
+The branch is deleted from the feature branch's worktree. `git branch -d` compares
+a branch that has no upstream with the current `HEAD`, so in the main checkout it
+refuses a branch that is merged only into the feature branch. No model run tested
+the new text.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
