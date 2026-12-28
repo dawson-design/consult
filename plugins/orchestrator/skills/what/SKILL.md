@@ -25,9 +25,9 @@ Don't start new work, close tabs, or clean up in this turn.
    questions it still has. Don't wait for the reply, or read `~/.claude/jobs`.
 3. **Check each question.** Drop it only if the user settled it or it no longer
    matters. A `proposed` decision, or a choice that you or a worker made, doesn't
-   settle it. Answer it if the goal and the user's decisions do. Either way, tell its
-   worker. If that worker isn't idle, note this in its board entry and tell it when
-   it stops.
+   settle it. Answer it if the goal and the user's decisions do. When you drop or
+   answer one, tell its worker. If that worker isn't idle, note this in its board
+   entry and tell it when it stops.
 4. **Update "Open questions":** add what was missing, and remove what you dropped or
    answered. If you messaged a worker, restart the watcher with it in the list.
 5. **Say** what you dropped or answered and why, which workers you asked, and which

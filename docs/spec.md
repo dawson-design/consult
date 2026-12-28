@@ -641,8 +641,9 @@ again, so it also finds a question that it missed:
 On 2026-12-28 one trial with five stand-in workers tested the version before the
 fixes from a review. It listed the three open questions, dropped the settled one and
 told its worker, asked the worker whose report was gone, and left the busy worker
-alone. The review then found the gaps that the current text closes. Typing `/what`
-also ran the command, and the menu shows `/orchestrator:what` as its first match.
+alone. The review then found the gaps that the current text closes. No model run has
+tested the current text. Typing `/what` also ran the command, and the menu shows
+`/orchestrator:what` as its first match.
 
 ### The Manifest plugin
 
