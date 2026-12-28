@@ -659,13 +659,22 @@ the same day tested the new text with six stand-in workers:
   the worker's text, and the question came after the cut. The lead agent told the
   user that the worker had no open questions, and wrote that on the board.
 
-Two fixes came after that trial, and no model run has tested them:
+Two fixes came after that trial:
 
 - **An idle notice is never a report or an answer.** The lead agent asks the worker to
   send the full text, and says that its questions are unknown until then. The
   command's message tells the worker to reply with SendMessage.
 - **The agent's instructions have the same exception for `claude logs`** as the
   command.
+
+A third trial on the same day, with two stand-in workers, tested both. One worker
+again wrote its answer without sending it. The lead agent asked for the text a second
+time, noted that the worker's questions were unknown, and then listed the question
+that the worker sent. The question kept its number in the next message. In a status
+update without the command, the lead agent said what an open permission prompt asked
+for. The trial didn't test the exact message in the command's step 2: the user had
+told the lead agent not to message workers yet, so it asked the user first and then
+used its own wording.
 
 ### The Manifest plugin
 
