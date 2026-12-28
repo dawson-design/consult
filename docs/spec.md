@@ -565,9 +565,14 @@ clean up after each worker:
 
 - **The tab** closes when the work has passed the lead agent's checks and nothing
   in the tab waits for the user. It doesn't wait for the merge, because the worker
-  keeps running without a tab and `pane.sh open` shows it again.
+  keeps running without a tab and `pane.sh open` shows it again. The tab of a
+  worker that another one replaced closes at once. Its worktree and branch stay
+  until someone has decided what happens to the unmerged work.
 - **The worker, its worktree, and its branch** go after the merge, when the review
   has left no fault open in its part. Until then the same worker fixes the faults.
+  When work won't be merged, the worker and the worktree go after the user has
+  answered. The branch stays, because `git branch -d` refuses it, and the final
+  report names it.
 - **When the board is printed,** at session start or after compaction, the lead
   agent does any cleanup that is due.
 
