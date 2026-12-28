@@ -15,8 +15,8 @@ Art style has drifted on a project that uses Consult. This RFC keeps the user's 
 
 After a couple of days on the new Consult, the maintainer noticed that agents were lax about consistent art style on an illustrated game. The maintainer's theory was that version 21 caused this by removing the checks that used to run every time. The evidence doesn't support that:
 
-- **2026-12-21:** complaints about style also came in a session with version 20.0.1 loaded. It never loaded the `proof` skill, which had the closing check.
-- **2026-12-26 and 27:** the sessions had version 21's core, and an orchestrator from before the artwork check. In both cases the lead agent had put the pictures beside approved ones, and missed the fault. It looked at faces, coats, and legs, and not at the carving or the proportions.
+- **2026-12-21:** complaints about style also came in a session with version 20.0.1 loaded. It never loaded the `proof` skill, which had the closing check. The lead agent had put the pictures beside approved ones. It saw a character's wrong head and eye, passed the picture anyway, and told the user only that the character was larger.
+- **2026-12-26 and 27:** the sessions had version 21's core, and an orchestrator from before the artwork check. The lead agent had compared these pictures too. First it looked at faces, coats, and legs, and not at the carving. Later it checked a character's size in the scene, and not the character's proportions.
 
 An installed plugin changes only when it is updated, so the artwork check of 2026-12-27 had reached `main` and not the sessions.
 
@@ -24,7 +24,7 @@ An installed plugin changes only when it is updated, so the artwork check of 202
 
 In version 20's eval, all of version 20 together used 2.06 times the output tokens. It didn't make more tasks pass: 9 of 10 passed with Consult and 10 of 10 without. That eval measured code, where tests and type checks already catch many mistakes.
 
-Artwork has no such check, and "compare with approved pictures" isn't enough, because the lead agent did that. The text must name what to compare.
+Artwork has no such check, and "compare with approved pictures" isn't enough, because the lead agent did that. The text must name what to compare, and say that each fault is fixed or reported.
 
 ### Gaps in the current checks
 
