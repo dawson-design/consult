@@ -30,9 +30,23 @@ is_repository() {
     [ -d "$1" ] && [ "$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$1" && pwd -P)" ]
 }
 
+# The source is the repository where the mistake happened. Compared with Consult's
+# own checkout, every private name would pass.
+require_source() {
+    is_repository "$1" || fail "The source repository, $1, isn't there. The check needs it."
+    [ ! "$1" -ef "$checkout" ] ||
+        fail "$1 is the Consult checkout. Run new-draft.sh in the repository where the mistake happened."
+}
+
 # The check passes a word that is in the checkout, so the checkout must be
-# Consult's own files and nothing else.
+# Consult's published files and nothing else.
 require_checkout() {
+    require_clean_checkout
+    [ "$(git -C "$checkout" rev-parse HEAD)" = "$(git -C "$checkout" rev-parse refs/remotes/origin/main)" ] ||
+        fail "$checkout isn't at the commit of origin/main. Run checkout.sh. If it has a local commit, delete the folder first."
+}
+
+require_clean_checkout() {
     local url changes
     is_repository "$checkout" || fail "There is no Consult checkout in $checkout. Run checkout.sh."
     url=$(git -C "$checkout" config --get remote.origin.url)
@@ -75,7 +89,7 @@ check_snapshot() {
     local source status
     need git perl
     source=$(cat "$snapshot/source")
-    is_repository "$source" || fail "The source repository, $source, isn't there. The check needs it."
+    require_source "$source"
     require_checkout
     perl "$scripts/find-private.pl" "$snapshot" "$source" "$checkout" "$consult_home/private-terms"
     status=$?

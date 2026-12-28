@@ -9,6 +9,7 @@ umask 077
 need git
 echo "${1:-}" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' || fail "Usage: new-draft.sh TOPIC, in kebab-case."
 source=$(git rev-parse --show-toplevel 2>/dev/null) || fail "Run this in the repository where the mistake happened."
+require_source "$source"
 folder=$corrections/$(date +%Y-%m-%d)-$1
 mkdir -p "$corrections"
 mkdir "$folder" || fail "Pick another topic."

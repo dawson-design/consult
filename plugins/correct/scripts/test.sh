@@ -46,7 +46,7 @@ created() { grep -c '^issue create' "$GH_LOG/calls" 2>/dev/null; }
 # A small Consult repository. git uses it for the GitHub address.
 git init -q -b main "$work/upstream"
 mkdir "$work/upstream/docs"
-echo 'TypeScript code calls getUser. CLAUDE.md has instructions.' > "$work/upstream/docs/spec.md"
+echo 'TypeScript code calls getUser. CLAUDE.md has instructions. See ~/.claude/plugins/synced/.' > "$work/upstream/docs/spec.md"
 commit "$work/upstream" x
 git config --global "url.$work/upstream.insteadOf" https://github.com/dawson-design/consult.git
 
@@ -56,6 +56,7 @@ git init -q -b main "$source"
 git -C "$source" remote add origin git@git.snarfle.example:zorblet-labs/quibble-ledger.git
 git -C "$source" remote add other https://token@code.example.com:8443/Frobnitz/tools/wumpusApp.git
 git -C "$source" remote set-url --push other ssh://git@push.example.net/grizzop/wumpusApp.git
+git -C "$source" remote add azure https://dev.azure.com/quandle/Mauve%20Gribble/_git/Mauve%20Gribble
 echo 'flumboxTotal(GrimbleStore, wuzzle_rate, SNORKEL_LIMIT, getUser)' > "$source/src/plonkery/vexil-map.ts"
 echo '# x' > "$source/CLAUDE.md"
 commit "$source" x
@@ -93,15 +94,20 @@ e=$(draft empty)
 check "new draft: every section is empty, so it blocks" "$(run check-draft.sh "$e" | grep -c 'is empty$')" 7
 
 # Each line is what the check must report, then the text to plant.
-planted='name from a Git remote: Zorblet Labs|Zorblet Labs
-name from a Git remote: QUIBBLE_LEDGER|QUIBBLE_LEDGER
-name from a Git remote: quibbleLedger|quibbleLedger
-name from a Git remote: git.snarfle.example|git.snarfle.example
-name from a Git remote: frobnitz|frobnitz
-name from a Git remote: wumpus-app|wumpus-app
-name from a Git remote: Grizzop|the Grizzop team
-word of a name from a Git remote: Zorblet|a Zorblet project
-word of a name from a Git remote: snarfle|snarfle
+planted='repository or host name: Zorblet Labs|Zorblet Labs
+repository or host name: QUIBBLE_LEDGER|QUIBBLE_LEDGER
+repository or host name: quibbleLedger|quibbleLedger
+repository or host name: git.snarfle.example|git.snarfle.example
+repository or host name: frobnitz|frobnitz
+repository or host name: wumpus-app|wumpus-app
+repository or host name: Grizzop|the Grizzop team
+word of a repository or host name: Zorblet|a Zorblet project
+word of a repository or host name: snarfle|snarfle
+repository or host name: Mauve Gribble|Mauve Gribble
+word of a repository or host name: Snarfle|APISnarfle
+word of a repository or host name: Quandle|IQuandleClient
+file or folder name: frumptious|x/frumptious/y
+path: lib/frumptious/old.ts|lib/frumptious/old.ts
 file or folder name: vexil-map.ts|`vexil-map.ts`
 file or folder name: vexil-map|the vexil-map file
 file or folder name: plonkery|lib/plonkery/other
@@ -125,8 +131,11 @@ email address: someone@example.org|someone@example.org
 ticket number: GRONK-123|GRONK-123
 path in a home folder: /Users/someone|/Users/someone/x
 path in a home folder: /home/someone|/home/someone/x
-term in private-terms: Project Blivet|Project Blivet'
-reverted='Code that is only in evidence.md: revertedGizmo() in reverted-gizmo'
+path in a home folder: ~/gronk/notes|~/gronk/notes
+path in a home folder: $HOME/gronk/notes|$HOME/gronk/notes
+term in private-terms: Project Blivet|Project Blivet
+term in private-terms: ProjectBlivet|APIProjectBlivet'
+reverted='Code that is only in evidence.md: revertedGizmo() in reverted-gizmo, lib/frumptious/old.ts:12'
 echo 'project-blivet' > "$consult/private-terms"
 places=$(printf 'title\n%s' "$(echo "$sections" | tr '|' '\n')")
 # find_all_in PLACE N: plants everything in one place of its own draft.
@@ -174,8 +183,8 @@ check "the destination's own names pass" "$(run check-draft.sh "$d" | head -n 1)
 fill "$d" Cause 'UTF-8 and SHA-256, and CLAUDE.md'
 check "UTF-8, SHA-256, and a file name that Consult has pass" "$(status check-draft.sh "$d")" 0
 
-fill "$d" Versions 'Claude Code 2.1.358, with a read-only checkout'
-check "a version number and an ordinary hyphenated word pass" "$(status check-draft.sh "$d")" 0
+fill "$d" Versions 'Claude Code 2.1.358, with a read-only checkout, from ~/.claude/plugins/synced/'
+check "a version number, an ordinary hyphenated word, and a folder that Consult names pass" "$(status check-draft.sh "$d")" 0
 
 fill "$d" Example 'Project Blivet'; echo 'project blivet' > "$d/allowed-terms"
 other=$(draft second); fill "$other" Example 'Project Blivet'
@@ -188,6 +197,23 @@ mv "$source" "$work/moved"; check "missing source repository: fails closed" "$(s
 mv "$d/source" "$work/moved"; check "missing source file: fails closed" "$(status check-draft.sh "$d")" 2; mv "$work/moved" "$d/source"
 echo flumboxTotal > "$consult/consult/new.md"
 check "a changed checkout: fails closed" "$(status check-draft.sh "$d")" 2; rm "$consult/consult/new.md"
+echo x > "$consult/consult/new.md"; commit "$consult/consult" local
+check "a local commit in the checkout: fails closed" "$(status check-draft.sh "$d")" 2
+git -C "$consult/consult" reset -q --hard origin/main
+
+check "new-draft.sh in the Consult checkout: refused" "$(cd "$consult/consult" && has "$(run new-draft.sh wrong)" 'is the Consult checkout')" yes
+cp "$d/source" "$work/source"; echo "$consult/consult" > "$d/source"
+check "the Consult checkout as the source: fails closed" "$(has "$(run check-draft.sh "$d")" 'is the Consult checkout')" yes
+cp "$work/source" "$d/source"
+
+git clone -q "$source" "$work/sparse"; git -C "$work/sparse" sparse-checkout set --no-cone /CLAUDE.md
+sparse=$(cd "$work/sparse" && "$here/new-draft.sh" sparse); fill "$sparse"
+check "a sparse source: fails closed" "$(run check-draft.sh "$sparse" | grep -c 'is a sparse checkout')$(status check-draft.sh "$sparse")" 12
+
+mkdir "$work/wibble-frotzer"; git init -q "$work/wibble-frotzer"
+local_only=$(cd "$work/wibble-frotzer" && "$here/new-draft.sh" local-only); fill "$local_only" Task 'Work on Wibble Frotzer'
+check "no remote: the folder's name blocks" "$(has "$(run check-draft.sh "$local_only")" 'repository or host name: Wibble Frotzer')" yes
+
 mkdir "$work/few"; for tool in bash dirname git mktemp rm cp cat grep; do ln -s "$(command -v "$tool")" "$work/few/$tool"; done
 check "missing tool: fails closed" "$(PATH=$work/few; run check-draft.sh "$d")" "perl isn't installed, so this can't run."
 

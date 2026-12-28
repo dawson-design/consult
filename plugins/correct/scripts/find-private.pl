@@ -38,9 +38,9 @@ sub main {
     my $masked = mask(mask($text, $address), qr/^## (?:$headings)[ \t]*$/m);
 
     my @found = (
-        find_names($masked, $public, [remote_names($source)], \@terms),
-        find_addresses($text),
-        find_paths($text, $public, source_paths($source)),
+        find_names($masked, $public, [repository_names($source)], \@terms),
+        find_addresses($text, $public),
+        find_paths($text, $public, source_paths($source), $evidence),
         find_identifiers($masked, $public, $source, $evidence, "$snapshot/patterns"),
     );
     my @problems = (
@@ -80,21 +80,21 @@ sub find_missing_sections {
     return @problems;
 }
 
-# Names from the remotes, and the user's own terms. A word of a remote's name also
-# counts alone, when it has five letters or more and Consult's files don't have it.
+# Names of the repository, and the user's own terms. A word of a name also counts
+# alone, when it has five letters or more and Consult's files don't have it.
 sub find_names {
-    my ($text, $public, $remote_names, $terms) = @_;
-    my @names = grep { !$own_name{lc $_} } @$remote_names;
+    my ($text, $public, $repository_names, $terms) = @_;
+    my @names = grep { !$own_name{lc $_} } @$repository_names;
     my @words = grep { /\p{L}{5}/ && !is_public($public, $_, 'any case') } map { split_words($_) } @names;
     return (
-        map({ find_all($text, name_pattern($_), 'name from a Git remote') } @names),
-        map({ find_all($text, name_pattern($_), 'word of a name from a Git remote') } @words),
+        map({ find_all($text, name_pattern($_), 'repository or host name') } @names),
+        map({ find_all($text, name_pattern($_), 'word of a repository or host name') } @words),
         map({ find_all($text, name_pattern($_), 'term in private-terms') } grep { !$own_name{lc $_} } @$terms),
     );
 }
 
 sub find_addresses {
-    my ($text) = @_;
+    my ($text, $public) = @_;
     my $end = qr/[^\s<>"'`()\[\]{}|]/;
     my @found = (
         find_all($text, qr{[a-z][a-z0-9+.-]*://$end+}i, 'URL'),
@@ -104,6 +104,9 @@ sub find_addresses {
         find_all($text, qr/(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/, 'IP address'),
         find_all($text, qr{(?:/Users/|/home/|/root/|[A-Za-z]:[\\/]+Users[\\/]+|-Users-|-home-)[^\s/\\`"']+}, 'path in a home folder'),
     );
+    # Consult's files name folders that every user has, such as ~/.claude/plugins.
+    push @found, grep { !is_public($public, $_->{text}) }
+        find_all($text, qr{(?:~|\$HOME|\$\{HOME\})/[^\s`"'()<>\[\],;|]+}, 'path in a home folder');
     my $home = decode('UTF-8', $ENV{HOME} // '');
     push @found, find_all($text, qr/\Q$home\E/, 'path in a home folder') if length $home > 1;
     $_->{text} =~ s/[.,;:!?*_]+$// for @found;
@@ -119,8 +122,9 @@ sub is_own_url {
 # Paths, and the names of files and folders. A name of one plain word, such as a
 # folder called "billing", counts only inside a path or with an extension.
 sub find_paths {
-    my ($text, $public, $paths) = @_;
-    $text = mask($text, qr{(?:https?://)?github\.com/dawson-design/consult[^\s<>"'`()\[\]{}|]*}i);
+    my ($text, $public, $source_paths, $evidence) = @_;
+    $text = mask_own_urls($text);
+    my $paths = [@$source_paths, map { $_->{text} } find_path_words(mask_own_urls($evidence))];
     my (%name, %seen);
     for my $part (grep { !$seen{$_}++ } map { split m{/}, $_ } @$paths) {
         (my $without_extension = $part) =~ s/(?<=.)\.[^.]+$//;
@@ -128,11 +132,8 @@ sub find_paths {
     }
 
     my @found;
-    while ($text =~ m{([^\s`"'()<>\[\]{},;|*=]*[/\\][^\s`"'()<>\[\]{},;|*=]*)}g) {
-        my ($path, $at) = ($1, $-[1]);
-        $path =~ s/[.:!?]+$//;
-        $path =~ s/:\d+(?::\d+)?$//;
-        $path =~ tr{\\}{/};
+    for my $word (find_path_words($text)) {
+        my ($path, $at) = ($word->{text}, $word->{at});
         my @parts = grep { length > 1 && $_ ne '..' } split m{/}, $path;
         for my $part (@parts) {
             push @found, { kind => 'file or folder name', text => $part, at => $at }
@@ -149,6 +150,18 @@ sub find_paths {
         push @found, { kind => 'file or folder name', text => $word, at => $at } if $name{lc $word};
     }
     push @found, map { find_all($text, qr/\Q$_\E/i, 'file or folder name') } grep { / / } keys %name;
+    return @found;
+}
+
+# Words with a slash, without the line number that can follow a path.
+sub find_path_words {
+    my ($text) = @_;
+    my @found = find_all($text, qr{[^\s`"'()<>\[\]{},;|*=]*[/\\][^\s`"'()<>\[\]{},;|*=]*}, 'path');
+    for my $word (@found) {
+        $word->{text} =~ s/[.:!?]+$//;
+        $word->{text} =~ s/:\d+(?::\d+)?$//;
+        $word->{text} =~ tr{\\}{/};
+    }
     return @found;
 }
 
@@ -178,8 +191,9 @@ sub find_identifiers {
 
 # --- What the draft is compared with
 
-# The organization, repository, and host names in every remote.
-sub remote_names {
+# The organization, repository, and host names in every remote, and the name of the
+# repository's folder. For a worktree, that is the folder of the main one.
+sub repository_names {
     my ($source) = @_;
     my @remotes = git_lines($source, [0], 'remote');
     my @urls = git_lines($source, [0, 1], 'config', '--get-regexp', '^remote\..*\.(url|pushurl)$');
@@ -196,14 +210,25 @@ sub remote_names {
         # Azure DevOps puts the fixed word _git before the repository.
         my @parts = grep { length && $_ ne '_git' } split m{/}, $path;
         die "Can't read the names in the Git remote $url\n" unless @parts;
-        s/\.git$// for @parts;
+        for (@parts) { s/\.git$//; $_ = decode_percent($_) }
         $names{$_} = 1 for @parts, defined $host ? $host : ();
     }
-    return sort keys %names;
+    my ($folder) = git_output($source, [0], 'worktree', 'list', '--porcelain') =~ m{\Aworktree .*?([^/\n]+)\n};
+    die "Can't read the name of the folder of $source\n" unless defined $folder;
+    $names{$folder =~ s/\.git$//r} = 1;
+    return sort grep { length } keys %names;
+}
+
+sub decode_percent {
+    my ($text) = @_;
+    return decode('UTF-8', encode('UTF-8', $text) =~ s/%([0-9A-Fa-f]{2})/chr hex $1/ger);
 }
 
 sub source_paths {
     my ($source) = @_;
+    # git grep skips the files that a sparse checkout leaves out.
+    die "$source is a sparse checkout, so the check can't read all its files. Run: git sparse-checkout disable\n"
+        if grep { /^S / } git_lines($source, [0], 'ls-files', '-t');
     return [git_records($source, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')];
 }
 
@@ -253,7 +278,7 @@ sub name_pattern {
     my $squeezed = squeeze($name);
     return qr/\Q$name\E/i if $squeezed !~ /[\p{L}\p{N}]/;
     my $letters = join '[^\p{L}\p{N}]*', map { quotemeta } split //, $squeezed;
-    my $start = '(?-i:(?<!\p{L})|(?<=\p{Ll})(?=\p{Lu}))';
+    my $start = '(?-i:(?<!\p{L})|(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll}))';
     my $end = length $squeezed >= 5 ? '' : '(?-i:(?!\p{L})|(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll}))';
     return qr/$start$letters$end/i;
 }
@@ -263,6 +288,11 @@ sub mask {
     my ($text, $pattern) = @_;
     $text =~ s/($pattern)/"\x{298}" x length $1/ge;
     return $text;
+}
+
+sub mask_own_urls {
+    my ($text) = @_;
+    return mask($text, qr{(?:https?://)?github\.com/dawson-design/consult[^\s<>"'`()\[\]{}|]*}i);
 }
 
 sub find_all {

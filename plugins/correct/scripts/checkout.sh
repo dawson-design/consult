@@ -10,7 +10,7 @@ if [ ! -e "$checkout" ]; then
     mkdir -p "$consult_home"
     git clone -q "https://github.com/$destination.git" "$checkout" >&2 || fail "Can't clone $destination."
 else
-    require_checkout
+    require_clean_checkout
     git -C "$checkout" pull -q --ff-only >&2 || fail "Can't update $checkout."
 fi
 require_checkout
