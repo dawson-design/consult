@@ -11,7 +11,7 @@ The maintainer decided these on 2026-12-28. Building the RFC isn't agreed yet.
 
 - **The `assets` skill loses two things** to make room for the comparison: the Git LFS line, and the example row for a replaced file.
 - **The comparison also checks position,** such as which side of a fence a character is on.
-- **No tests of the core, one line at a time, when a new model becomes the default.** An earlier version of this RFC proposed them.
+- **No tests of the core, one line at a time,** when a new model becomes the default or in a new eval suite. A few runs for each line can't show a real difference. An earlier version of this RFC proposed both.
 
 ## Summary
 
@@ -120,7 +120,6 @@ The ban on an eval suite is temporary. Updating evals cost time while the rules 
 The conditions go only in "Learning without evals". It already says to consider a small eval once the core has gone a month without an edit, and the core last changed on 2026-12-22. Add the new suite's rules there:
 
 - **Score the result, not the wording.** A case checks that a new status fails the type check, for example.
-- **Test one line at a time,** with and without it.
 - **Grade with scripts where possible.** Use a model as the judge only for what a script can't measure.
 - **Record tokens and time** beside each score.
 - **Run it for a new model or a release,** and not for each edit.
@@ -151,7 +150,7 @@ The maintainer marks each new picture as on style or off style without knowing i
 ## Alternatives considered
 
 - **Add a sentence to the core that turns on linter rules** for unhandled variants and function length. It gives two limits, 30 lines in the core and 40 in the linter, and it restarts the month without edits. With Consult, only 0.7% of functions were longer than 30 lines.
-- **Test the core one line at a time** when a new model becomes the default. A few runs for each line can't show a difference that justifies a cut.
+- **Test the core one line at a time.** See "Decisions".
 - **Restore version 20's checks in the core.** Every session would pay for them, including small code fixes that tests already cover. Version 20 didn't mention artwork.
 - **Have Consult offer a second check for artwork.** The offer counts changed lines, and an image has none.
 - **Review with several models,** as pstack does by default. It costs more on every run, and nothing here shows that one reviewer isn't enough.
