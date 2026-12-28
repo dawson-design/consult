@@ -654,9 +654,18 @@ same day tested that text with six stand-in workers:
 - It dropped two settled questions, told the idle worker, and put a note on the board
   for the busy one.
 - When the workers replied, the next message had the same numbers.
+- It lost one question. A worker whose report was gone wrote its answer, but didn't
+  send it. The lead agent received only the idle notice, which quotes the start of
+  the worker's text, and the question came after the cut. The lead agent told the
+  user that the worker had no open questions, and wrote that on the board.
 
-After that trial, the agent's instructions got the same exception for `claude logs`
-as the command. No model run has tested that line.
+Two fixes came after that trial, and no model run has tested them:
+
+- **An idle notice is never a report or an answer.** The lead agent asks the worker to
+  send the full text, and says that its questions are unknown until then. The
+  command's message tells the worker to reply with SendMessage.
+- **The agent's instructions have the same exception for `claude logs`** as the
+  command.
 
 ### The Manifest plugin
 

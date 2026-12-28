@@ -194,6 +194,9 @@ Leave out secrets. The brief is saved to disk.
   on the change, then start it again with the new states. It sees only the
   workers you listed, so when you start a worker or send one more work, stop the
   watcher with TaskStop and start it with the full list. Run one at a time.
+- An idle notice quotes only the start of the worker's text, so it is never a report
+  or an answer. If the worker sent no message, ask it to send the full text with
+  SendMessage. Until that arrives, its questions are unknown: tell the user so.
 - Don't poll in any other way. End your turn when there is nothing to do.
 - `claude agents --json --all` gives each worker's `state` and `waitingFor`.
   `claude logs` prints raw screen output, so ask the worker instead. The one

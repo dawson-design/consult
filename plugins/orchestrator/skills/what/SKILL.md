@@ -21,8 +21,9 @@ Don't start new work, close tabs, or clean up in this turn.
      for nothing else. A `blocked` worker with no prompt and no question may need
      something else, such as a login: list that too.
 2. **If a worker's report is no longer in the conversation,** and that worker is idle
-   (`done`, or `blocked` with an empty `waitingFor`), ask with SendMessage which
-   questions it still has. Don't wait for the reply, or read `~/.claude/jobs`.
+   (`done`, or `blocked` with an empty `waitingFor`), message it: "Send me every
+   question you still have, with SendMessage." Don't wait for the reply, or read
+   `~/.claude/jobs`.
 3. **Check each question.** Drop it only if the user settled it or it no longer
    matters. A `proposed` decision, or a choice that you or a worker made, doesn't
    settle it. Answer it if the goal and the user's decisions do. When you drop or
