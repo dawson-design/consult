@@ -519,8 +519,8 @@ On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
 game with approved pictures and character model sheets, the user rejected three
 rounds of pictures: a whole set in the wrong style, then options that overdid the
 style and didn't match a character's model sheet, then a character with the wrong
-proportions. The lead agent had judged each picture on its own. These steps found
-the faults:
+proportions. The lead agent had compared the pictures with approved ones, but it
+hadn't compared the carving or the proportions. These steps found the faults:
 
 - **One picture before a set.** The user approves it, and it becomes the reference
   for the others.
