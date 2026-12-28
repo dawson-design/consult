@@ -21,18 +21,16 @@ one.
   A different version alone isn't proof. Name the copy's folder, say how to update
   it, and stop. `claude plugin update` may not change `~/.claude/plugins/synced/`.
 - **Skill not loaded:** change its description.
-- **Rule not followed:** enforce it with a check, or reword it.
+- **Rule not followed:** add a check, or reword it.
 - **No rule:** add one.
 
-## Pick the destination
-
-Use the first that fits.
+## Pick the first destination that fits
 
 - **This repository:** the fix names its files, commands, or tools.
 - **Consult:** right in an unrelated project, in any language, and passes "Test
   for every line" in its `docs/spec.md`.
-- **Orchestrator or Manifest:** right in an unrelated project, and part of that
-  plugin's job.
+- **Orchestrator or Manifest:** right in an unrelated project, and that plugin's
+  job.
 
 ## Fix this repository
 
@@ -40,7 +38,7 @@ Pick the first that works: one way to do the task, a type, a lint rule or CI che
 whose message names the replacement, a test, a written rule.
 
 Show the fix, any rule it deletes, and any CI cost. Change no file before a yes.
-Then, on a branch, never the default one:
+Then, on a non-default branch:
 
 - Show that the check fails on the real mistake.
 - Delete the written rule that it replaces, but never a decision in a feature
@@ -52,11 +50,13 @@ fix, mistake, check, and these steps.
 
 ## Draft a Consult issue
 
-1. `new-draft.sh <topic>` prints a folder. Put the real example in `evidence.md`.
+1. In the repository where the mistake happened, run `new-draft.sh <topic>`. Put
+   the real example in the new folder's `evidence.md`.
 2. Fill `draft.md` in generic terms. **What went wrong:** each step the agent took,
    and why it is wrong. **Example:** invented code with the same fault.
    **Expected:** with the reason. **Versions:** model, coding tool, plugin.
 3. Search `dawson-design/consult` issues, open and closed, for "Correction:". Link
    one of the same kind.
 4. Run `check-draft.sh <folder>`. Reword what it finds. Only the user allows terms.
-5. Show the full title and body. After a yes: `approve.sh <folder> <fingerprint>`.
+5. Show the source repository, and the full title and body. After a yes:
+   `approve.sh <folder> <fingerprint>`.

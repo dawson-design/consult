@@ -23,3 +23,5 @@ yourself:
 - **No account, or another one:** the user picks the account. Give them the command
   that the script printed.
 - **A private name:** reword it. The new text needs a new yes.
+- **No source repository,** such as a removed worktree: put the path of another folder
+  of the same repository in the draft's `source` file. Then get a new check and yes.
