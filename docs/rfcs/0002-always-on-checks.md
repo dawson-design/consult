@@ -3,39 +3,35 @@
 - **Status:** Draft
 - **Author:** Alastair Dawson
 - **Date:** 2026-12-28
-- **Applies to:** `plugins/orchestrator/`, `plugins/manifest/`, one line in `core.md`, and `CLAUDE.md`
+- **Applies to:** `plugins/orchestrator/`, `plugins/manifest/`, `docs/spec.md`, and one line in `CLAUDE.md`
 
 ## Summary
 
-Version 21 removed most of Consult's instructions for checking work, and art style has drifted on a project since then. This RFC puts always-on checks in the orchestrator, which already leads work and checks it. Consult's core stays a list of design choices and gains one sentence. Manifest gains a short comparison step for images, so that sessions without the orchestrator are covered too. The RFC also sets when evals return, because they show whether these checks help.
+Art style has drifted on a project that uses Consult. This RFC keeps the user's corrections in front of the orchestrator, its workers, and its reviewer. Manifest gains a short comparison step for images, so that sessions without the orchestrator are covered too. Consult's core stays as it is. The RFC also sets when evals return, because they show whether these checks help.
 
 ## Problem
 
 ### What happened
 
-After a couple of days on the new Consult, the maintainer noticed that agents were lax about consistent art style on one project. The maintainer's theory is that version 21 caused this by removing the checks that used to run every time. Nobody has tested the theory, and the plugins in use at the time aren't recorded here.
+After a couple of days on the new Consult, the maintainer noticed that agents were lax about consistent art style on an illustrated game. The maintainer's theory was that version 21 caused this by removing the checks that used to run every time. The evidence doesn't support that:
 
-The repository supports part of that theory:
+- **2026-12-21:** complaints about style also came in a session with version 20.0.1 loaded. It never loaded the `proof` skill, which had the closing check.
+- **2026-12-26 and 27:** the sessions had version 21's core, and an orchestrator from before the artwork check. In both cases the lead agent had put the pictures beside approved ones, and missed the fault. It looked at faces, coats, and legs, and not at the carving or the proportions.
 
-- Version 20's `proof` skill had a closing check. The agent reread the request and the user's corrections, looked at each changed file, and listed each requirement with its result. Version 21 has no such step.
-- Version 20 didn't mention artwork, and it told agents not to review their own changes with a subagent. Bringing it back wouldn't add a comparison with approved art.
-- The orchestrator has had an artwork check since 2026-12-27 at 14:24 Pacific. Sessions that started earlier, or that didn't use the orchestrator, had none.
+An installed plugin changes only when it is updated, so the artwork check of 2026-12-27 had reached `main` and not the sessions.
 
 ### Why a general reminder isn't enough
 
-In version 20's eval, extra process used 2.06 times the output tokens. It didn't make more tasks pass: 9 of 10 passed with Consult and 10 of 10 without. That eval measured code, where tests and type checks already catch many mistakes.
+In version 20's eval, all of version 20 together used 2.06 times the output tokens. It didn't make more tasks pass: 9 of 10 passed with Consult and 10 of 10 without. That eval measured code, where tests and type checks already catch many mistakes.
 
-Artwork has no such check. The spec also records a lead agent that judged each picture alone and missed the wrong style. Two agents that compared pictures with approved files found it. What helped was a specific comparison.
+Artwork has no such check, and "compare with approved pictures" isn't enough, because the lead agent did that. The text must name what to compare.
 
 ### Gaps in the current checks
 
 | Gap | Where |
 |---|---|
-| The reviewer gets a command that prints the diff, and a diff doesn't show images | Orchestrator, "Check the work" step 5 |
-| The reviewer reports a bug without having to show it | Orchestrator, step 5 |
-| A user's correction can be lost when the conversation is compacted | Orchestrator, "The board" |
-| After two failed fixes, the next worker can start from the same wrong assumption | Orchestrator, step 3 |
-| The final report doesn't have to give a result for each acceptance check | Orchestrator, "Finish" |
+| A user's correction can be lost when the conversation is compacted, and no step gives it to the workers or the reviewer | Orchestrator |
+| After two failed fixes, the next worker can start from the same wrong assumption | Orchestrator |
 | No step compares a new image with approved ones | Manifest, `assets` |
 
 ## Principle
@@ -52,13 +48,16 @@ Add a check only where nothing automatic catches the mistake, and say exactly wh
 
 ### 1. The orchestrator
 
-These edits add 92 words to an agent file of 2,400.
+These edits add 25 words to an agent file of 2,400.
 
-**Keep corrections on the board.** Add to its list:
+**Keep corrections on the board.** Change the "Decisions" line:
 
 ```markdown
-- **Corrections** that the user made, in their words
+- **Decisions and corrections**, in the user's words where they matter. With a
+  feature tree, only the ones that aren't in it yet
 ```
+
+**Give them to each worker and to the reviewer.** In the brief's list, write "decisions and corrections already made". In step 5 of "Check the work", write "Give it the user's request and corrections in their words".
 
 **Check them.** Add to "Check the work", step 1:
 
@@ -74,75 +73,49 @@ new worker whose brief says to test that first, or take the missing decision to
 the user.
 ```
 
-**Show artwork to the reviewer.** Add to step 5:
-
-```markdown
-For artwork, add the new files and the approved files that they must match,
-because the diff doesn't show them.
-```
-
-**Ask for evidence.** In step 5, replace "It changes nothing":
-
-```markdown
-For a bug, also ask for a command that shows it and the output, or a note that
-nothing was run. The reviewer changes nothing in the project. It can write
-scripts in a temporary folder.
-```
-
-The orchestrator then runs that command when it confirms the finding. pstack's `interrogate` skill drops every finding that nobody ran. This version keeps them and marks them, because some requirements can only be checked by reading.
-
-**Report each result.** In "Finish", replace "how you checked it, what you couldn't check":
-
-```markdown
-each acceptance check and whether it is proven, failed, or not checked
-```
-
 ### 2. Manifest
 
 A worker loads the `assets` skill, and so does a session that the user leads directly. Add to "Use or make one":
 
 ```markdown
-Before you show an image, put it beside that reference and two approved files of
-its kind. Compare line, color, detail, and proportions. Fix what stands out, and
-report what still differs.
+Before you report an image, put it beside each reference that you opened and up to
+two approved files of its kind. Compare line or carving, color, detail, each
+character's features, and measured proportions, where a tenth off is a fault. Redo
+a fault once, then report what still differs.
 ```
 
-The skill has 397 of its 400 words, so other lines have to shrink. A trial edit came to exactly 400. It shortened seven lines and removed "Options outside the repository need no row". That line was added on purpose, so cutting it needs the maintainer's yes.
+The text has 50 words, and the skill has 397 of its 400. A trial edit came to exactly 400. It lost:
+
+- "For large binary files, suggest Git LFS. Don't set it up."
+- the example row for a replaced file. The "Status" line still says how to write one.
+- 25 words from nine other lines, with the same instructions
+
+"Options outside the repository need no row" stays. Without it, an agent might commit every option that nobody picked.
+
+This covers only a project with a feature tree, because the skill's description needs a `manifestdocs.yaml`.
 
 ### 3. Consult
 
-Add one sentence to "A type checker and linter in every new project":
-
-```markdown
-Where the linter has rules for unhandled variants and function length, turn them
-on, with a limit of 40 lines.
-```
-
-The core grows from 837 to 857 words. Two of its rules then fail a check when an agent ignores them. The rule still says about 30 lines. The linter's limit is higher, so that it doesn't force a bad split at line 31.
-
-Nothing else in the core or in `second-check` changes.
+The core, `second-check`, and `site/` don't change.
 
 ### 4. When evals return
 
 The ban on an eval suite is temporary. Updating evals cost time while the rules were still changing. `CLAUDE.md` gives no end date, so an agent reads the ban as permanent. Split its line into two:
 
 ```markdown
-- Don't add an eval suite yet. The core still changes too often. Bring back a
-  small one when the core has gone a month without an edit.
+- Don't add an eval suite yet; see "Learning without evals" in `docs/spec.md`.
 - Don't add CI, a build step, a validator, or generated files. `pages.yml`,
   which publishes `site/`, is the only workflow.
 ```
 
-The core last changed on 2026-12-22. The linter sentence restarts the month, so it should go in early.
+The conditions go only in "Learning without evals". It already says to consider a small eval once the core has gone a month without an edit, and the core last changed on 2026-12-22. Add the new suite's rules there:
 
-The new suite follows these rules:
-
-- **Score the result, not the wording.** A case checks that a new status fails the type check, for example. A rule can then be reworded without a change to its case.
+- **Score the result, not the wording.** A case checks that a new status fails the type check, for example.
 - **Test one line at a time,** with and without it.
 - **Grade with scripts where possible.** Use a model as the judge only for what a script can't measure.
 - **Record tokens and time** beside each score.
 - **Run it for a new model or a release,** and not for each edit.
-- **Take cases from real corrections.** RFC 0001 records the task, the result, and the expected result.
+- **Take cases from real corrections.** A correction issue describes the task, what went wrong, and the expected result.
 
 ### 5. Until then
 
@@ -160,53 +133,56 @@ Start with these lines:
 
 | Line | What we know |
 |---|---|
-| A type checker and linter in every new project | Opus 5.6 agents have said that they don't need it. None of ten Opus 5.5 builds added a linter without it. The spec has no Opus 5.6 run without it |
+| A type checker and linter in every new project | The maintainer's observation, not a test: Opus 5.6 agents have said that they don't need it. None of ten Opus 5.5 builds added a linter without it. The spec has no Opus 5.6 run without it |
 | `background-jobs`: safe to run twice | 8 of 8 runs did this, with and without the line |
 | `api`: idempotency keys | No run added storage for keys, with or without the line. It may need new wording |
 
-These samples are small. They show what to test next, and don't justify a cut by themselves.
+These samples are small. They don't justify a cut by themselves.
+
+## Held
+
+These edits wait until real use shows a need:
+
+- **Show artwork to the reviewer.** The reviewer isn't told to compare it, and it would be a third comparison, after the worker's and the lead agent's.
+- **Ask the reviewer for a command that shows each bug.** No incident calls for it.
+- **Report each acceptance check as proven, failed, or not checked.** No incident calls for it, and the edit deletes "what you couldn't check" from the final report.
 
 ## Test plan
 
-Use the project where the style drifted. Give the same art task to fresh sessions in four setups, three times each:
+1. **Test the comparison text on pictures that exist.** `docs/spec.md` describes six pictures: five with a fault, and one that the user approved. Give them to fresh agents with the old and the new text, and count the faults that each finds. This needs no new images. The new text doesn't mention position, so expect it to miss the character on the wrong side of a fence.
+2. **Compare one pair at a time,** with the edited plugin loaded from a branch with `--plugin-dir`. Write down the expected result first.
 
-| Setup | What it shows |
-|---|---|
-| A. Version 21.3.1 of Consult alone | The baseline |
-| B. A, plus version 20's closing check | Whether the removed check would have been enough |
-| C. A, plus Manifest with the new comparison step | Whether a direct session can hold the style |
-| D. The orchestrator, with all the edits | Whether the reviewer adds anything to C |
+   | Pair | What it shows |
+   |---|---|
+   | Manifest, without and with the new text | Whether a direct session can keep the style |
+   | The orchestrator, without and with the corrections edits | Whether a correction still reaches the work after the conversation is compacted |
 
-The maintainer marks each picture as on style or off style without knowing its setup. Record tokens and time.
+3. **Merge only what passed.**
 
-- If B does as well as C, the maintainer's theory is right, and a closing check should return more widely.
-- If C does as well as D, drop the artwork edit to the reviewer.
-- If none does better than A, the problem is in the reference files or the image model.
-
-The orchestrator's `scripts/test.sh` passed with the trial edits. It covers the scripts, and not the agent's behavior. No agent has run with these edits yet.
+The maintainer marks each new picture as on style or off style without knowing its setup. Record tokens and time. Three runs for each setup are too few to separate a success rate of 60% from one of 90%, so a small trial shows direction only.
 
 ## Alternatives considered
 
-- **Restore version 20's checks in the core.** Every session would pay for them, including small code fixes that tests already cover.
-- **Have Consult offer a second check for artwork.** The offer counts changed lines, and an image has none, so a set of new pictures never triggers it. It could count images. The orchestrator is a better place, because its check needs no question.
+- **Add a sentence to the core that turns on linter rules** for unhandled variants and function length. It gives two limits, 30 lines in the core and 40 in the linter, and it restarts the month without edits. With Consult, only 0.7% of functions were longer than 30 lines.
+- **Restore version 20's checks in the core.** Every session would pay for them, including small code fixes that tests already cover. Version 20 didn't mention artwork.
+- **Have Consult offer a second check for artwork.** The offer counts changed lines, and an image has none.
 - **Review with several models,** as pstack does by default. It costs more on every run, and nothing here shows that one reviewer isn't enough.
-- **Put how to check each feature in Manifest.** A feature could record how to reach it, run it, and prove that it works. This would help the orchestrator, but it affects the file format that `mfd` reads. It needs its own proposal.
+- **Put how to check each feature in Manifest.** It affects the file format that `mfd` reads, so it needs its own proposal.
 
 ## Limits
 
-A session with Consult alone still has no artwork check. The README should say that a project with artwork needs Manifest or the orchestrator.
+A session with Consult alone still has no artwork check. The README should say that a project with artwork needs Manifest, with a feature tree, or the orchestrator.
 
 ## Rollout
 
-1. Merge the Consult sentence, the `CLAUDE.md` change, and the `docs/spec.md` text. The website states the core's size, so update `site/` in the same change.
-2. Run setups A and B before changing the other plugins.
-3. Merge the Manifest edit, then the orchestrator edits, in separate pull requests.
-4. Run setups C and D, and keep the edits that made a difference.
+1. Update the installed plugins, record their versions, and see whether the drift continues.
+2. Merge the `CLAUDE.md` line and the `docs/spec.md` text.
+3. Run the first step of the test plan, and then each pair.
+4. Merge the Manifest edit and the orchestrator edits that passed, in separate pull requests.
 
 ## Open questions
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Which plugins were in use when the style drifted? | Find out first. If the orchestrator's new check was running, this RFC has the wrong cause |
-| 2 | What is the linter's limit for function length? | 40 lines |
-| 3 | Can `assets` lose the line about options outside the repository? | Yes, unless agents have added rows for those files |
+| 1 | Can `assets` lose the Git LFS line and the example row for a replaced file? | Yes. Neither is about which artwork is approved |
+| 2 | Should the comparison also name position, such as what overlaps what? | Decide after the six pictures. The orchestrator's check already names it |
