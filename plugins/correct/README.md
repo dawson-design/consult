@@ -36,18 +36,25 @@ They run only when you type them.
 Name the GitHub account to publish with. The script stops if `gh` uses another one.
 
 ```sh
+mkdir -p ~/.consult
 echo YOUR-LOGIN > ~/.consult/github-account
 ```
 
 Put names that must never be published in `~/.consult/private-terms`, one on each
 line: clients, products, people.
 
+```sh
+mkdir -p ~/.consult
+echo "Client Name" >> ~/.consult/private-terms
+```
+
 ## What the check finds
 
 It reads the issue's title and body, and stops at:
 
-- the organization, repository, and host names in your Git remotes, in any case and
-  with any separator, and each word of them that has five letters or more
+- the organization, repository, and host names in your Git remotes, and the name of
+  the repository's folder, in any case and with any separator. Each word of them that
+  has five letters or more also counts alone
 - paths, file names, and names of several words, such as `camelCase`, `snake_case`,
   `with-hyphens`, `with.dots`, and `@scope/package`, that are in your repository or in
   `evidence.md`
@@ -58,8 +65,8 @@ It reads the issue's title and body, and stops at:
 
 A word that is also in Consult's own files passes, except a whole name from a remote
 or a private term. The check also stops when your repository, the Consult checkout, or
-a tool is missing. If a match is harmless, such as `package.json`, you can allow it for
-that draft.
+a tool is missing, and for a sparse checkout. If a match is harmless, such as
+`package.json`, you can allow it for that draft.
 
 **It can't find:**
 
@@ -68,11 +75,17 @@ that draft.
 - a single word from your code, such as a folder called `billing`, or one word of a
   longer name there
 - a word of fewer than five letters from a remote's name
+- a lowercase name joined to other letters, such as `getzorblet`
+- a lowercase ticket number, an IPv6 address, or a host without `https://` that has an
+  unusual ending
 - a name that is only in files that git ignores, such as `.env`, in a submodule, in
   another branch, or in deleted code that isn't in `evidence.md`
 
 So read the whole text before you say yes. If you work under a client's rules, they
 apply to the text even when it names nothing.
+
+A scan misses sessions that started in a subfolder of the repository, or in a worktree
+that was removed.
 
 ## Files
 
