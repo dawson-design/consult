@@ -1,9 +1,23 @@
 # RFC 0001: A `correct` plugin that sends each correction to the right place
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Author:** Alastair Dawson
 - **Date:** 2026-12-28
 - **Applies to:** a new plugin, `plugins/correct/`
+
+## Decisions
+
+The maintainer decided these on 2026-12-28. Where the text below differs, these apply.
+
+- **Build rollout steps 1 to 3 now.** The project destination, step 4, waits for a real shared skills repository. The plugin doesn't read the `Shared skills:` line.
+- **Consult gets issues only.** The plugin never opens a pull request, branch, or commit against the Consult repository, for any plugin in it. A second correction of the same kind is a new issue that links the first. The issue must describe in detail what went wrong. So a draft has no `change.patch`, and the script checks only the title and the body.
+- **No label.** Someone outside the organization can't set one. The title starts with "Correction: ".
+- **The orchestrator's suggestion comes later.** Open question 3 stays as recommended.
+- **In a repository, a yes comes first.** The agent shows the fix and waits before it changes a file. `/correct:correct` then commits it on a branch, never the default one. `/correct:publish` handles only what leaves the repository.
+- **Two tests for a line.** A line for Consult must pass "Test for every line". A line for the orchestrator or Manifest must be right in an unrelated project and belong to that plugin's job. The agent reads the current spec from its own checkout of Consult.
+- **A decision in a feature tree stays,** even when a check replaces the rule. Other written rules that a check replaces are deleted.
+- **The destination's own names pass:** `github.com`, `dawson-design`, and `consult`.
+- **No configured GitHub account stops publishing.** The script says how to set one. It compares the account only, because an issue has no commit email.
 
 ## Summary
 

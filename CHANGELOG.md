@@ -18,7 +18,13 @@ Consult's core and skills don't change.
   project's features in its repository: requirements, decisions, and artwork. It
   has four skills and one hook, and works on plain Markdown. Install it with
   `/plugin install manifest@consult`.
-- `/plugin install all@consult` installs Consult, the orchestrator, and Manifest.
+- A fourth plugin, `correct`, in `plugins/correct/`. You type `/correct:correct` and
+  what an agent did wrong. It fixes the cause in your repository after you say yes,
+  or drafts an issue for Consult. A script checks the draft for private names, and
+  `/correct:publish` sends only the text that you approved. Install it with
+  `/plugin install correct@consult`.
+- `/plugin install all@consult` installs Consult, the orchestrator, Manifest, and
+  Correct.
 - The orchestrator uses a project's feature tree when there is one. Its README
   says which plugins the workers load.
 - The orchestrator checks artwork before you see it. You approve one picture before
