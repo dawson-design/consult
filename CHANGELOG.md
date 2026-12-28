@@ -36,8 +36,9 @@ Consult's core and skills don't change.
   message with a list of them, or with one line after a quick answer. Before, it
   could stop mentioning older questions.
 - `/orchestrator:what` lists everything that waits for you. The orchestrator checks
-  its board, the workers' reports, and their states again, drops the questions that
-  are already settled, and shows one numbered list.
+  the conversation, its board, the workers' reports, and their states again, drops
+  the questions that you already settled, and shows one list: permission prompts,
+  then numbered questions. A question keeps its number until it is answered.
 
 ## [21.3.1] (2026-12-22)
 

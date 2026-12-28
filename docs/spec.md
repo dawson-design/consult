@@ -613,20 +613,36 @@ again, so it also finds a question that it missed:
 
 - **Only the user starts it.** The skill has `disable-model-invocation: true` and no
   arguments.
-- **It reads three sources:** the whole board, each worker's last report, and each
-  worker's state. The state alone isn't enough. A worker can be `done` while its
-  report has a question, and `claude agents` gives the kind of prompt but not the
-  text of a question.
-- **It asks an idle worker when its report is gone,** for example after compaction,
+- **It reads four sources:** the conversation, the whole board, every report that is
+  still in the conversation, and each worker's state. A lead agent with no workers
+  can still have asked the user something. A question in a first report is lost if
+  the lead agent reads only a second one about fixes. The state alone isn't enough: a
+  worker can be `done` while its report has a question.
+- **It says what a permission prompt asks for.** `claude agents` gives only the kind
+  of wait, so the lead agent reads the end of `claude logs`, and only for this. The
+  entry has no number and no recommendation, because the user answers in the tab and
+  the lead agent never does.
+- **It lists a blocked worker that has no prompt and no question,** because the worker
+  may need something else from the user, such as a login.
+- **It asks an idle worker when a report is gone,** for example after compaction,
   and shows the list without waiting for the reply. It doesn't read
   `~/.claude/jobs`, because Claude Code's documentation says that those files aren't
   a stable interface.
-- **It compares each question with the user's answers and the decisions** before it
-  shows the list, and tells the user which ones it dropped and why.
+- **It drops a question only if the user settled it or it no longer matters,** and
+  tells the user why. A `proposed` decision, or a choice that an agent made, doesn't
+  settle it. The lead agent answers a question that the goal and the user's decisions
+  settle. It tells the worker either way, and a busy worker when it stops.
+- **A question keeps its number until it is answered,** in every "Needs you" and on
+  the board. The user may reply "1 yes" after a worker's reply has started another
+  message.
 - **It only collects and answers.** It starts no new work, closes no tabs, and cleans
   up nothing.
 
-No model run has tested this text either.
+On 2026-12-28 one trial with five stand-in workers tested the version before the
+fixes from a review. It listed the three open questions, dropped the settled one and
+told its worker, asked the worker whose report was gone, and left the busy worker
+alone. The review then found the gaps that the current text closes. Typing `/what`
+also ran the command, and the menu shows `/orchestrator:what` as its first match.
 
 ### The Manifest plugin
 
