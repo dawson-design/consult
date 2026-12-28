@@ -94,14 +94,14 @@ background tab that you can watch or type in:
 | Tern | `TERN_PANE` |
 | tmux | `TMUX_PANE` |
 
+When one runs inside another, the inner one gets the tabs. In any other
+terminal, the orchestrator gives you the `claude attach` command.
+
 The orchestrator closes a worker's tab when the work has passed its checks and
 nothing in the tab waits for you. It opens the tab again if the worker gets more
 work or needs you. After the merge and the review, it removes the worker, its
 worktree, and its branch. The feature branch and its worktree stay until you have
 taken the work.
-
-When one runs inside another, the inner one gets the tabs. In any other
-terminal, the orchestrator gives you the `claude attach` command.
 
 When a worker stops at a permission prompt, the orchestrator tells you which
 tab has it. It never answers the prompt. Claude Code can decline a prompt that

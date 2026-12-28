@@ -237,10 +237,11 @@ Clean up as soon as each of these is true, and only what you started.
 - **The work passed steps 1 and 2, and nothing in the tab waits for the user:**
   close the tab with `pane.sh close <pane id>`. The worker keeps running. Open
   the tab again if it gets more work or needs the user.
-- **The branch is merged, and the review in step 5 left no fault open in it:** run
-  `claude rm <id>`, remove the worktree, delete the branch while in the feature
-  branch's worktree, and take the worker off the board. Work that won't be
-  merged, such as a page of options, is finished when the user has answered.
+- **The branch is merged into the feature branch, and the review in step 5 left no
+  fault open in it:** run `claude rm <id>`, remove the worktree, delete the branch
+  while in the feature branch's worktree, and take the worker off the board. Work
+  that won't be merged, such as a page of options, is finished when the user has
+  answered.
 
 Keep the feature branch and its worktree until the user has taken the work. If a
 command refuses because work isn't saved, stop and tell the user. Never use a
