@@ -606,6 +606,28 @@ workers, the facts, and the next step. The choice:
 
 There is no script, hook, or marker on tabs for this. No model run tested the text.
 
+Also on 2026-12-28 the maintainer chose to add a command, `/orchestrator:what`, in
+`plugins/orchestrator/skills/what/`. The rules above keep a question in "Needs you"
+only after the lead agent has noticed it. The command makes the lead agent look
+again, so it also finds a question that it missed:
+
+- **Only the user starts it.** The skill has `disable-model-invocation: true` and no
+  arguments.
+- **It reads three sources:** the whole board, each worker's last report, and each
+  worker's state. The state alone isn't enough. A worker can be `done` while its
+  report has a question, and `claude agents` gives the kind of prompt but not the
+  text of a question.
+- **It asks an idle worker when its report is gone,** for example after compaction,
+  and shows the list without waiting for the reply. It doesn't read
+  `~/.claude/jobs`, because Claude Code's documentation says that those files aren't
+  a stable interface.
+- **It compares each question with the user's answers and the decisions** before it
+  shows the list, and tells the user which ones it dropped and why.
+- **It only collects and answers.** It starts no new work, closes no tabs, and cleans
+  up nothing.
+
+No model run has tested this text either.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a

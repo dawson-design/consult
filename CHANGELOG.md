@@ -35,6 +35,9 @@ Consult's core and skills don't change.
 - While a question or a permission prompt waits for you, the orchestrator ends each
   message with a list of them, or with one line after a quick answer. Before, it
   could stop mentioning older questions.
+- `/orchestrator:what` lists everything that waits for you. The orchestrator checks
+  its board, the workers' reports, and their states again, drops the questions that
+  are already settled, and shows one numbered list.
 
 ## [21.3.1] (2026-12-22)
 
