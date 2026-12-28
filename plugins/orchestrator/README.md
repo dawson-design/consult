@@ -87,6 +87,14 @@ in. To use another mode, tell the orchestrator.
 Workers use the same model and effort as the orchestrator, and each is a full
 session, so several at once use your plan's limits faster.
 
+To see everything that waits for you, type `/orchestrator:what` at any time. The
+orchestrator reads its board, the workers' reports, and their states again, so it
+also finds a question that it missed. It drops the questions that are already
+settled and tells you why, then shows one numbered list, with permission prompts
+first. Reply with the numbers, such as "1 yes, 2 no". Answer a permission prompt in
+its tab. The command starts no new work, and only you can start it. In any other
+session, it says that it works only in the orchestrator.
+
 ## Terminals
 
 Workers are background sessions, so they run in any terminal and keep running
@@ -135,6 +143,7 @@ the real multiplexer.
 | File | Job |
 |---|---|
 | `agents/orchestrator.md` | The agent's instructions |
+| `skills/what/SKILL.md` | `/orchestrator:what`, which lists what waits for you |
 | `hooks/hooks.json` | Prints the board to an orchestrator when its session starts, resumes, or is compacted |
 | `scripts/board.sh` | Finds the board: one Markdown file per repository in `~/.local/state/orchestrator/`, with the goal, decisions, and workers |
 | `scripts/pane.sh`, `scripts/drivers/` | Open, focus, and close worker tabs |
