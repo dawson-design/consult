@@ -33,13 +33,15 @@ sub main {
     my %allowed = map { squeeze($_) => 1 } lines(read_text("$snapshot/allowed-terms"));
     my @terms = -e $terms_file ? lines(read_text($terms_file)) : ();
     my $public = public_text($checkout);
-    my $masked = mask($text, $address);
+    my $evidence = read_text("$snapshot/evidence.md");
+    my $headings = join '|', @sections;
+    my $masked = mask(mask($text, $address), qr/^## (?:$headings)[ \t]*$/m);
 
     my @found = (
-        find_names($masked, [remote_names($source)], \@terms),
+        find_names($masked, $public, [remote_names($source)], \@terms),
         find_addresses($text),
         find_paths($text, $public, source_paths($source)),
-        find_identifiers($masked, $public, $source, "$snapshot/patterns"),
+        find_identifiers($masked, $public, $source, $evidence, "$snapshot/patterns"),
     );
     my @problems = (
         find_missing_sections($text),
@@ -78,11 +80,15 @@ sub find_missing_sections {
     return @problems;
 }
 
-# Names from the remotes, and the user's own terms.
+# Names from the remotes, and the user's own terms. A word of a remote's name also
+# counts alone, when it has five letters or more and Consult's files don't have it.
 sub find_names {
-    my ($text, $remote_names, $terms) = @_;
+    my ($text, $public, $remote_names, $terms) = @_;
+    my @names = grep { !$own_name{lc $_} } @$remote_names;
+    my @words = grep { /\p{L}{5}/ && !is_public($public, $_, 'any case') } map { split_words($_) } @names;
     return (
-        map({ find_all($text, name_pattern($_), 'name from a Git remote') } grep { !$own_name{lc $_} } @$remote_names),
+        map({ find_all($text, name_pattern($_), 'name from a Git remote') } @names),
+        map({ find_all($text, name_pattern($_), 'word of a name from a Git remote') } @words),
         map({ find_all($text, name_pattern($_), 'term in private-terms') } grep { !$own_name{lc $_} } @$terms),
     );
 }
@@ -95,6 +101,7 @@ sub find_addresses {
         find_all($text, qr{(?<![\w@/.:-])(?:[\w-]+\.)+$host_end(?![\w-])(?:[:/]$end*)?}i, 'URL'),
         find_all($text, qr/[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/, 'email address'),
         find_all($text, qr/(?<![\p{L}\p{N}])[A-Z][A-Z0-9]{1,9}-\d+(?!\w)/, 'ticket number'),
+        find_all($text, qr/(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)/, 'IP address'),
         find_all($text, qr{(?:/Users/|/home/|/root/|[A-Za-z]:[\\/]+Users[\\/]+|-Users-|-home-)[^\s/\\`"']+}, 'path in a home folder'),
     );
     my $home = decode('UTF-8', $ENV{HOME} // '');
@@ -145,20 +152,27 @@ sub find_paths {
     return @found;
 }
 
-# Identifiers of two or more words that are in the source repository's files, in
-# any case, alone or inside a longer one.
+# Names of two or more words that are in the source repository's files or in
+# evidence.md, in any case, alone or inside a longer one: identifiers, words with
+# hyphens or dots, and the scope of a package, such as "@scope" in "@scope/name".
 sub find_identifiers {
-    my ($text, $public, $source, $pattern_file) = @_;
-    my @words = grep {
-        $_->{text} =~ /[\p{L}\p{N}]_+[\p{L}\p{N}]|[\p{Ll}\p{N}]\p{Lu}|\p{Lu}{2}\p{Ll}{2}/ && !is_public($public, $_->{text})
-    } find_all($text, qr/[\p{L}_\$][\p{L}\p{N}_\$]*/, 'identifier');
+    my ($text, $public, $source, $evidence, $pattern_file) = @_;
+    my $word = qr/[\p{L}\p{N}_\$]+/;
+    my @words = grep { !is_public($public, $_->{text}) } (
+        grep({ $_->{text} =~ /[\p{L}\p{N}]_+[\p{L}\p{N}]|[\p{Ll}\p{N}]\p{Lu}|\p{Lu}{2}\p{Ll}{2}/ }
+            find_all($text, qr/[\p{L}_\$][\p{L}\p{N}_\$]*/, 'identifier')),
+        grep({ $_->{text} =~ /\p{L}{2}/ && $_->{text} !~ $not_ticket }
+            find_all($text, qr/$word(?:-$word)+/, 'name with hyphens'),
+            find_all($text, qr/$word(?:-$word)*(?:\.$word(?:-$word)*)+/, 'name with dots')),
+        find_all($text, qr{(?<![\p{L}\p{N}_\$])\@$word(?:[.-]$word)*(?=/)}, 'package scope'),
+    );
     return unless @words;
 
     open my $file, '>:encoding(UTF-8)', $pattern_file or die "Can't write $pattern_file: $!\n";
     print $file "$_->{text}\n" for @words;
     close $file or die "Can't write $pattern_file: $!\n";
-    my $in_source = lc git_output($source, [0, 1],
-        qw(grep --untracked --no-color --no-line-number --no-column -a -h -o -i -F -f), $pattern_file);
+    my $in_source = lc($evidence . "\n" . git_output($source, [0, 1],
+        qw(grep --untracked --no-color --no-line-number --no-column -a -h -i -F -f), $pattern_file));
     return grep { index($in_source, lc $_->{text}) >= 0 } @words;
 }
 

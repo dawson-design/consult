@@ -50,7 +50,7 @@ take_snapshot() {
     [ -s "$1/source" ] || fail "$1/source is missing, so there is no source repository to check against."
     snapshot=$(mktemp -d) || fail "Can't make a temporary folder."
     trap 'rm -rf "$snapshot"' EXIT
-    for file in draft.md source allowed-terms; do
+    for file in draft.md source allowed-terms evidence.md; do
         if [ -e "$1/$file" ]; then
             cp "$1/$file" "$snapshot/$file" || fail "Can't read $1/$file."
         else

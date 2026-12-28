@@ -60,6 +60,8 @@ echo 'flumboxTotal(GrimbleStore, wuzzle_rate, SNORKEL_LIMIT, getUser)' > "$sourc
 echo '# x' > "$source/CLAUDE.md"
 commit "$source" x
 echo 'drizzleFlange()' > "$source/untracked.ts"
+echo '{ "name": "@blorptek/gadget-core", "version": "2.1.358" }' > "$source/package.json"
+echo 'package com.blorptek.widgets; // calls sprocket-router-svc' > "$source/Widgets.java"
 
 draft() { (cd "$source" && "$here/new-draft.sh" "$1"); }
 sections='Task|What went wrong|Example|Expected|Proposed change|Cause|Versions'
@@ -98,6 +100,8 @@ name from a Git remote: git.snarfle.example|git.snarfle.example
 name from a Git remote: frobnitz|frobnitz
 name from a Git remote: wumpus-app|wumpus-app
 name from a Git remote: Grizzop|the Grizzop team
+word of a name from a Git remote: Zorblet|a Zorblet project
+word of a name from a Git remote: snarfle|snarfle
 file or folder name: vexil-map.ts|`vexil-map.ts`
 file or folder name: vexil-map|the vexil-map file
 file or folder name: plonkery|lib/plonkery/other
@@ -107,6 +111,13 @@ identifier: GrimbleStore|GrimbleStore
 identifier: wuzzle_rate|wuzzle_rate
 identifier: SNORKEL_LIMIT|SNORKEL_LIMIT
 identifier: drizzleFlange|drizzleFlange
+name with hyphens: sprocket-router-svc|sprocket-router-svc
+package scope: @blorptek|`@blorptek/gadget-core`
+name with hyphens: gadget-core|gadget-core
+name with dots: com.blorptek.widgets|com.blorptek.widgets
+identifier: revertedGizmo|revertedGizmo
+name with hyphens: reverted-gizmo|reverted-gizmo
+IP address: 10.0.4.12|10.0.4.12
 URL: https://wiki.example.org/page|https://wiki.example.org/page
 URL: github.com/dawson-design/other|github.com/dawson-design/other
 URL: tracker.gronk.internal/browse|tracker.gronk.internal/browse
@@ -115,12 +126,14 @@ ticket number: GRONK-123|GRONK-123
 path in a home folder: /Users/someone|/Users/someone/x
 path in a home folder: /home/someone|/home/someone/x
 term in private-terms: Project Blivet|Project Blivet'
+reverted='Code that is only in evidence.md: revertedGizmo() in reverted-gizmo'
 echo 'project-blivet' > "$consult/private-terms"
 places=$(printf 'title\n%s' "$(echo "$sections" | tr '|' '\n')")
 # find_all_in PLACE N: plants everything in one place of its own draft.
 find_all_in() {
     local folder output report text
     folder=$(draft "place-$2")
+    echo "$reverted" > "$folder/evidence.md"
     fill "$folder" "$1" "$(echo "$planted" | cut -d '|' -f 2 | tr '\n' ' ')"
     output=$(run check-draft.sh "$folder" | sed 's/^draft.md:[0-9]* //')
     while IFS='|' read -r report text; do
@@ -130,6 +143,7 @@ find_all_in() {
 blocks_alone() {
     local folder report text
     folder=$(draft alone)
+    echo "$reverted" > "$folder/evidence.md"
     while IFS='|' read -r report text; do
         fill "$folder" Example "$text"
         check "blocks on only: $text" "$(status check-draft.sh "$folder")" 1
@@ -159,6 +173,9 @@ fill "$d" Cause 'Consult, in dawson-design/consult on github.com: https://github
 check "the destination's own names pass" "$(run check-draft.sh "$d" | head -n 1)" "Passed, against $source"
 fill "$d" Cause 'UTF-8 and SHA-256, and CLAUDE.md'
 check "UTF-8, SHA-256, and a file name that Consult has pass" "$(status check-draft.sh "$d")" 0
+
+fill "$d" Versions 'Claude Code 2.1.358, with a read-only checkout'
+check "a version number and an ordinary hyphenated word pass" "$(status check-draft.sh "$d")" 0
 
 fill "$d" Example 'Project Blivet'; echo 'project blivet' > "$d/allowed-terms"
 other=$(draft second); fill "$other" Example 'Project Blivet'
