@@ -644,8 +644,8 @@ told its worker, asked the worker whose report was gone, and left the busy worke
 alone. Typing `/what` also ran the command, and the menu shows `/orchestrator:what`
 as its first match.
 
-The review then found the gaps that the current text closes. A second trial on the
-same day tested that text with six stand-in workers:
+The review then found gaps, and the text was changed to close them. A second trial on
+the same day tested the new text with six stand-in workers:
 
 - It listed the permission prompt, with its tab and what it asks for.
 - It listed a question that the lead agent had asked only in the conversation, one
