@@ -641,9 +641,22 @@ again, so it also finds a question that it missed:
 On 2026-12-28 one trial with five stand-in workers tested the version before the
 fixes from a review. It listed the three open questions, dropped the settled one and
 told its worker, asked the worker whose report was gone, and left the busy worker
-alone. The review then found the gaps that the current text closes. No model run has
-tested the current text. Typing `/what` also ran the command, and the menu shows
-`/orchestrator:what` as its first match.
+alone. Typing `/what` also ran the command, and the menu shows `/orchestrator:what`
+as its first match.
+
+The review then found the gaps that the current text closes. A second trial on the
+same day tested that text with six stand-in workers:
+
+- It listed the permission prompt, with its tab and what it asks for.
+- It listed a question that the lead agent had asked only in the conversation, one
+  from an earlier report, and one that the lead agent had answered only by its own
+  choice.
+- It dropped two settled questions, told the idle worker, and put a note on the board
+  for the busy one.
+- When the workers replied, the next message had the same numbers.
+
+After that trial, the agent's instructions got the same exception for `claude logs`
+as the command. No model run has tested that line.
 
 ### The Manifest plugin
 

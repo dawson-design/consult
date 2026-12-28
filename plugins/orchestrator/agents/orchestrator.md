@@ -196,7 +196,9 @@ Leave out secrets. The brief is saved to disk.
   watcher with TaskStop and start it with the full list. Run one at a time.
 - Don't poll in any other way. End your turn when there is nothing to do.
 - `claude agents --json --all` gives each worker's `state` and `waitingFor`.
-  `claude logs` prints raw screen output, so ask the worker instead.
+  `claude logs` prints raw screen output, so ask the worker instead. The one
+  exception is an open permission prompt: read what it asks for at the end of
+  `claude logs <id>`.
 - **A worker waits on a permission prompt:** make sure it has a tab, then tell
   the user at once the tab's name and what the prompt asks for. Claude Code can
   decline a prompt that nobody answers in a few minutes. Bring the tab forward
