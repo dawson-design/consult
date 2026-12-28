@@ -1,0 +1,87 @@
+# Correct
+
+Fixes an agent's mistake so that it doesn't come back. You type what was wrong. The
+agent finds the cause, and then does one of two things:
+
+- **In your repository:** it shows you a fix, such as a type, a lint rule, or a test.
+  After your yes, it commits the fix on a branch.
+- **For Consult and the other plugins here:** it drafts a public issue. A script
+  checks the draft for private names, and nothing is sent until you approve the text.
+
+A place for skills that several of your repositories share isn't there yet.
+
+## Install
+
+You need Claude Code, `git`, and `perl`. To publish, you also need the GitHub CLI, `gh`.
+
+```
+/plugin marketplace add dawson-design/consult
+/plugin install correct@consult
+```
+
+It works alone. `/plugin install all@consult` installs it with the other plugins.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/correct:correct <what was wrong>` | Handles one mistake |
+| `/correct:correct scan` | Lists mistakes that happened at least twice in this repository. It reads the saved sessions of this repository only |
+| `/correct:publish <draft folder>` | Publishes a draft that you approved, as an issue on `dawson-design/consult` |
+
+They run only when you type them.
+
+## Before you publish
+
+Name the GitHub account to publish with. The script stops if `gh` uses another one.
+
+```sh
+echo YOUR-LOGIN > ~/.consult/github-account
+```
+
+Put names that must never be published in `~/.consult/private-terms`, one on each
+line: clients, products, people.
+
+## What the check finds
+
+It reads the issue's title and body, and stops at:
+
+- the organization, repository, and host names in your Git remotes, in any case and
+  with any separator
+- paths, file names, and identifiers such as `camelCase` and `snake_case` names that
+  are in your repository and not in Consult's
+- URLs outside the Consult repository, email addresses, ticket numbers, and paths in a
+  home folder
+- your private terms
+- a missing or empty section
+
+It also stops when your repository, the Consult checkout, or a tool is missing. If a
+match is harmless, such as `package.json`, you can allow it for that draft.
+
+**It can't find:**
+
+- a description of a private system that doesn't name it
+- people's names, unless they are in `private-terms`
+- a single common word, such as a folder called `billing`, or one word of a longer name
+- a name that is only in ignored files, in another branch, or in deleted code
+
+So read the whole text before you say yes. If you work under a client's rules, they
+apply to the text even when it names nothing.
+
+## Files
+
+| File | Job |
+|---|---|
+| `skills/` | The two skills, each at most 400 words |
+| `scripts/checkout.sh` | Clones or updates `~/.consult/consult`, a copy of the Consult repository that is only for reading |
+| `scripts/sessions.sh` | Lists the saved sessions of this repository |
+| `scripts/new-draft.sh` | Starts a draft in `~/.consult/corrections/` |
+| `scripts/check-draft.sh` | Prints what blocks a draft, or its fingerprint |
+| `scripts/approve.sh` | Records your yes for the text with that fingerprint |
+| `scripts/publish.sh` | Checks the approval, the text, and the account, and then opens the issue |
+| `scripts/lib.sh`, `scripts/find-private.pl` | The steps that those scripts share, and the rules of the check |
+| `scripts/test.sh` | Tests the scripts with local repositories and a fake `gh`. Run it by hand |
+
+A draft's folder has `draft.md`, which is what gets published, and `evidence.md`, the
+real example, which never is. It also has `source`, `allowed-terms`, `approved`, and
+`published`, which the scripts read.
