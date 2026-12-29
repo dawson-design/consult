@@ -42,13 +42,12 @@ It works alone. Two other plugins in this marketplace add to it, and
   workers update the tree before the code. At the end you accept or reject the
   requirements that they or the orchestrator added, the decisions that they proposed,
   and the artwork that they made. A feature is approved only when you agreed to its
-  current requirements. The board then has
-  only the work in progress.
+  current requirements. The board then has only the work in progress.
 
 If a project has a feature tree and you don't have Manifest, the orchestrator
-reads the tree's Markdown files. If a project has no tree and you have
-Manifest, the orchestrator can suggest one, and a worker starts it only if you say
-yes. To start a tree without Manifest, install it first. The tree must be committed on the branch
+reads the tree's Markdown files. If a project has no tree and you have Manifest, the
+orchestrator can suggest one, and a worker starts it only if you say yes. To start a
+tree without Manifest, install it first. The tree must be committed on the branch
 that the work starts from.
 
 ### Plugins in the workers' sessions
