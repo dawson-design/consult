@@ -7,29 +7,29 @@ description: "Choices for jobs, queues, workers, scheduled tasks, and retries. U
 
 ## Before adding a job
 
-- **In the request first.** Do fast work in the request when the user waits for it.
-  Use a job for slow work or retries after the request ends.
+- **In the request first.** Do fast work there when the user waits for it. Use a job
+  for slow work or retries after the request ends.
 - **The existing database over a message broker.** Store the queue in a database
   table until you can name a need it can't meet.
 
 ## Jobs
 
-- **Safe to run twice.** A queue can deliver a job twice, even simultaneously. For a
-  database write, save the job's ID under a unique constraint in the same
-  transaction. A duplicate ID means the job is finished, not failed. When calling
-  another service, send the same idempotency key on every attempt. If it accepts none
-  and the result is unknown, check what happened before calling again.
+- **Safe to run twice.** A queue can deliver a job twice, even simultaneously. Make a
+  database write the job's last step, and save the job's ID under a unique constraint
+  in the same transaction. Queue any later call to another service as a second job in
+  that transaction. Then a duplicate ID means finished, not failed. Every attempt at
+  a call sends the same idempotency key. If the service accepts none and the result
+  is unknown, check what happened before calling again.
 - **IDs over objects.** Put record IDs in the job, not whole records, sessions, or
   requests, and load current data when it runs. To reproduce a past event, such as a
   sale on a receipt, save its values when it happens, and load those.
-- **Queue the job with the data it needs.** Write the job and its data in one
-  transaction, so the data exists first. For a separate queue system, write an outbox
-  row in that transaction, and queue the job from it under the row's ID.
+- **Queue the job with the data it needs.** Write both in one transaction. For a
+  separate queue system, write an outbox row in that transaction, and queue the job
+  from it under the row's ID.
 - **One small piece of work per job.** Split a large batch, so a retry repeats only
   the failed part.
-- **Old jobs after a deploy.** If the job format changes, let old jobs finish before
-  the new code runs, or read both formats until they are gone, then delete the old
-  path.
+- **Old jobs after a deploy.** If the job format changes, let old jobs finish first,
+  or read both formats until they are gone, then delete the old path.
 
 ## Failures
 
@@ -41,6 +41,5 @@ description: "Choices for jobs, queues, workers, scheduled tasks, and retries. U
 
 ## Queues
 
-- **Separate queues for urgent and slow work.** A large import mustn't delay a
-  password reset.
+- **Separate queues for urgent and slow work,** such as password resets and imports.
 - **One run at a time for scheduled tasks.** Use a lock across servers.
