@@ -10,8 +10,8 @@ description: "Choices for schemas, constraints, indexes, and migrations. Use whe
 - **Database constraints over checks in code.** Use unique, foreign key, and check
   constraints. Two concurrent requests can both pass a check in code.
 - **Indexes with the migration that needs them.** Add one for each new foreign key
-  and for columns that new queries filter or sort by, unless an existing index, such
-  as a composite one, already covers them. If you leave one out, say why.
+  and for columns new queries filter or sort by, unless an existing index, such
+  as a composite one, covers them. If you leave one out, say why.
 - **An outbox table over writing to two systems.** When a database change must also
   send an event or start a job, write both rows in one transaction. A separate
   process sends the event.
@@ -35,14 +35,14 @@ Use these for a large table that the application uses during the migration. Migr
 small table in one step. Treat an unknown size as large.
 
 - **Indexes without blocking writes.** Build them with the database's online option.
-- **Constraints in two steps.** Add the constraint for new rows first, then validate
-  existing rows.
+- **Constraints in two steps.** Add one for new rows first, then validate existing
+  rows.
 - **Backfills in small batches.** Run each batch in its own transaction. Save
   progress in that transaction, or select only rows that still need the change, so a
   second run can continue.
 
 ## Deploys
 
-- **One step by default.** If the user asks for no downtime, split the change: add
-  the new column or table, send all new writes to both, copy the data, switch reads,
-  then remove the old one once no running code uses it.
+- **One step by default.** If the user asks for a deploy with no downtime, split the
+  change: add the new column or table, send all new writes to both, copy the data,
+  switch reads, then remove the old one once no running code uses it.

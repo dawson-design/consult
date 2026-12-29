@@ -7,7 +7,7 @@ description: "Choices for logs, request IDs, health checks, metrics, traces, and
 
 ## How much to add
 
-Choose the level by who depends on the project, not its size:
+Choose the level by who depends on the project, not its code size:
 
 | Project | Needs |
 |---|---|
@@ -24,7 +24,7 @@ asks.
   `payment.failed`, and put details in typed fields. Don't put values in the name or
   a sentence.
 - **One event per request or job.** Record the result, duration, and request or job
-  ID in it. Add other events only for a decision or state change.
+  ID. Add other events only for a decision or state change.
 - **One log entry per error.** Log it where the code handles it, not in every
   function that passes it on.
 - **`error` only for a failure that someone must fix.** Log invalid input and
@@ -47,7 +47,7 @@ asks.
 ## Metrics and alerts
 
 - **Request count, errors, and duration first.** Record them for each endpoint and
-  service that the code calls.
+  each service that the code calls.
 - **IDs in logs and traces, not in metric labels.** Use labels with few possible
   values, such as the status or a route pattern like `/orders/{id}`. Each new value
   adds cost.

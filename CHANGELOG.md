@@ -44,9 +44,9 @@ model run tested the new text.
 
 ### Changed
 
-- `background-jobs` and `api` prevent repeated work after a crash or a second
-  delivery. When one database stores both, the job's ID or the idempotency key goes in
-  the same transaction as the change.
+- `background-jobs` and `api` say how to prevent repeated or lost work after a crash
+  or a second delivery. They cover a database write, a call to another service, and
+  work that does both.
 - `background-jobs` also covers a job that reproduces a past event, such as a sale on
   a receipt, and jobs that are still in the queue when a deploy changes their format.
 - `api` sends `Sunset` only with an end date from you, and verifies a webhook that the
