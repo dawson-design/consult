@@ -1,6 +1,7 @@
 # Consult rebuild: PRD and tech spec
 
-Status: this document describes version 21.3.1 of Consult, dated 2026-12-22.
+Status: this document describes version 21.3.1 of Consult, dated 2026-12-22, and
+the changes since then.
 The core is in `core.md` and eleven skills are in `skills/`. Version 21.0.0 was
 released on 2026-12-18. Milestone 1's checks ran on that day with Claude Code
 2.1.352 and the 21.0.0 rules, and each passed in a single run. "Milestones"
@@ -183,7 +184,12 @@ of version 20 from 2026-11-22.
 - **One variant per state:** since 21.2.0 the line also covers a status beside
   nullable fields. A script written under 21.0.0 combined the two in one type,
   and it reported an unreadable file as missing. A database row can still
-  combine them, so an agent doesn't split a table to follow the rule.
+  combine them, so an agent doesn't split a table to follow the rule. The last
+  sentence is there because an agent that followed the earlier text exactly could
+  merge independent facts into one set of variants. An invoice can be both overdue
+  and disputed. States that exclude each other still need variants. The maintainer
+  approved the sentence on 2026-12-28. It came from a reading of the text, with no
+  recorded mistake and no model run.
 - **Every variant by name:** a test on 2026-12-21 added a new status to the type
   in each of the ten saved builds and ran the type checker. It reported the
   calculation of the balance due in 1 of 5 builds without Consult and 1 of 5
@@ -832,8 +838,8 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: a guide, not a limit. It has 837 words in version 21.3.1, up from
-  778 in 21.2.0 and 568 in 21.1.0. The old core has 1,028. The core had a limit
+- `core.md`: a guide, not a limit. It has 859 words, up from 837 in version
+  21.3.1, 778 in 21.2.0, and 568 in 21.1.0. The old core has 1,028. The core had a limit
   of 500 words until 2026-12-18. The maintainer raised it to 525 so that the
   second-check line
   could go in without removing an agreed line, and to 575 on 2026-12-21 for
