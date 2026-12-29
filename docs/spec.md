@@ -582,8 +582,8 @@ README describes its files and how to test them.
 
 When a project has a feature tree, the orchestrator uses it as the record of
 requirements, decisions, and artwork, and its board has only live work. Without
-one, it works as before. It doesn't need the Manifest plugin for this, because
-the tree is plain Markdown.
+one, it works as before. It doesn't need the Manifest plugin to use a tree that
+exists, because the tree is plain Markdown. Starting a tree needs Manifest's skills.
 
 On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
 game with approved pictures and character model sheets, the user rejected three
@@ -746,6 +746,29 @@ for. The trial didn't test the exact message in the command's step 2: the user h
 told the lead agent not to message workers yet, so it asked the user first and then
 used its own wording.
 
+On 2026-12-28 the review that changed Consult's skills also covered the orchestrator.
+These changes come from it. No model run tested them:
+
+- **A new permission prompt for a blocked worker.** `scripts/watch.sh` compares
+  `waitingFor` as well as the state. Before, it reported nothing when a worker that
+  was already `blocked` stopped at a prompt. Two prompts with the same text between
+  two polls still look the same.
+- **Approval only of what the user agreed to.** A feature is marked `approved` only if
+  the user agreed to all its current requirements. Before, it was marked when no
+  proposed decision was open, so an answer about a picture could approve requirements
+  that nobody agreed to. At the end, the lead agent lists the requirements that it or
+  a worker added or changed, without those that the user already agreed to.
+- **The goal's start commit.** The board records it before any change to the feature
+  tree. The lead agent compares each worker's diff with that worker's own base
+  commit. The reviewer gets the feature branch's diff from the start commit, so the
+  diff includes the changed requirements.
+- **A new tree only with Manifest.** The lead agent suggests a tree only when it has
+  the `manifest` skills. If the user asks for one without them, it tells the user to
+  install Manifest first.
+- **A missing answer in `/orchestrator:what`.** When the list is empty but a worker's
+  answer is missing, the message names that worker and doesn't say that nothing is
+  open.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
@@ -770,7 +793,7 @@ decisions were lost in chat, and each session needed the same explanation.
 - **One hook.** It prints an outline of the tree at session start, and nothing in
   a project with no tree.
 - **A tree only when the user asks for one,** or says yes to the orchestrator's
-  suggestion. It goes in its own folder, `docs/features/` by default, because
+  suggestion, which the orchestrator makes only when Manifest is installed. It goes in its own folder, `docs/features/` by default, because
   `mfd check` reads every Markdown file in the tree's folder.
 - **The record of how artwork looks.** Since 2026-12-27, the "Shows" column says what
   an approved file is the reference for. A rule about the look, or a look that later
@@ -786,6 +809,30 @@ decisions were lost in chat, and each session needed the same explanation.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.
+
+These changes come from the same review on 2026-12-28. No model run tested them:
+
+- **Only features in the outline.** It lists pages whose ID starts with `fd-`, and
+  leaves out `assets/` at any depth, as it does `decisions/` and `briefs/`.
+- **One accepted decision on a topic.** While a replacement is `proposed`, the old
+  decision stays `accepted`. When a person has chosen the replacement, before or after
+  the agent wrote the file, the agent sets both statuses in the same edit. The earlier
+  text could leave two accepted decisions, which `mfd check` reports as an error.
+- **Outside constraints.** One is a decision only when it changes the design, such as
+  a provider's largest batch size. The agent never invents a reason for a person's
+  choice.
+- **A pointer that names no tree.** When `.manifestdocs/config.yaml` names no tree in
+  the repository, `manifest:context` tells the user the path and doesn't search
+  further. The hook already stopped there.
+- **Behavior that the user didn't ask for.** The agent removes it or proposes it. It
+  changes a requirement only to what the user agreed to, or as a `draft`.
+- **Removing a feature.** Before the agent asks, it names the decisions, assets, and
+  child features in the folder.
+- **Links to a replaced picture.** When the new picture is approved, the agent changes
+  the links in code and current documents. The old file's row and the decision records
+  keep their links to the old file.
+- **The check that the skills run** is now `mfd check --strict --offline`, which a tree
+  already had to pass.
 
 ### Installing all three
 

@@ -64,6 +64,25 @@ model run tested the new text.
 - `ui-design` says when to use a list, a table, or cards.
 - The core's "One variant per state" keeps facts that can be true together, such as
   overdue and disputed, as separate fields.
+- The orchestrator tells you about a permission prompt even when the worker was
+  already waiting for something else.
+- The orchestrator marks a feature approved only when you agreed to all its current
+  requirements. At the end it lists the requirements that it or a worker added or
+  changed.
+- The orchestrator suggests a feature tree only when Manifest is installed. If you ask
+  for a tree without it, it tells you to install Manifest first.
+- `/orchestrator:what` names a worker whose answer is missing, and no longer says that
+  nothing is open.
+- Manifest's outline at session start lists only features.
+- When you choose a replacement for a decision, Manifest marks the new one accepted and
+  the old one superseded together.
+- Manifest names the decisions, assets, and child features in a folder before it asks
+  to remove the feature.
+- Manifest tells you when `.manifestdocs/config.yaml` names no tree in the repository.
+- Manifest removes or proposes behavior that you didn't ask for, and doesn't write it
+  into the requirements as agreed.
+- When you approve a replacement picture, Manifest changes the links in code and
+  current documents, and keeps the old links in its records.
 
 ## [21.3.1] (2026-12-22)
 
