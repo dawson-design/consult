@@ -287,6 +287,11 @@ A skill lists the choices for one topic. The first version has eleven:
 | `observability`, `background-jobs` | Choices from the `observability` and `async-systems` skills in version 19.0.0 |
 | `compare-options`, `pull-request`, `pr-review`, `second-check` | New |
 
+On 2026-12-28 a review of the text found lines that led to a wrong result even when
+an agent followed them exactly. The changes dated 2026-12-28 in the sections below
+come from that review, except where a section says otherwise. No model run tested
+them.
+
 #### The `api` skill
 
 The text is in `skills/api/SKILL.md`. The old skill had 637 words plus four
@@ -307,6 +312,18 @@ reference files with 733 more. These parts changed or stayed behind:
 Version 21.2.0 removed the line about `200` with an empty list for an empty
 collection, because agents already return it. That is a judgment, not a
 measurement.
+
+Three lines changed on 2026-12-28:
+
+- **Idempotency keys:** the earlier text stored the key before the work. After a
+  crash, the key stayed and every retry got `409`. The key, the write, and the
+  response are now in one transaction when they share a database. Each key belongs
+  to one consumer and one operation, so two consumers can send the same key.
+- **`Sunset`:** the header needs an end date, so an agent would invent one. The
+  agent now sends it only with a date from the user. A compatible addition gets no
+  new version.
+- **Webhooks:** the earlier text described only the webhooks that a project sends.
+  For one that it receives, the provider sets how to verify the signature.
 
 One line is an exception to the core: in an existing API, use the format it
 already has. Without that line, new endpoints would return a different error

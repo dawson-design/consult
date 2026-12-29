@@ -5,46 +5,46 @@ description: "Design choices for HTTP APIs. Use when adding or changing an endpo
 
 # HTTP APIs
 
-In an existing API, keep its response and error format.
+Keep an existing API's response and error format.
 
 ## Contract
 
-- **Every response in the contract.** Before writing the handler, list them all,
-  errors included. Use the OpenAPI spec if the project has one or the API is new.
-  If the framework generates the spec, or an existing API has none, use types.
+- **Every response in the contract.** List them all, errors included, before
+  writing the handler. Write or extend the OpenAPI spec. If the framework
+  generates it, or an existing API has none, use types.
 - **Plain JSON for data, Problem Details (RFC 9457) for errors.** Report all
-  input errors together, and name each field.
-- **A request ID in every error.** Log the same ID with the failure.
+  input errors together, by field.
+- **A request ID in every error.** Log it with the failure.
 - **A new version only when asked.** If the user asks for backward
-  compatibility, add one and mark the old one with `Deprecation` and `Sunset`
-  headers.
+  compatibility, add one only for a breaking change. Send `Deprecation` on the
+  old one, and `Sunset` only with an end date from the user.
 
 ## Status codes
 
-Pick the status by where the failure happens.
+Pick by where the failure happens.
 
-- `422` for well-formed input that breaks a domain rule; `400` for input that
-  can't be parsed.
-- `404` over `403` when the response must not show that the resource exists.
-- `503` when a dependency is down, `504` when it times out, and `502` when its
-  response is unusable. Don't pass its status or body through.
+- `400` for malformed input; `422` for input that breaks a domain rule.
+- `404` over `403` to hide that the resource exists.
+- `503` when a dependency is down, `504` on a timeout, `502` for an unusable
+  response. Don't relay its status or body.
 
 ## Behavior
 
-- **Checks at the route, not in middleware.** Use middleware for
-  authentication, logging, tracing, and rate limits. Put validation, ownership
-  checks, and authorization in the route or the domain code.
-- **Cursors over page numbers.** Order by a key with a unique tiebreaker, and cap
-  the page size on the server. Return `400` for a bad cursor, not the first
+- **Checks at the route, not in middleware.** Put validation, ownership checks,
+  and authorization in route or domain code. Use middleware for authentication,
+  logging, tracing, and rate limits.
+- **Cursors over page numbers.** Order by a key with a unique tiebreaker, and
+  cap page size on the server. Return `400` for a bad cursor, not the first
   page. Page numbers suit small, static lists.
-- **Idempotency keys for writes that consumers retry.** Store the key
-  atomically before the work, and return the stored response for a repeat. Return
-  `422` for the same key with a different body, and `409` while the first request
-  is still running.
-- **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256. Send
-  a stable event ID for dropping repeats.
-- **A timeout on every call to another service.** If you add retries, retry only
-  idempotent requests that failed for a temporary reason, in one layer, with
-  capped, jittered backoff.
+- **Idempotency keys for writes that consumers retry.** Claim each key
+  atomically, per consumer and operation. If the key and write share a database,
+  claim, write, and save the response in one transaction, so a crash releases
+  the key. Return the stored response for a repeat, `422` for a different body,
+  and `409` while the first request runs.
+- **Signed webhooks.** When sending, sign the raw body and a timestamp with
+  HMAC-SHA-256, and send a stable event ID for dropping repeats. When receiving,
+  verify the signature as the provider documents.
+- **A timeout on every call to another service.** Limit retries to idempotent
+  requests with temporary failures, in one layer, with capped, jittered backoff.
 - **Polling, server-sent events, or WebSockets over a streaming platform.** Add
   one only for a named need, such as replay or fan-out.
