@@ -11,7 +11,7 @@ checkpoints, stops for approval, a check for each requirement, and a closing
 report. In version 20's eval, the design choices changed the code. The steps
 didn't make more tasks pass: 10 of 10 passed without Consult and 9 of 10 with
 it, and Consult used 2.06 times the output tokens. Version 21 keeps the
-choices: 5,119 words, down from 12,336. No eval has run on version 21.
+choices: 5,120 words, down from 12,336. No eval has run on version 21.
 
 ## What loads
 

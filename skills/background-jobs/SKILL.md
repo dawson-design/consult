@@ -18,8 +18,8 @@ description: "Choices for jobs, queues, workers, scheduled tasks, and retries. U
   database write the job's last step, and save the job's ID under a unique constraint
   in the same transaction. Queue any later call to another service as a second job in
   that transaction. Then a duplicate ID means finished, not failed. Every attempt at
-  a call sends the same idempotency key. If the service accepts none and the result
-  is unknown, check what happened before calling again.
+  a call sends the same idempotency key. If the service accepts none, lock the job to
+  one worker, and check what happened before calling.
 - **IDs over objects.** Put record IDs in the job, not whole records, sessions, or
   requests, and load current data when it runs. To reproduce a past event, such as a
   sale on a receipt, save its values when it happens, and load those.
