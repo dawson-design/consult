@@ -10,13 +10,13 @@ Keep an existing API's response and error format.
 ## Contract
 
 - **Every response in the contract.** List them all, errors included, before
-  writing the handler. Write or extend the OpenAPI spec. If the framework
-  generates it, or an existing API has none, use types.
+  coding. Write or extend the OpenAPI spec. If the framework generates it, or an
+  existing API has none, use types.
 - **Plain JSON for data, Problem Details (RFC 9457) for errors.** Report all
   input errors together, by field.
 - **A request ID in every error.** Log it with the failure.
 - **A new version only when asked.** If the user asks for backward
-  compatibility, add one only for a breaking change. Send `Deprecation` on the
+  compatibility, add one for breaking changes only. Send `Deprecation` on the
   old one, and `Sunset` only with an end date from the user.
 
 ## Status codes
@@ -39,8 +39,8 @@ Pick by where the failure happens.
 - **Idempotency keys for writes that consumers retry.** Claim each key
   atomically, per consumer and operation. If the key and write share a database,
   claim, write, and save the response in one transaction, so a crash releases
-  the key. Return the stored response for a repeat, `422` for a different body,
-  and `409` while the first request runs.
+  the key. Return the stored response for a repeat, `422` for a different
+  body. A repeat during the first request waits or gets `409`.
 - **Signed webhooks.** When sending, sign the raw body and a timestamp with
   HMAC-SHA-256, and send a stable event ID for dropping repeats. When receiving,
   verify the signature as the provider documents.

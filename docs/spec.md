@@ -318,7 +318,9 @@ Three lines changed on 2026-12-28:
 - **Idempotency keys:** the earlier text stored the key before the work. After a
   crash, the key stayed and every retry got `409`. The key, the write, and the
   response are now in one transaction when they share a database. Each key belongs
-  to one consumer and one operation, so two consumers can send the same key.
+  to one consumer and one operation, so two consumers can send the same key. A
+  repeat that arrives during the first request usually waits for that transaction,
+  so the line allows a wait or a `409`.
 - **`Sunset`:** the header needs an end date, so an agent would invent one. The
   agent now sends it only with a date from the user. A compatible addition gets no
   new version.
@@ -430,8 +432,10 @@ only choices. Remove either one if real use shows the same result.
   - **Safe to run twice:** the earlier text let a worker check whether the work was
     done and then do it. Two workers can both pass that check, and a worker can stop
     after a call to another service and before it records the result. A unique
-    constraint and an idempotency key cover both cases. A job from an outbox row uses
-    the row's ID, because the process that reads the table can queue one row twice.
+    constraint and an idempotency key cover both cases. A duplicate ID counts as
+    finished, because an agent could otherwise put the job on the list of failed
+    jobs. A job from an outbox row uses the row's ID, because the process that reads
+    the table can queue one row twice.
   - **IDs over objects:** current data is wrong for a past event. The price on a
     receipt can change before the job runs, so the job reads values saved at the time
     of the event.
