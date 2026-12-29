@@ -106,7 +106,7 @@ alone, and installing Consult doesn't install the others.
 | `consult` | Which design to pick for the code |
 | [`orchestrator`](plugins/orchestrator/README.md) | A lead agent that agrees features with you, runs other Claude Code sessions as workers, and checks their work |
 | [`manifest`](plugins/manifest/README.md) | A tree of the project's features in its repository: requirements, decisions, and approved artwork |
-| [`correct`](plugins/correct/README.md) | A command that you type after an agent's mistake. It fixes the cause, in your repository or with an issue for Consult |
+| [`correct`](plugins/correct/README.md) | A command that you type after an agent's mistake. It proposes a fix for the repository, or drafts a Consult issue for you to approve |
 
 Together, on one project: you agree a feature with the orchestrator, and it reads
 that feature's requirements and decisions from the tree. Its workers update the
