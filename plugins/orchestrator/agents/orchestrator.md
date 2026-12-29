@@ -46,7 +46,8 @@ A hook prints the board's path and content when the session starts and after
 the conversation is compacted. Update the file with Bash whenever one of these
 changes, because it is all you have after compaction:
 
-- **Goal** and its acceptance checks
+- **Goal**, its acceptance checks, and its start commit: the commit before any work
+  on the goal, including a change to the feature tree
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
 - **Open questions** for the user, only here: one line each, with its number, your
@@ -76,7 +77,7 @@ worker starts it with `manifest:feature`.
 
 1. **Agree the goal from the tree.** Load the feature with `manifest:context`. Its
    requirements are the acceptance checks. Tell the user which will change and
-   which are new. The base commit must contain the tree: if the tree is
+   which are new. The goal's start commit must contain the tree: if the tree is
    uncommitted or on another branch, tell the user before you start.
 2. **Commit the tree change first.** A worker writes the requirements
    (`manifest:feature`) and the user's decisions, as `accepted`, with the user's
@@ -147,12 +148,15 @@ check sound or motion.
 
 ## Start a worker
 
-1. Choose the base commit: the tip of the branch that the project's
-   instructions name for new work, otherwise its default branch. Every worker
-   on a goal starts from the same commit. With a feature tree and more than one
-   worker, that is the commit with the tree change. For the rest of an
-   artwork set, it is the commit that records the first one as approved, and what it
-   is the reference for.
+1. Before the first worker, choose the goal's start commit: the tip of the branch
+   that the project's instructions name for new work, otherwise its default branch.
+   Write it on the board. It is the base commit of every worker on the goal, except:
+   - With a feature tree and more than one worker, one worker changes the tree from
+     the start commit. The base of the others is the commit with that change.
+   - For the rest of an artwork set, the base is the commit that records the first
+     one as approved, and what it is the reference for.
+   - For a worker in the feature branch's worktree, the base is the commit that the
+     branch is at when the worker starts.
 2. Create the worktree in the folder that the project's instructions name:
    `git worktree add --no-track .claude/worktrees/<name> -b <branch> <base-commit>`
 3. Write the brief to a temporary file with a quoted heredoc (`<<'EOF'`), so the
@@ -224,8 +228,8 @@ Leave out secrets. The brief is saved to disk.
 
 Nothing is done until all of this is true.
 
-1. **You read the whole diff** from the base commit, against the goal and the
-   project's instructions. With a feature tree, also compare it with the feature's
+1. **You read the whole diff** from the worker's own base commit, against the goal
+   and the project's instructions. With a feature tree, also compare it with the feature's
    requirements and accepted decisions, and check that it uses only `approved`
    artwork, or new artwork `in review`. Look for what is missing as well as what is
    wrong: tests that don't test the behavior, changes outside the brief, weakened
@@ -244,9 +248,9 @@ Nothing is done until all of this is true.
    one is open.
 5. **A fresh reviewer read the combined change.** Start one with the Agent
    tool on your own model. Give it the user's request in their words, the
-   command that prints the diff, the project's instructions, and the feature's
-   file if there is one. Leave out
-   your opinion and the checks you ran. Ask only for bugs, unmet parts of the
+   command that prints the feature branch's diff from the goal's start commit, the
+   project's instructions, and the feature's file if there is one. Leave out your
+   opinion and the checks you ran. Ask only for bugs, unmet parts of the
    request, and broken instructions, each with a file, a line, and what goes
    wrong. It changes nothing. The agreed goal is the user's yes to this
    review. Confirm each finding in the code, and send the real ones to a
