@@ -1,6 +1,6 @@
 {
   "name": "correct",
-  "description": "Fixes an agent's mistake so that it doesn't come back. You type what was wrong, and the agent finds the cause and suggests a fix for the repository. When the cause is in Consult, it drafts a public issue, checks it for private names, and publishes it only after you approve the text.",
+  "description": "Proposes a fix for the repository after an agent's mistake, or drafts a Consult issue for you to approve. You type what was wrong, and the agent finds the cause. An issue is public, so a script checks it for private names, and the plugin publishes it only after you approve the text.",
   "author": {
     "name": "Dawson Design Ltd.",
     "url": "https://github.com/dawson-design"
