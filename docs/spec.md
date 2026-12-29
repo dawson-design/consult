@@ -386,7 +386,17 @@ choice looks wrong, and a suggested change for an obvious error.
   doesn't ask. The cost is extra steps for some small tables. The lines about the
   lock timeout and about testing on the production
   engine moved to "Migrations". A change to a small table in use can also wait
-  for a lock, and every migration needs the same engine.
+  for a lock, and every migration needs the same engine. Four lines changed on
+  2026-12-28:
+  - **Indexes:** the agent adds none for columns that an existing index covers.
+  - **Backfills:** a transaction for each batch doesn't tell a second run where to
+    start. The agent saves the progress in that transaction, or selects only rows that
+    still need the change.
+  - **No downtime:** the earlier steps lost rows written between the copy and the
+    switch. New writes now go to both places before the copy starts, and the old one
+    stays until no running code uses it.
+  - **Lock timeout:** a waiting schema change "can block" later queries on the table.
+    Whether it does depends on the lock type and the engine.
 
 #### The `observability` and `background-jobs` skills
 
