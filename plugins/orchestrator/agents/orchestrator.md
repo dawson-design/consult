@@ -46,8 +46,8 @@ A hook prints the board's path and content when the session starts and after
 the conversation is compacted. Update the file with Bash whenever one of these
 changes, because it is all you have after compaction:
 
-- **Goal**, its acceptance checks, and its start commit: the commit before any work
-  on the goal, including a change to the feature tree
+- **Goal**, its acceptance checks, and its start commit: the last commit before any
+  work on the goal, so before any change to the feature tree
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
 - **Open questions** for the user, only here: one line each, with its number, your
@@ -203,8 +203,9 @@ Leave out secrets. The brief is saved to disk.
   `'<id>=blocked:permission prompt'`. Without it, the watcher reports the same
   prompt again at once. It exits at the first change in a state or a `waitingFor`,
   and starts your next turn. Act on the change, then start it again with the new
-  values. It sees only the workers you listed, so when you start a worker or send one more work, stop the
-  watcher with TaskStop and start it with the full list. Run one at a time.
+  values. It sees only the workers you listed, so when you start a worker or send
+  one more work, stop the watcher with TaskStop and start it with the full list.
+  Run one at a time.
 - An idle notice quotes only the start of the worker's text, so it is never a report
   or an answer. If the worker sent no message, ask it to send the full text with
   SendMessage. Until that arrives, its questions are unknown: tell the user so.
@@ -231,10 +232,10 @@ Leave out secrets. The brief is saved to disk.
 Nothing is done until all of this is true.
 
 1. **You read the whole diff** from the worker's own base commit, against the goal
-   and the project's instructions. With a feature tree, also compare it with the feature's
-   requirements and accepted decisions, and check that it uses only `approved`
-   artwork, or new artwork `in review`. Look for what is missing as well as what is
-   wrong: tests that don't test the behavior, changes outside the brief, weakened
+   and the project's instructions. With a feature tree, also compare it with the
+   feature's requirements and accepted decisions, and check that it uses only
+   `approved` artwork, or new artwork `in review`. Look for what is missing as well
+   as what is wrong: tests that don't test the behavior, changes outside the brief, weakened
    checks, leftover code.
 2. **You ran the acceptance checks yourself,** in the worker's worktree, and
    read the output.
