@@ -39,9 +39,10 @@ END {
         print "This outline is cut: it shows " printed " of " count " features. To find the rest, search the tree's Markdown files for lines that start with \"id: fd-\"."
 }
 
-# Adds the feature in a file. Returns 0 when the file isn't a feature.
+# Adds the feature in a file. Returns 0 when the file isn't a feature: its ID
+# doesn't start with "fd-".
 function add(path, level,    line) {
-    if (!read_frontmatter(tree "/" path) || field["id"] == "") return 0
+    if (!read_frontmatter(tree "/" path) || field["id"] !~ /^fd-/) return 0
     line = sprintf("%" (level * 2) "s", "") "- " clean(field["title"], 100) \
         " (" clean(field["id"], 20) ", " (field["status"] == "" ? "no status" : clean(field["status"], 20)) ") " clean(prefix path, 300)
     lines[++count] = line
