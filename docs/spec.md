@@ -606,6 +606,76 @@ workers, the facts, and the next step. The choice:
 
 There is no script, hook, or marker on tabs for this. No model run tested the text.
 
+Also on 2026-12-28 the maintainer chose to add a command, `/orchestrator:what`, in
+`plugins/orchestrator/skills/what/`. The rules above keep a question in "Needs you"
+only after the lead agent has noticed it. The command makes the lead agent look
+again, so it also finds a question that it missed:
+
+- **Only the user starts it.** The skill has `disable-model-invocation: true` and no
+  arguments.
+- **It reads four sources:** the conversation, the whole board, every report that is
+  still in the conversation, and each worker's state. A lead agent with no workers
+  can still have asked the user something. A question in a first report is lost if
+  the lead agent reads only a second one about fixes. The state alone isn't enough: a
+  worker can be `done` while its report has a question.
+- **It says what a permission prompt asks for.** `claude agents` gives only the kind
+  of wait, so the lead agent reads the end of `claude logs`, and only for this. The
+  entry has no number and no recommendation, because the user answers in the tab and
+  the lead agent never does.
+- **It lists a blocked worker that has no prompt and no question,** because the worker
+  may need something else from the user, such as a login.
+- **It asks an idle worker when a report is gone,** for example after compaction,
+  and shows the list without waiting for the reply. It doesn't read
+  `~/.claude/jobs`, because Claude Code's documentation says that those files aren't
+  a stable interface.
+- **It drops a question only if the user settled it or it no longer matters,** and
+  tells the user why. A `proposed` decision, or a choice that an agent made, doesn't
+  settle it. The lead agent answers a question that the goal and the user's decisions
+  settle. It tells the worker either way, and a busy worker when it stops.
+- **A question keeps its number until it is answered,** in every "Needs you" and on
+  the board. The user may reply "1 yes" after a worker's reply has started another
+  message.
+- **It only collects and answers.** It starts no new work, closes no tabs, and cleans
+  up nothing.
+
+On 2026-12-28 one trial with five stand-in workers tested the version before the
+fixes from a review. It listed the three open questions, dropped the settled one and
+told its worker, asked the worker whose report was gone, and left the busy worker
+alone. Typing `/what` also ran the command, and the menu shows `/orchestrator:what`
+as its first match.
+
+The review then found gaps, and the text was changed to close them. A second trial on
+the same day tested the new text with six stand-in workers:
+
+- It listed the permission prompt, with its tab and what it asks for.
+- It listed a question that the lead agent had asked only in the conversation, one
+  from an earlier report, and one that the lead agent had answered only by its own
+  choice.
+- It dropped two settled questions, told the idle worker, and put a note on the board
+  for the busy one.
+- When the workers replied, the next message had the same numbers.
+- It lost one question. A worker whose report was gone wrote its answer, but didn't
+  send it. The lead agent received only the idle notice, which quotes the start of
+  the worker's text, and the question came after the cut. The lead agent told the
+  user that the worker had no open questions, and wrote that on the board.
+
+Two fixes came after that trial:
+
+- **An idle notice is never a report or an answer.** The lead agent asks the worker to
+  send the full text, and says that its questions are unknown until then. The
+  command's message tells the worker to reply with SendMessage.
+- **The agent's instructions have the same exception for `claude logs`** as the
+  command.
+
+A third trial on the same day, with two stand-in workers, tested both. One worker
+again wrote its answer without sending it. The lead agent asked for the text a second
+time, noted that the worker's questions were unknown, and then listed the question
+that the worker sent. The question kept its number in the next message. In a status
+update without the command, the lead agent said what an open permission prompt asked
+for. The trial didn't test the exact message in the command's step 2: the user had
+told the lead agent not to message workers yet, so it asked the user first and then
+used its own wording.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a

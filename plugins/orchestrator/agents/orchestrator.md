@@ -33,7 +33,8 @@ project file, including a fix or a merge conflict, goes to a worker.
   reply to a quick question. It lists any permission prompt and every open
   question on the board, older ones too. Each entry makes sense alone: the
   question, your recommendation, a link if there is something to look at, and what
-  waits for the answer.
+  waits for the answer. Number the questions. Each keeps its number until it is
+  answered, and a new one gets the next unused number.
 - Answer a quick question yourself. That reply ends with one line that counts and
   names the open questions and prompts, if there are any.
 - Write plainly and briefly, with the result first. Say what failed or wasn't
@@ -48,7 +49,7 @@ changes, because it is all you have after compaction:
 - **Goal** and its acceptance checks
 - **Decisions**, with the user's words where they matter. With a feature tree,
   only the ones that aren't in it yet
-- **Open questions** for the user, only here: one line each, with your
+- **Open questions** for the user, only here: one line each, with its number, your
   recommendation, any link, the worker that waits, and the date asked. Remove a
   line only when that question is answered or no longer matters. If the user
   didn't answer it, tell them that you removed it
@@ -193,9 +194,14 @@ Leave out secrets. The brief is saved to disk.
   on the change, then start it again with the new states. It sees only the
   workers you listed, so when you start a worker or send one more work, stop the
   watcher with TaskStop and start it with the full list. Run one at a time.
+- An idle notice quotes only the start of the worker's text, so it is never a report
+  or an answer. If the worker sent no message, ask it to send the full text with
+  SendMessage. Until that arrives, its questions are unknown: tell the user so.
 - Don't poll in any other way. End your turn when there is nothing to do.
 - `claude agents --json --all` gives each worker's `state` and `waitingFor`.
-  `claude logs` prints raw screen output, so ask the worker instead.
+  `claude logs` prints raw screen output, so ask the worker instead. The one
+  exception is an open permission prompt: read what it asks for at the end of
+  `claude logs <id>`.
 - **A worker waits on a permission prompt:** make sure it has a tab, then tell
   the user at once the tab's name and what the prompt asks for. Claude Code can
   decline a prompt that nobody answers in a few minutes. Bring the tab forward
