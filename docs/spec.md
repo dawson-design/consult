@@ -376,7 +376,11 @@ choice looks wrong, and a suggested change for an obvious error.
   mistake that the spec shows. The earlier text forbade both.
 - **`money-and-dates`:** replaces `domain-modeling`. The core already covers one
   variant per state. Since 21.3.0 the agent asks whether to round by line or by
-  total only when the results can differ.
+  total only when the results can differ. Three lines changed on 2026-12-28. One
+  rounding rule for the whole project was wrong where tax rounds by line and a cash
+  total rounds to a coin, so there is now one for each kind of amount. A repeating
+  event needs a defined result when the clocks skip its local time or reach it twice.
+  The offset rule covers moments only, because a birthday has no offset.
 - **`database`:** requires a migration tool, from the framework or an established
   library. It leaves out SQL over ORM, because some frameworks include an ORM.
   It also leaves out steps for one specific database. Expand-and-contract steps
