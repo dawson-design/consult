@@ -454,11 +454,15 @@ what it does with the findings.
   group above that. The number is the PR limit in `pull-request`. A group
   divides the change by pull request or business domain, with four agents at
   most, so each agent checks one part and not the whole change.
-- **The brief:** the second agent gets the user's request and the command that
-  prints the diff. It doesn't get the first agent's summary, reasons, or list
-  of checks, so it doesn't start from the first agent's conclusions.
+- **The brief:** the second agent gets the user's request, the user's later
+  corrections, the command that prints the diff, and a list of new files that git
+  doesn't track. It doesn't get the first agent's summary, reasons, or list
+  of checks, so it doesn't start from the first agent's conclusions. The
+  corrections and the new files were added on 2026-12-28. Without the corrections,
+  the second agent could report corrected behavior as a fault. `git diff` leaves out
+  the new files.
 - **The findings:** the first agent confirms each finding in the code. It fixes
-  the ones that hold and belong to the request, and tells the user about every
+  the confirmed faults that belong to the request, and tells the user about every
   finding.
 - **One round:** the agent asks once and doesn't ask again after it fixes the
   findings.
