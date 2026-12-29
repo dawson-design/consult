@@ -373,7 +373,11 @@ choice looks wrong, and a suggested change for an obvious error.
   The old rules about failing tests first and proof reports stay behind. The skill
   names RSpec and Vitest only as examples of a style, so an agent can choose any
   library that has it. Since 21.3.0 a test can also change for a rename, or for a
-  mistake that the spec shows. The earlier text forbade both.
+  mistake that the spec shows. The earlier text forbade both. Since 2026-12-28 an
+  agent can also repair a test's own setup, such as a broken fixture or a use of the
+  real clock, if the tested case and the expected result stay the same. The ban on
+  Cucumber covers only new suites, because it contradicted "use the project's library"
+  where the existing suite uses Cucumber.
 - **`money-and-dates`:** replaces `domain-modeling`. The core already covers one
   variant per state. Since 21.3.0 the agent asks whether to round by line or by
   total only when the results can differ. Three lines changed on 2026-12-28. One
