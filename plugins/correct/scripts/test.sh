@@ -25,16 +25,32 @@ has() { case "$1" in *"$2"*) echo yes ;; *) echo no ;; esac; }
 commit() { git -C "$1" add -A && git -C "$1" commit -qm "$2"; }
 
 # The fake gh logs in as the account in $GH_LOG/login, and keeps what it receives.
+# These variables change it:
+#   GH_MEET=1       the login call returns only when a second run has made it too,
+#                   so both runs are past the first checks. It fails after 30 seconds
+#   GH_FAIL=1       creates the issue, and then fails
+#   GH_LOCK=FOLDER  creates the issue, and then makes the folder read-only
 cat > "$work/bin/gh" <<'GH'
 #!/bin/bash
 printf '%s\n' "$*" >> "$GH_LOG/calls"
 case "$1 $2" in
-    "api --hostname") cat "$GH_LOG/login" ;;
+    "api --hostname")
+        if [ -n "${GH_MEET:-}" ]; then
+            echo x >> "$GH_LOG/met"
+            tries=0
+            while [ "$(wc -l < "$GH_LOG/met")" -lt 2 ]; do
+                tries=$((tries + 1)); [ $tries -lt 300 ] || exit 1
+                sleep 0.1
+            done
+        fi
+        cat "$GH_LOG/login" ;;
     "issue create")
         while [ $# -gt 0 ]; do
             case "$1" in --title) printf %s "$2" > "$GH_LOG/title" ;; --body-file) cat "$2" > "$GH_LOG/body" ;; esac
             shift
         done
+        [ -z "${GH_FAIL:-}" ] || exit 1
+        [ -z "${GH_LOCK:-}" ] || chmod a-w "$GH_LOCK"
         echo "https://github.com/dawson-design/consult/issues/7" ;;
     *) exit 1 ;;
 esac
@@ -233,6 +249,7 @@ echo 'default' >> "$consult/private-terms"
 check "a term added after approval: blocks" "$(status publish.sh "$d")" 1
 echo 'project-blivet' > "$consult/private-terms"
 check "nothing was published so far" "$(created)" 0
+check "a run that stops at a check leaves no claim" "$([ -e "$d/publishing" ] && echo claim)" ''
 
 check "publish: prints the issue's URL" "$(run publish.sh "$d")" https://github.com/dawson-design/consult/issues/7
 check "publish: sends the exact title" "$(cat "$GH_LOG/title")" "$(head -n 1 "$work/approved.md" | cut -c 3-)"
@@ -240,6 +257,37 @@ check "publish: sends the exact body" "$(cat "$GH_LOG/body")" "$(tail -n +3 "$wo
 check "publish: to the Consult repository" "$(grep -c '^issue create --repo github.com/dawson-design/consult ' "$GH_LOG/calls")" 1
 check "publish again: blocks" "$(status publish.sh "$d")$(created)" 11
 check "evidence.md never reaches gh" "$(cat "$GH_LOG"/* | grep -c 'real example')" 0
+
+# approved TOPIC: prints the folder of a new draft that is ready to publish.
+approved() { local folder; folder=$(draft "$1"); fill "$folder"; approve "$folder"; echo "$folder"; }
+may_have_posted() { echo "An earlier run may have posted this issue. Look for it on GitHub before you remove $1/publishing."; }
+
+d=$(approved race); : > "$GH_LOG/calls"
+for n in 1 2; do (GH_MEET=1 status publish.sh "$d" > "$work/race.$n") & done
+wait
+check "two runs at once: only one creates the issue" "$(created)" 1
+check "two runs at once: one succeeds, and the other stops" "$(sort "$work"/race.* | tr '\n' ' ')" '0 1 '
+check "two runs at once: the URL is saved" "$(cat "$d/published")" https://github.com/dawson-design/consult/issues/7
+
+d=$(approved failed); old=$(print_of "$d"); : > "$GH_LOG/calls"
+check "gh fails: names the claim" "$(GH_FAIL=1 run publish.sh "$d")" \
+    "gh failed, and may have posted the issue. Look for it on GitHub before you remove $d/publishing."
+check "gh failed: the claim has the title" "$(cat "$d/publishing")" 'Correction: The agent caught an error and returned a default'
+check "gh failed: the next run stops" "$(run publish.sh "$d")" "$(may_have_posted "$d")"
+check "the claim doesn't change the fingerprint" "$(print_of "$d")" "$old"
+echo 'One more line.' >> "$d/draft.md"; approve "$d"
+check "gh failed: a run after a new approval stops too" "$(run publish.sh "$d")" "$(may_have_posted "$d")"
+check "gh failed: gh created one issue in all" "$(created)" 1
+
+d=$(approved unsaved); : > "$GH_LOG/calls"
+check "the URL can't be saved: prints it" "$(has "$(GH_LOCK=$d run publish.sh "$d")" 'Published as https://github.com/dawson-design/consult/issues/7')" yes
+chmod u+w "$d"
+check "the URL wasn't saved: the next run stops" "$(run publish.sh "$d")" "$(may_have_posted "$d")"
+check "the URL wasn't saved: gh created one issue in all" "$(created)" 1
+
+d=$(approved locked); : > "$GH_LOG/calls"; chmod a-w "$d"
+check "the claim can't be written: nothing is sent" "$(run publish.sh "$d")$(created)" "Can't write $d/publishing, so nothing was sent.0"
+chmod u+w "$d"
 
 # Sessions of this repository, of its worktree, and of folders with similar names.
 git -C "$source" worktree add -q "$work/quibble-ledger/.trees/w" 2>/dev/null
