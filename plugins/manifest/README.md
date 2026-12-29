@@ -23,7 +23,8 @@ Inside Claude Code:
 ```
 
 It works alone. With the [orchestrator](../orchestrator/README.md), the workers
-read and update the tree. `/plugin install all@consult` installs both, and Consult.
+read and update the tree. `/plugin install all@consult` installs every plugin
+in this marketplace.
 
 ## Start a tree
 

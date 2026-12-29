@@ -33,8 +33,9 @@ Inside Claude Code:
 /plugin install orchestrator@consult
 ```
 
-It works alone. Two other plugins in this marketplace add to it, and
-`/plugin install all@consult` installs all three:
+It works alone. Two other plugins in this marketplace add to it.
+`/plugin install all@consult` installs all of them, and
+[Correct](../correct/README.md):
 
 - **Consult:** the workers follow its design choices.
 - **[Manifest](../manifest/README.md):** in a project with a feature tree, the

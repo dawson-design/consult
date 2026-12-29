@@ -561,19 +561,19 @@ hooks/hooks.json                  sends core.md to sessions and subagents
 core.md                           the always-on rules
 skills/<name>/SKILL.md            topic rules, one folder per skill
 docs/spec.md                      this document
-docs/corrections.md               choices an agent got wrong in real use
+docs/rfcs/                        proposals, with the maintainer's decisions on each
 CLAUDE.md                         instructions for working in this repository
 site/                             the website
 .github/workflows/pages.yml       publishes site/ when it changes on main
 README.md, CHANGELOG.md           for people who install or update the plugin
 plugins/orchestrator/             a second plugin; see "The orchestrator plugin"
 plugins/manifest/                 a third plugin; see "The Manifest plugin"
-plugins/all/                      installs the other three; see "Installing all three"
+plugins/correct/                  a fourth plugin; see "The Correct plugin"
+plugins/all/                      installs the other four; see "Installing them together"
 ```
 
 The repository root is the plugin. No file is generated from another, so an
-edit to `core.md` takes effect in the next session. `docs/corrections.md`
-doesn't exist yet. Milestone 2 adds it with the first correction.
+edit to `core.md` takes effect in the next session.
 
 An installed copy contains every file in the repository, the website included.
 Claude Code loads only the core and the skills into context. A commit that
@@ -610,8 +610,8 @@ On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
 game with approved pictures and character model sheets, the user rejected three
 rounds of pictures: a whole set in the wrong style, then options that overdid the
 style and didn't match a character's model sheet, then a character with the wrong
-proportions. The lead agent had judged each picture on its own. These steps found
-the faults:
+proportions. The lead agent had compared the pictures with approved ones, but it
+hadn't compared the carving or the proportions. These steps found the faults:
 
 - **One picture before a set.** The user approves it, and it becomes the reference
   for the others.
@@ -855,14 +855,44 @@ These changes come from the same review on 2026-12-28. No model run tested them:
 - **The check that the skills run** is now `mfd check --strict --offline`, which a tree
   already had to pass.
 
-### Installing all three
+### The Correct plugin
+
+On 2026-12-28 the maintainer accepted RFC 0001 and added a fourth plugin, `correct`.
+The user types `/correct:correct` after an agent's mistake, and the agent finds the
+cause and fixes it at the strongest level that works. `docs/rfcs/0001-correct-plugin.md`
+has the reasons and the maintainer's decisions.
+
+- **Its own plugin.** It tells an agent how to work. "Wording" covers it, and its
+  skills have a limit of 400 words each. Both run only when the user types them.
+- **Two destinations.** The repository gets a commit on a branch, after the user says
+  yes to the fix. Consult gets an issue, and never a pull request, branch, or commit.
+  Shared project skills wait for a real repository that has them.
+- **A script checks for private names.** A user can be on a client's project, so a
+  leaked name is the worst fault that this plugin can have. The script compares the
+  title and body with the source repository, and stops when it can't.
+- **The scripts, not the skill's text, enforce the order.** The approval stores a
+  fingerprint of the checked text. `publish.sh` compares it, runs the check again, and
+  compares the GitHub account. A script can't tell whether a person said yes; the
+  skill says to get it.
+- **One run posts a draft.** Two runs at once could both post it, and so could a second
+  run after GitHub's answer was lost. So `publish.sh` creates the file `publishing`,
+  which must not exist yet, just before it opens the issue, and leaves it there. An
+  agent deletes it only after it looked for the issue on GitHub and the user said yes.
+- **Two changes to RFC 0001,** from a review on 2026-12-28. A skill that didn't load
+  gets a new description only if the session listed it and the description doesn't
+  cover the task. An issue can be about any plugin in this repository, Correct included.
+- **Words in Consult's own files pass,** because they are public. The check reads them
+  from a checkout in `~/.consult/consult`, which nothing else changes.
+
+### Installing them together
 
 On 2026-12-26 the maintainer also chose that people can install the plugins one
 at a time or together, and that none of them may need another. The `all` plugin
-has only a README and a `plugin.json`, whose `dependencies` name the other three. A test on
-that day with Claude Code 2.1.358 installed and enabled all three with
-`/plugin install all@consult`. Uninstalling `all` leaves them until
-`claude plugin prune`.
+has only a README and a `plugin.json`, whose `dependencies` name the others. A test on
+that day with Claude Code 2.1.358 installed and enabled the three plugins of that day
+with `/plugin install all@consult`. A test on 2026-12-28 with the same
+version installed and enabled all four, and `correct` alone. Uninstalling `all`
+leaves them until `claude plugin prune`.
 
 The `plugin.json` files in `plugins/` have no `version`, for the reason in
 "Layout".
@@ -1009,8 +1039,8 @@ Check with `wc -w`.
 ### Checks
 
 For Consult, `claude plugin validate .` is the only check, run by hand before a
-release. The orchestrator and Manifest each also have a `scripts/test.sh`, run by
-hand after a change to their scripts. The validator passes with these warnings:
+release. The orchestrator, Manifest, and Correct each also have a `scripts/test.sh`,
+run by hand after a change to their scripts. The validator passes with these warnings:
 
 - `plugin.json` has no `version`. The maintainer left it out; see "Layout".
 - The icon is missing. Loading doesn't depend on it.
@@ -1023,10 +1053,11 @@ The validator also prints "Hosts not declared", because `plugin.json` has no
 
 ### Learning without evals
 
-When an agent makes a choice the maintainer has to correct, add one line to
-`docs/corrections.md` with the date, the agent's choice, and the right one. Two
-corrections of the same kind justify a new or reworded line. Consider a small
-eval once the core has gone a month without an edit.
+When an agent makes a choice that someone has to correct, that person opens an issue
+whose title starts with "Correction: ", by hand or with the `correct` plugin.
+`CONTRIBUTING.md` lists what it must have. Two corrections of the same kind justify a
+new or reworded line. Consider a small eval once the core has gone a month without an
+edit.
 
 ## Milestones
 
@@ -1061,7 +1092,7 @@ eval once the core has gone a month without an edit.
      one that it couldn't confirm. No session changed more than 1,000 lines,
      so no check covers the offer of a group.
 2. **Real use.** Use the released version on real projects for a week and
-   record corrections. The maintainer released version 21 before this
+   record corrections as issues. The maintainer released version 21 before this
    milestone, on 2026-12-18. Check how agents use the framework line: reword it
    if one cites it for a design that the framework doesn't call for. Count how
    often the second-check question gets a yes, and how many findings hold. Move

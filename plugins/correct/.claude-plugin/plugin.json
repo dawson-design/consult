@@ -1,0 +1,12 @@
+{
+  "name": "correct",
+  "description": "Proposes a fix for the repository after an agent's mistake, or drafts a Consult issue for you to approve. You type what was wrong, and the agent finds the cause. An issue is public, so a script checks it for private names, and the plugin publishes it only after you approve the text.",
+  "author": {
+    "name": "Dawson Design Ltd.",
+    "url": "https://github.com/dawson-design"
+  },
+  "homepage": "https://github.com/dawson-design/consult/tree/main/plugins/correct",
+  "repository": "https://github.com/dawson-design/consult",
+  "license": "MIT",
+  "keywords": ["claude-code", "corrections", "lint", "privacy"]
+}
