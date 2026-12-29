@@ -410,9 +410,13 @@ change an agent's work. Most of their text was general advice. The new skills ke
 only choices. Remove either one if real use shows the same result.
 
 - **`observability`:** the level depends on who relies on the project. An agent
-  suggests the next level and doesn't add it, to match "only what was asked".
+  suggests what the project lacks in its row of the table and doesn't add it, to match
+  "only what was asked".
   Since 21.3.0 the table's heading is "Needs", because "Include" contradicted
-  that. `api` uses the same term, "request ID".
+  that. `api` uses the same term, "request ID". On 2026-12-28, "below its level" became
+  "lacks something in its row", which is plainer. A job now logs its own ID, because a
+  scheduled job has no request. Metric labels use the route pattern, because "the
+  endpoint" could mean the raw URL with an ID in it.
 - **`background-jobs`:** starts with a queue in the existing database, to match "no
   extra parts without a named need". Three lines changed on 2026-12-28:
   - **Safe to run twice:** the earlier text let a worker check whether the work was
