@@ -23,8 +23,10 @@ description: "Rules for a second agent's check of a finished change: the offer, 
   session. If the coding tool can't start one, give the user the brief to paste
   into a new session.
 - **The request and the diff, not your account of them.** Give the agent the
-  user's request in the user's words and the command that prints the diff. Leave
-  out your summary, your reasons, and the checks you ran.
+  user's request and later corrections, in the user's words, and the command
+  that prints the diff. `git diff` leaves out new files that git doesn't track
+  yet, so list those too. Leave out your summary, your reasons, and the checks
+  you ran.
 - **Faults only.** Ask for bugs, parts of the request the change doesn't meet,
   and written project instructions the change breaks. For each one, ask for the
   file, the line, and what goes wrong and when. Ask for no praise or summary.
@@ -36,7 +38,7 @@ description: "Rules for a second agent's check of a finished change: the offer, 
 
 - **Confirm each finding in the code.** Open the file and line before you act on
   it. A finding can be wrong.
-- **Fix what holds and belongs to the request.** Report a confirmed problem in
-  code the change doesn't touch; don't fix it.
+- **Fix each confirmed fault that belongs to the request.** Report a confirmed
+  problem in code the change doesn't touch; don't fix it.
 - **Tell the user about every finding.** List what you fixed, what you left and
   why, and what you couldn't confirm.

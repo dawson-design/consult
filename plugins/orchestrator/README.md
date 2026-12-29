@@ -41,12 +41,14 @@ It works alone. Two other plugins in this marketplace add to it.
 - **[Manifest](../manifest/README.md):** in a project with a feature tree, the
   orchestrator uses the feature's requirements as its acceptance checks. The
   workers update the tree before the code. At the end you accept or reject the
-  decisions that they proposed and the artwork that they made. The board then has
-  only the work in progress.
+  requirements that they or the orchestrator added, the decisions that they proposed,
+  and the artwork that they made. A feature is approved only when you agreed to its
+  current requirements. The board then has only the work in progress.
 
 If a project has a feature tree and you don't have Manifest, the orchestrator
-reads the tree's Markdown files. If a project has no tree, it can suggest one, and
-a worker starts it only if you say yes. The tree must be committed on the branch
+reads the tree's Markdown files. If a project has no tree and you have Manifest, the
+orchestrator can suggest one, and a worker starts it only if you say yes. To start a
+tree without Manifest, install it first. The tree must be committed on the branch
 that the work starts from.
 
 ### Plugins in the workers' sessions
@@ -100,7 +102,8 @@ reports, and their states again, so it also finds a question that it missed:
   and which it couldn't check.
 - It ends with one list. Permission prompts come first, with the tab to answer each
   one in and what it asks for. The questions are numbered, so you can reply "1 yes,
-  2 no".
+  2 no". If the list is empty but a worker's answer is missing, it names that worker,
+  and doesn't say that nothing is open.
 
 The command starts no new work, and only you can start it. In any other session, it
 says that it works only in the orchestrator.
@@ -157,5 +160,5 @@ the real multiplexer.
 | `hooks/hooks.json` | Prints the board to an orchestrator when its session starts, resumes, or is compacted |
 | `scripts/board.sh` | Finds the board: one Markdown file per repository in `~/.local/state/orchestrator/`, with the goal, decisions, and workers |
 | `scripts/pane.sh`, `scripts/drivers/` | Open, focus, and close worker tabs |
-| `scripts/watch.sh` | Waits until a worker changes state, such as stopping at a permission prompt |
+| `scripts/watch.sh` | Waits until a worker's state changes, or what it waits for, such as a permission prompt |
 | `scripts/test.sh` | Tests the scripts with stub commands. Run it by hand |

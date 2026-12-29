@@ -75,7 +75,7 @@ a person agreed to its requirements.
 
 Old decisions and replaced files stay in the tree, with one exception: removing a
 feature that nothing replaces deletes its folder, and the decisions and files in
-it. The agent asks you first, and git history keeps them.
+it. The agent names them and asks you first, and git history keeps them.
 
 For artwork, the tree also records:
 
@@ -94,10 +94,11 @@ project with no tree, it prints nothing.
 
 It uses the nearest `manifestdocs.yaml` in the session's folder or a folder above
 it. Next it reads the repository's pointer file, `.manifestdocs/config.yaml`, with
-a line such as `tree: docs/features`. If there is no pointer file, it searches the
-rest of the repository, but not its submodules. In a folder without git, it
-searches four levels deep. It leaves out folders that are repositories of their
-own, and doesn't search your home folder.
+a line such as `tree: docs/features`. If that line names no tree in the repository,
+the hook prints nothing, and `manifest:context` tells you the path. If there is no
+pointer file, the hook searches the rest of the repository, but not its submodules.
+In a folder without git, it searches four levels deep. It leaves out folders that
+are repositories of their own, and doesn't search your home folder.
 
 The outline stays under Claude Code's limit of 10,000 characters for a hook. For a
 larger tree, it shows the upper levels and says that it is cut. A tree inside
@@ -105,9 +106,10 @@ another tree isn't in the outer tree's outline.
 
 ## The `mfd` command (optional)
 
-The files use the format of [Manifest Docs](https://github.com/dawson-design/manifestdocs),
-whose `mfd` command checks a tree. The skills run `mfd check` after a change when
-it is installed. Without it, they check the files themselves, and report that
+The files use the format of
+[Manifest Docs](https://github.com/dawson-design/manifestdocs), whose `mfd` command
+checks a tree. The skills run `mfd check --strict --offline` after a change when it
+is installed. Without it, they check the files themselves, and report that
 `mfd check` didn't run. They always load a feature by reading its files, because
 `mfd context` leaves out rejected decisions and prints one line for each accepted
 one.

@@ -1,6 +1,7 @@
 # Consult rebuild: PRD and tech spec
 
-Status: this document describes version 21.3.1 of Consult, dated 2026-12-22.
+Status: this document describes version 21.3.1 of Consult, dated 2026-12-22, and
+the changes since then.
 The core is in `core.md` and eleven skills are in `skills/`. Version 21.0.0 was
 released on 2026-12-18. Milestone 1's checks ran on that day with Claude Code
 2.1.352 and the 21.0.0 rules, and each passed in a single run. "Milestones"
@@ -183,7 +184,12 @@ of version 20 from 2026-11-22.
 - **One variant per state:** since 21.2.0 the line also covers a status beside
   nullable fields. A script written under 21.0.0 combined the two in one type,
   and it reported an unreadable file as missing. A database row can still
-  combine them, so an agent doesn't split a table to follow the rule.
+  combine them, so an agent doesn't split a table to follow the rule. The last
+  sentence is there because an agent that followed the earlier text exactly could
+  merge independent facts into one set of variants. An invoice can be both overdue
+  and disputed. States that exclude each other still need variants. The maintainer
+  approved the sentence on 2026-12-28. It came from a reading of the text, with no
+  recorded mistake and no model run.
 - **Every variant by name:** a test on 2026-12-21 added a new status to the type
   in each of the ten saved builds and ran the type checker. It reported the
   calculation of the balance due in 1 of 5 builds without Consult and 1 of 5
@@ -281,6 +287,11 @@ A skill lists the choices for one topic. The first version has eleven:
 | `observability`, `background-jobs` | Choices from the `observability` and `async-systems` skills in version 19.0.0 |
 | `compare-options`, `pull-request`, `pr-review`, `second-check` | New |
 
+On 2026-12-28 a review of the text found lines that led to a wrong result even when
+an agent followed them exactly. The changes dated 2026-12-28 in the sections below
+come from that review, except where a section says otherwise. No model run tested
+them.
+
 #### The `api` skill
 
 The text is in `skills/api/SKILL.md`. The old skill had 637 words plus four
@@ -301,6 +312,35 @@ reference files with 733 more. These parts changed or stayed behind:
 Version 21.2.0 removed the line about `200` with an empty list for an empty
 collection, because agents already return it. That is a judgment, not a
 measurement.
+
+The lines on idempotency, `Sunset`, and webhooks changed on 2026-12-28:
+
+- **Idempotency keys:** the earlier text stored the key before the work. After a
+  crash, the key stayed and every retry got `409`. Each key belongs to one consumer
+  and one operation, so two consumers can send the same key. A repeat that arrives
+  during a transaction usually waits for it, so the line allows a wait or a `409`.
+- **A write alone:** the claim, the write, and the response are in one transaction. A
+  crash releases the key, and nothing else has happened.
+- **A call to another service:** with one transaction for everything, a crash after
+  the call would release the key, and a retry would repeat the call. So the claim is
+  committed before the call, and any write is committed with it as pending. A
+  constraint then refuses a second booking of the last seat before anybody pays, and
+  an order exists before its confirmation is sent. A repeat finds the pending write
+  and doesn't insert it again. An earlier draft of this line saved the write only
+  after the call, and a review found both faults.
+- **Claims that expire:** a repeat can continue after a crash, with the same
+  idempotency key. The claim lasts longer than any request can run, so a slow first
+  request and its repeat don't overlap. A temporary failure, such as `503` or `504`,
+  isn't stored, because every later repeat would get it. If no repeat comes, a
+  scheduled job continues the pending write, because it would otherwise block the seat
+  forever, perhaps after the customer paid.
+- **Calls that the response doesn't need:** these go in a job, queued in the write's
+  transaction. That matches the outbox line in `database`.
+- **`Sunset`:** the header needs an end date, so an agent would invent one. The
+  agent now sends it only with a date from the user. A compatible addition gets no
+  new version.
+- **Webhooks:** the earlier text described only the webhooks that a project sends.
+  For one that it receives, the provider sets how to verify the signature.
 
 One line is an exception to the core: in an existing API, use the format it
 already has. Without that line, new endpoints would return a different error
@@ -326,6 +366,10 @@ plus two reference files with 627 more. These parts changed or stayed behind:
 | Look up WCAG and widget patterns online each time | Cut | Adds web requests to every UI task |
 | Keyboard focus details for composite widgets, SVG roles, system color names | Cut | Agents already write these, and native elements avoid most of them |
 
+Until 2026-12-28 the skill allowed cards for "repeated items of one kind", which also
+describes a list. It now says when each one fits: a list to scan, a table to compare
+fields, and cards for items that each need a preview or controls.
+
 #### The `pr-review` skill
 
 The text is in `skills/pr-review/SKILL.md`. Agents write review comments that
@@ -350,10 +394,18 @@ choice looks wrong, and a suggested change for an obvious error.
   The old rules about failing tests first and proof reports stay behind. The skill
   names RSpec and Vitest only as examples of a style, so an agent can choose any
   library that has it. Since 21.3.0 a test can also change for a rename, or for a
-  mistake that the spec shows. The earlier text forbade both.
+  mistake that the spec shows. The earlier text forbade both. Since 2026-12-28 an
+  agent can also repair a test's own setup, such as a broken fixture or a use of the
+  real clock, if the tested case and the expected result stay the same. The ban on
+  Cucumber covers only new suites, because it contradicted "use the project's library"
+  where the existing suite uses Cucumber.
 - **`money-and-dates`:** replaces `domain-modeling`. The core already covers one
   variant per state. Since 21.3.0 the agent asks whether to round by line or by
-  total only when the results can differ.
+  total only when the results can differ. Three lines changed on 2026-12-28. One
+  rounding rule for the whole project was wrong where tax rounds by line and a cash
+  total rounds to a coin, so there is now one for each kind of amount. A repeating
+  event needs a defined result when the clocks skip its local time or reach it twice.
+  The offset rule covers moments only, because a birthday has no offset.
 - **`database`:** requires a migration tool, from the framework or an established
   library. It leaves out SQL over ORM, because some frameworks include an ORM.
   It also leaves out steps for one specific database. Expand-and-contract steps
@@ -363,7 +415,17 @@ choice looks wrong, and a suggested change for an obvious error.
   doesn't ask. The cost is extra steps for some small tables. The lines about the
   lock timeout and about testing on the production
   engine moved to "Migrations". A change to a small table in use can also wait
-  for a lock, and every migration needs the same engine.
+  for a lock, and every migration needs the same engine. Four lines changed on
+  2026-12-28:
+  - **Indexes:** the agent adds none for columns that an existing index covers.
+  - **Backfills:** a transaction for each batch doesn't tell a second run where to
+    start. The agent saves the progress in that transaction, or selects only rows that
+    still need the change.
+  - **No downtime:** the earlier steps lost rows written between the copy and the
+    switch. New writes now go to both places before the copy starts, and the old one
+    stays until no running code uses it.
+  - **Lock timeout:** a waiting schema change "can block" later queries on the table.
+    Whether it does depends on the lock type and the engine.
 
 #### The `observability` and `background-jobs` skills
 
@@ -373,11 +435,36 @@ change an agent's work. Most of their text was general advice. The new skills ke
 only choices. Remove either one if real use shows the same result.
 
 - **`observability`:** the level depends on who relies on the project. An agent
-  suggests the next level and doesn't add it, to match "only what was asked".
+  suggests what the project lacks in its row of the table and doesn't add it, to match
+  "only what was asked".
   Since 21.3.0 the table's heading is "Needs", because "Include" contradicted
-  that. `api` uses the same term, "request ID".
+  that. `api` uses the same term, "request ID". On 2026-12-28, "below its level" became
+  "lacks something in its row", which is plainer. A job now logs its own ID, because a
+  scheduled job has no request. Metric labels use the route pattern, because "the
+  endpoint" could mean the raw URL with an ID in it.
 - **`background-jobs`:** starts with a queue in the existing database, to match "no
-  extra parts without a named need".
+  extra parts without a named need". Three lines changed on 2026-12-28:
+  - **Safe to run twice:** the earlier text let a worker check whether the work was
+    done and then do it. Two workers can both pass that check, and a worker can stop
+    after a call to another service and before it records the result. A unique
+    constraint on the job's ID covers the first case, and an idempotency key covers the
+    second. A duplicate ID proves only that one transaction committed. That
+    transaction must therefore be the job's last step, and a call that comes after it
+    is a second job. Otherwise, a worker that stopped between the two would leave the
+    call undone, and the next delivery would end as finished. A duplicate ID counts as
+    finished, because an agent could otherwise put the job on the list of failed jobs.
+    When a service accepts no key, two workers with the same job could both call it, so
+    only one worker at a time runs that job.
+    A job from an outbox row uses the row's ID, because the process that reads the
+    table can queue one row twice.
+  - **IDs over objects:** current data is wrong for a past event. The price on a
+    receipt can change before the job runs, so the job reads values saved at the time
+    of the event.
+  - **Old jobs after a deploy:** jobs in the queue still have the old format when the
+    new code starts. This is an exception to "Replace, don't preserve", only for jobs
+    that are already queued, and it ends when they are gone. It doesn't delete or
+    rewrite stored jobs, so the core's question about stored data doesn't apply. The
+    maintainer approved this line on 2026-12-28.
 
 The old `security` and `performance` skills stay out. Agents checked untrusted input
 in every run without Consult (1.00). The 0.77 with Consult includes a build that
@@ -400,11 +487,15 @@ what it does with the findings.
   group above that. The number is the PR limit in `pull-request`. A group
   divides the change by pull request or business domain, with four agents at
   most, so each agent checks one part and not the whole change.
-- **The brief:** the second agent gets the user's request and the command that
-  prints the diff. It doesn't get the first agent's summary, reasons, or list
-  of checks, so it doesn't start from the first agent's conclusions.
+- **The brief:** the second agent gets the user's request, the user's later
+  corrections, the command that prints the diff, and a list of new files that git
+  doesn't track. It doesn't get the first agent's summary, reasons, or list
+  of checks, so it doesn't start from the first agent's conclusions. The
+  corrections and the new files were added on 2026-12-28. Without the corrections,
+  the second agent could report corrected behavior as a fault. `git diff` leaves out
+  the new files.
 - **The findings:** the first agent confirms each finding in the code. It fixes
-  the ones that hold and belong to the request, and tells the user about every
+  the confirmed faults that belong to the request, and tells the user about every
   finding.
 - **One round:** the agent asks once and doesn't ask again after it fixes the
   findings.
@@ -512,8 +603,8 @@ README describes its files and how to test them.
 
 When a project has a feature tree, the orchestrator uses it as the record of
 requirements, decisions, and artwork, and its board has only live work. Without
-one, it works as before. It doesn't need the Manifest plugin for this, because
-the tree is plain Markdown.
+one, it works as before. It doesn't need the Manifest plugin to use a tree that
+exists, because the tree is plain Markdown. Starting a tree needs Manifest's skills.
 
 On 2026-12-27 the maintainer chose to add a check for artwork. In an illustrated
 game with approved pictures and character model sheets, the user rejected three
@@ -676,6 +767,29 @@ for. The trial didn't test the exact message in the command's step 2: the user h
 told the lead agent not to message workers yet, so it asked the user first and then
 used its own wording.
 
+On 2026-12-28 the review that changed Consult's skills also covered the orchestrator.
+These changes come from it. No model run tested them:
+
+- **A new permission prompt for a blocked worker.** `scripts/watch.sh` compares
+  `waitingFor` as well as the state. Before, it reported nothing when a worker that
+  was already `blocked` stopped at a prompt. Two prompts with the same text between
+  two polls still look the same.
+- **Approval only of what the user agreed to.** A feature is marked `approved` only if
+  the user agreed to all its current requirements. Before, it was marked when no
+  proposed decision was open, so an answer about a picture could approve requirements
+  that nobody agreed to. At the end, the lead agent lists the requirements that it or
+  a worker added or changed, without those that the user already agreed to.
+- **The goal's start commit.** The board records it before any change to the feature
+  tree. The lead agent compares each worker's diff with that worker's own base
+  commit. The reviewer gets the feature branch's diff from the start commit, so the
+  diff includes the changed requirements.
+- **A new tree only with Manifest.** The lead agent suggests a tree only when it has
+  the `manifest` skills. If the user asks for one without them, it tells the user to
+  install Manifest first.
+- **A missing answer in `/orchestrator:what`.** When the list is empty but a worker's
+  answer is missing, the message names that worker and doesn't say that nothing is
+  open.
+
 ### The Manifest plugin
 
 On 2026-12-26 the maintainer chose to add a third plugin, `manifest`. It keeps a
@@ -700,7 +814,7 @@ decisions were lost in chat, and each session needed the same explanation.
 - **One hook.** It prints an outline of the tree at session start, and nothing in
   a project with no tree.
 - **A tree only when the user asks for one,** or says yes to the orchestrator's
-  suggestion. It goes in its own folder, `docs/features/` by default, because
+  suggestion, which the orchestrator makes only when Manifest is installed. It goes in its own folder, `docs/features/` by default, because
   `mfd check` reads every Markdown file in the tree's folder.
 - **The record of how artwork looks.** Since 2026-12-27, the "Shows" column says what
   an approved file is the reference for. A rule about the look, or a look that later
@@ -716,6 +830,30 @@ decisions were lost in chat, and each session needed the same explanation.
 - **A tree in the project's own repository.** Neither the hook nor the skills
   support a tree in another one, because workers couldn't change the tree and the
   code in one branch.
+
+These changes come from the same review on 2026-12-28. No model run tested them:
+
+- **Only features in the outline.** It lists pages whose ID starts with `fd-`, and
+  leaves out `assets/` at any depth, as it does `decisions/` and `briefs/`.
+- **One accepted decision on a topic.** While a replacement is `proposed`, the old
+  decision stays `accepted`. When a person has chosen the replacement, before or after
+  the agent wrote the file, the agent sets both statuses in the same edit. The earlier
+  text could leave two accepted decisions, which `mfd check` reports as an error.
+- **Outside constraints.** One is a decision only when it changes the design, such as
+  a provider's largest batch size. The agent never invents a reason for a person's
+  choice.
+- **A pointer that names no tree.** When `.manifestdocs/config.yaml` names no tree in
+  the repository, `manifest:context` tells the user the path and doesn't search
+  further. The hook already stopped there.
+- **Behavior that the user didn't ask for.** The agent removes it or proposes it. It
+  changes a requirement only to what the user agreed to, or as a `draft`.
+- **Removing a feature.** Before the agent asks, it names the decisions, assets, and
+  child features in the folder.
+- **Links to a replaced picture.** When the new picture is approved, the agent changes
+  the links in code and current documents. The old file's row and the decision records
+  keep their links to the old file.
+- **The check that the skills run** is now `mfd check --strict --offline`, which a tree
+  already had to pass.
 
 ### The Correct plugin
 
@@ -862,8 +1000,8 @@ typography, and IBM Carbon and GOV.UK.
 
 ### Size limits
 
-- `core.md`: a guide, not a limit. It has 837 words in version 21.3.1, up from
-  778 in 21.2.0 and 568 in 21.1.0. The old core has 1,028. The core had a limit
+- `core.md`: a guide, not a limit. It has 859 words, up from 837 in version
+  21.3.1, 778 in 21.2.0, and 568 in 21.1.0. The old core has 1,028. The core had a limit
   of 500 words until 2026-12-18. The maintainer raised it to 525 so that the
   second-check line
   could go in without removing an agreed line, and to 575 on 2026-12-21 for

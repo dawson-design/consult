@@ -27,6 +27,8 @@ Use these choices in new files, even where the project's older code differs.
 - **One variant per state.** Define a variant for each state, with only the
   fields that state has. Don't combine flags or a status with nullable fields.
   A database row can combine them; convert it to a variant where you read it.
+  Keep facts that don't exclude each other as separate fields, such as whether an
+  invoice is overdue and whether it is disputed.
 - **Every variant by name.** Where a result depends on the state, name each
   variant. Don't let a default case cover the rest. Make a variant that isn't
   listed fail the type check, or throw where the type checker wouldn't report
