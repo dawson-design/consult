@@ -736,6 +736,13 @@ has the reasons and the maintainer's decisions.
   fingerprint of the checked text. `publish.sh` compares it, runs the check again, and
   compares the GitHub account. A script can't tell whether a person said yes; the
   skill says to get it.
+- **One run posts a draft.** Two runs at once could both post it, and so could a second
+  run after GitHub's answer was lost. So `publish.sh` creates the file `publishing`,
+  which must not exist yet, just before it opens the issue, and leaves it there. An
+  agent deletes it only after it looked for the issue on GitHub and the user said yes.
+- **Two changes to RFC 0001,** from a review on 2026-12-28. A skill that didn't load
+  gets a new description only if the session listed it and the description doesn't
+  cover the task. An issue can be about any plugin in this repository, Correct included.
 - **Words in Consult's own files pass,** because they are public. The check reads them
   from a checkout in `~/.consult/consult`, which nothing else changes.
 

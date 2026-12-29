@@ -14,14 +14,37 @@ file, and let the user pick.
 Run `${CLAUDE_PLUGIN_ROOT}/scripts/publish.sh <folder>`, and give the user the
 issue's URL.
 
-If it stops, tell the user why. Never publish another way, and don't fix the cause
-yourself:
+If it stops, tell the user why. Use only these scripts to approve and publish. The
+user picks the GitHub account and confirms a new source folder. After any change to
+the draft's text, its `source`, or its `allowed-terms`, run `check-draft.sh <folder>`
+again, and show the user the full title and body. After a yes, run
+`approve.sh <folder> <fingerprint>`.
 
-- **No approval, or an edit after it:** run `check-draft.sh <folder>` from the same
-  scripts, and show the user the full title and body. After a yes, run
-  `approve.sh <folder> <fingerprint>`.
+- **No approval, or an edit after it:** get a new check and yes, as above.
 - **No account, or another one:** the user picks the account. Give them the command
   that the script printed.
-- **A private name:** reword it. The new text needs a new yes.
-- **No source repository,** such as a removed worktree: put the path of another folder
-  of the same repository in the draft's `source` file. Then get a new check and yes.
+- **A private name:** reword it. The new text needs a new check and yes.
+- **No source repository,** such as a removed worktree: find another folder of the
+  same repository. After the user confirms it, put its path in the draft's `source`
+  file. Then get a new check and yes.
+- **This run or an earlier one may have posted the issue:** look for it, as below.
+
+## Look for an issue that may be posted
+
+The draft's `publishing` file has the title that was sent. Don't rely on GitHub's
+search, which can miss a new issue. List the recent issues, open and closed:
+
+```sh
+gh issue list --repo dawson-design/consult --state all --limit 100 \
+  --json title,url,author,createdAt
+```
+
+Compare the titles of the user's issues with the title in `publishing`.
+
+- **It's there:** save its URL in the draft's `published` file, and give it to the
+  user.
+- **It isn't there:** tell the user, and ask whether another session is still
+  publishing it, and whether to delete `publishing` and publish again. Delete it only
+  after a yes.
+- **You can't tell,** for example because `gh` fails: stop, and say so. Leave
+  `publishing` in place.

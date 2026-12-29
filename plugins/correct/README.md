@@ -1,7 +1,8 @@
 # Correct
 
-Fixes an agent's mistake so that it doesn't come back. You type what was wrong. The
-agent finds the cause, and then does one of two things:
+Proposes a fix for the repository after an agent's mistake, or drafts a Consult issue
+for you to approve. You type what was wrong. The agent finds the cause, and then does
+one of two things:
 
 - **In your repository:** it shows you a fix, such as a type, a lint rule, or a test.
   After your yes, it commits the fix on a branch.
@@ -102,5 +103,9 @@ that was removed.
 | `scripts/test.sh` | Tests the scripts with local repositories and a fake `gh`. Run it by hand |
 
 A draft's folder has `draft.md`, which is what gets published, and `evidence.md`, the
-real example, which never is. It also has `source`, `allowed-terms`, `approved`, and
-`published`, which the scripts read.
+real example, which never is. It also has `source`, `allowed-terms`, `approved`,
+`publishing`, and `published`, which the scripts read.
+
+`publish.sh` creates `publishing` just before it opens the issue, and never removes it.
+If there is no URL in `published`, an earlier run may still have posted the issue. Look
+for it on GitHub before you delete `publishing`.
