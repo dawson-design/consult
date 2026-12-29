@@ -8,13 +8,13 @@
     paths[++count] = $0
 }
 
-# Files in decisions/ and briefs/ are never features, and a manifestdocs.yaml
-# further down starts a separate tree.
+# Files in decisions/, briefs/, and assets/ are never features, and a
+# manifestdocs.yaml further down starts a separate tree.
 function outside(folder,    parts, n, i, above) {
     n = split(folder, parts, "/")
     for (i = 1; i <= n; i++) {
         above = above (i > 1 ? "/" : "") parts[i]
-        if (parts[i] == "decisions" || parts[i] == "briefs" || above in other_tree) return 1
+        if (parts[i] ~ /^(decisions|briefs|assets)$/ || above in other_tree) return 1
     }
     return 0
 }
