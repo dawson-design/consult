@@ -7,38 +7,40 @@ description: "Choices for jobs, queues, workers, scheduled tasks, and retries. U
 
 ## Before adding a job
 
-- **In the request first.** Do the work in the request when it is fast and the user
-  waits for the result. Use a job for slow work, or for work that must be retried
-  after the request ends.
+- **In the request first.** Do fast work in the request when the user waits for it.
+  Use a job for slow work, or for retries after the request ends.
 - **The existing database over a message broker.** Store the queue in a database
-  table until you can name a need that it can't meet, such as more jobs per second
-  than the database can process.
+  table until you can name a need it can't meet.
 
 ## Jobs
 
-- **Safe to run twice.** A queue can deliver the same job more than once. Check
-  whether the work is already done, or use a unique key, before doing it again.
-- **IDs over objects.** Put record IDs in the job and load the current data when it
-  runs. Don't store whole records, sessions, or requests in the job.
+- **Safe to run twice.** A queue can deliver a job twice, even to two workers at
+  once. For a database write, save the job's ID under a unique constraint in the same
+  transaction. When calling another service, send the same idempotency key on every
+  attempt. If it accepts none and the result is unknown, check what happened before
+  calling again.
+- **IDs over objects.** Put record IDs in the job, not whole records, sessions, or
+  requests, and load current data when it runs. To reproduce a past event, such as a
+  sale on a receipt, save its values when it happens, and load those.
 - **Queue the job with the data it needs.** Write the job and its data in one
-  transaction, so the job can't run before the data exists. If the queue is a
-  separate system, write a row to an outbox table in that transaction, and queue the
-  job from that row.
-- **One small piece of work per job.** Split a large batch into many jobs, so that a
-  retry repeats only the part that failed.
+  transaction, so its data exists when it runs. For a separate queue system, write an
+  outbox row in that transaction, and queue the job from it under the row's ID.
+- **One small piece of work per job.** Split a large batch, so a retry repeats only
+  the failed part.
+- **Old jobs after a deploy.** If a deploy changes a job's data, let old jobs finish
+  before the new code runs, or read both formats until they are gone, then delete the
+  old path.
 
 ## Failures
 
 - **A limit on retries.** Wait longer after each attempt. Don't retry an error that
   will happen again, such as invalid input.
 - **A list of failed jobs.** After the last attempt, store the job and its error
-  where someone can read it and run the job again. Don't catch the error and continue.
-- **A time limit on every job.** Stop a job that runs longer than its limit, and count
-  it as failed.
+  where someone can read and rerun it. Don't catch the error and continue.
+- **A time limit on every job.** Stop a job at its limit, and count it as failed.
 
 ## Queues
 
-- **Separate queues for urgent and slow work.** Don't let a large import delay a
-  password reset email.
-- **One run at a time for scheduled tasks.** Use a lock, so that two servers don't
-  start the same task.
+- **Separate queues for urgent and slow work.** A large import mustn't delay a
+  password reset.
+- **One run at a time for scheduled tasks.** Use a lock across servers.

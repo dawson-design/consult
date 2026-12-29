@@ -400,7 +400,20 @@ only choices. Remove either one if real use shows the same result.
   Since 21.3.0 the table's heading is "Needs", because "Include" contradicted
   that. `api` uses the same term, "request ID".
 - **`background-jobs`:** starts with a queue in the existing database, to match "no
-  extra parts without a named need".
+  extra parts without a named need". Three lines changed on 2026-12-28:
+  - **Safe to run twice:** the earlier text let a worker check whether the work was
+    done and then do it. Two workers can both pass that check, and a worker can stop
+    after a call to another service and before it records the result. A unique
+    constraint and an idempotency key cover both cases. A job from an outbox row uses
+    the row's ID, because the process that reads the table can queue one row twice.
+  - **IDs over objects:** current data is wrong for a past event. The price on a
+    receipt can change before the job runs, so the job reads values saved at the time
+    of the event.
+  - **Old jobs after a deploy:** jobs in the queue still have the old format when the
+    new code starts. This is an exception to "Replace, don't preserve", only for jobs
+    that are already queued, and it ends when they are gone. It doesn't delete or
+    rewrite stored jobs, so the core's question about stored data doesn't apply. The
+    maintainer approved this line on 2026-12-28.
 
 The old `security` and `performance` skills stay out. Agents checked untrusted input
 in every run without Consult (1.00). The 0.77 with Consult includes a build that
