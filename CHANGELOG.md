@@ -6,7 +6,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Consult's core and skills don't change.
+The core grows from 837 to 859 words, and eight skills change. A review of the text
+found lines that led to a wrong result even when an agent followed them exactly. No
+model run tested the new text.
 
 ### Added
 
@@ -39,6 +41,49 @@ Consult's core and skills don't change.
   the conversation, its board, the workers' reports, and their states again, drops
   the questions that you already settled, and shows one list: permission prompts,
   then numbered questions. A question keeps its number until it is answered.
+
+### Changed
+
+- `background-jobs` and `api` say how to prevent repeated or lost work after a crash
+  or a second delivery. They cover a database write, a call to another service, and
+  work that does both. An API request saves its write as pending before it calls
+  another service.
+- `background-jobs` also covers a job that reproduces a past event, such as a sale on
+  a receipt, and jobs that are still in the queue when a deploy changes their format.
+- `api` sends `Sunset` only with an end date from you, and verifies a webhook that the
+  project receives the way the provider documents.
+- `database` has steps that keep rows written during a migration with no downtime, and
+  that let a stopped backfill continue. It says not to add an index that repeats one.
+- `money-and-dates` has one rounding rule for each kind of amount, not one for the
+  whole project. It also covers local times that the clocks skip or repeat.
+- `observability` logs a job's own ID, and labels metrics with the route pattern.
+- `second-check` also gives the second agent your later corrections and the new files
+  that git doesn't track.
+- `testing` allows a repair to a test's own setup, if the tested case and the expected
+  result stay the same. It no longer rules out Cucumber where a project already uses
+  it.
+- `ui-design` says when to use a list, a table, or cards.
+- The core's "One variant per state" keeps facts that can be true together, such as
+  overdue and disputed, as separate fields.
+- The orchestrator tells you about a permission prompt even when the worker was
+  already waiting for something else.
+- The orchestrator marks a feature approved only when you agreed to all its current
+  requirements. At the end it lists the requirements that it or a worker added or
+  changed.
+- The orchestrator suggests a feature tree only when Manifest is installed. If you ask
+  for a tree without it, it tells you to install Manifest first.
+- `/orchestrator:what` names a worker whose answer is missing, and no longer says that
+  nothing is open.
+- Manifest's outline at session start lists only features.
+- When you choose a replacement for a decision, Manifest marks the new one accepted and
+  the old one superseded together.
+- Manifest names the decisions, assets, and child features in a folder before it asks
+  to remove the feature.
+- Manifest tells you when `.manifestdocs/config.yaml` names no tree in the repository.
+- Manifest removes or proposes behavior that you didn't ask for, and doesn't write it
+  into the requirements as agreed.
+- When you approve a replacement picture, Manifest changes the links in code and
+  current documents, and keeps the old links in its records.
 
 ## [21.3.1] (2026-12-22)
 

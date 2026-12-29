@@ -5,46 +5,44 @@ description: "Design choices for HTTP APIs. Use when adding or changing an endpo
 
 # HTTP APIs
 
-In an existing API, keep its response and error format.
+Keep an existing API's response and error format.
 
 ## Contract
 
-- **Every response in the contract.** Before writing the handler, list them all,
-  errors included. Use the OpenAPI spec if the project has one or the API is new.
-  If the framework generates the spec, or an existing API has none, use types.
-- **Plain JSON for data, Problem Details (RFC 9457) for errors.** Report all
-  input errors together, and name each field.
-- **A request ID in every error.** Log the same ID with the failure.
-- **A new version only when asked.** If the user asks for backward
-  compatibility, add one and mark the old one with `Deprecation` and `Sunset`
-  headers.
-
-## Status codes
-
-Pick the status by where the failure happens.
-
-- `422` for well-formed input that breaks a domain rule; `400` for input that
-  can't be parsed.
-- `404` over `403` when the response must not show that the resource exists.
-- `503` when a dependency is down, `504` when it times out, and `502` when its
-  response is unusable. Don't pass its status or body through.
+- **Every response in the contract,** errors included. Use the OpenAPI spec, or
+  types if the framework generates it or an existing API has none.
+- **Plain JSON for data, Problem Details for errors.** Report all input errors
+  by field.
+- **A request ID in every error and its log entry.**
+- **A new version only for a breaking change,** if the user asks for backward
+  compatibility. Send `Deprecation` on the old one, and `Sunset` only with the
+  user's end date.
+- `400` for malformed input; `422` for input breaking a domain rule; `404` over
+  `403` when the response must not show that the resource exists.
+- `503` when a dependency is down, `504` on a timeout, `502` for an unusable
+  response. Don't relay its status or body.
 
 ## Behavior
 
-- **Checks at the route, not in middleware.** Use middleware for
-  authentication, logging, tracing, and rate limits. Put validation, ownership
-  checks, and authorization in the route or the domain code.
-- **Cursors over page numbers.** Order by a key with a unique tiebreaker, and cap
-  the page size on the server. Return `400` for a bad cursor, not the first
-  page. Page numbers suit small, static lists.
-- **Idempotency keys for writes that consumers retry.** Store the key
-  atomically before the work, and return the stored response for a repeat. Return
-  `422` for the same key with a different body, and `409` while the first request
-  is still running.
-- **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256. Send
-  a stable event ID for dropping repeats.
-- **A timeout on every call to another service.** If you add retries, retry only
-  idempotent requests that failed for a temporary reason, in one layer, with
-  capped, jittered backoff.
-- **Polling, server-sent events, or WebSockets over a streaming platform.** Add
-  one only for a named need, such as replay or fan-out.
+- **Validation, ownership checks, and authorization in route or domain code, not
+  middleware.** Authenticate in middleware.
+- **Cursors over page numbers, except small, static lists.** Order by a key
+  with a unique tiebreaker; cap page size. Return `400` for a bad cursor, not
+  the first page.
+- **Idempotency keys for retried writes.** Claim keys atomically, per consumer
+  and operation. A repeat gets the stored response, or `422` for a different
+  body. During the first request, it waits or gets `409`.
+- **One transaction for a write alone:** claim, write, and response.
+- **A claim, and any write as pending, committed before a call to another
+  service.** The claim outlasts any request. Every attempt sends the same
+  idempotency key. Then save the result and final response in one transaction.
+  Don't store temporary failures; expire the claim. When a claim expires, a
+  repeat or scheduled job continues its pending write. Without key support,
+  first check what happened.
+- **A job for a call the response doesn't need,** queued in the write's
+  transaction.
+- **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256; add
+  a stable event ID. Verify received webhooks as the provider documents.
+- **A timeout on every call to another service.** Limit retries to idempotent
+  requests with temporary failures, in one layer, with capped, jittered backoff.
+- **Polling, SSE, or WebSockets over a streaming platform.**

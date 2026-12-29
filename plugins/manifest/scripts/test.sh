@@ -98,8 +98,18 @@ mkdir -p "$work/skip/guide"; echo '# No frontmatter' > "$work/skip/guide/guide.m
 tree "$work/skip/other"
 git -C "$work/skip" add .
 check "leaves out decisions, briefs, other files, and a tree inside the tree" "$(features "$work/skip")" "$(expected '')"
+feature "$work/skip/assets/assets.md" fd-00000d '"A"'
+feature "$work/skip/search/assets/art/art.md" fd-00000e '"R"'
+check "leaves out assets at any depth" "$(features "$work/skip")" "$(expected '')"
+feature "$work/skip/choice/choice.md" dc-0000001 '"C"' accepted
+check "leaves out a page with a decision ID" "$(features "$work/skip" | grep -c 'dc-')" 0
 rm "$work/skip/search/search.md"
 check "a deleted feature: its child moves up" "$(features "$work/skip" | sed -n 2p)" "  - Filters (fd-000003, draft) search/filters/filters.md"
+
+repo "$work/no-root"; tree "$work/no-root"
+feature "$work/no-root/shop.md" dc-0000001 '"Shop"' accepted
+check "a root page with a decision ID: its children move up" "$(features "$work/no-root")" \
+    "$(expected '' | sed -e 1d -e 's/^  //')"
 
 repo "$work/two"; tree "$work/two/a"; tree "$work/two/b"
 check "two trees: prints both" "$(features "$work/two")" "$(expected a/; echo; expected b/)"

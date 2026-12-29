@@ -1,6 +1,6 @@
 ---
 name: feature
-description: "Adds, changes, moves, or retires a feature in the project's feature tree. Use in a project that has a manifestdocs.yaml, before changing what the software does, or when the user asks to start a tree."
+description: "Adds, changes, moves, or retires a feature in the project's feature tree. Use in a project with a manifestdocs.yaml, before changing what the software does, or when the user asks to start a tree."
 ---
 
 # Change the feature tree
@@ -30,11 +30,11 @@ Search SHALL limit results to the time that the reader picks.
 
 #### Scenario: Under 30 minutes
 - WHEN a reader picks "under 30 minutes"
-- THEN every result takes 30 minutes or less
+- THEN every result takes under 30 minutes
 ```
 
-- **`id`:** `fd-` and the output of `openssl rand -hex 3`. Search the tree to
-  check that it is unused. Never change it.
+- **`id`:** `fd-` and the output of `openssl rand -hex 3`. Search the tree for
+  duplicates. Never change it.
 - **`title`, `summary`:** one line, in double quotes, with `\"` for a quote.
 - **`status`:** `approved` only if a person agreed to the requirements. After a
   change that nobody agreed to, set it back to `draft`.
@@ -52,12 +52,12 @@ Search SHALL limit results to the time that the reader picks.
 - **Describe code.** Write what it does, and list `## Open questions`.
 - **Move.** Rename the folder and its file together, and fix all links.
 - **Replace.** Set `status: superseded` and add `superseded_by: <new id>`.
-- **Remove.** Ask the user first: this also deletes its decisions and assets.
-  Move out any child that stays, delete the folder, and record why on the parent
-  with `manifest:decision`.
+- **Remove.** First name the decisions, assets, and child features in its folder,
+  and ask the user: this deletes them too. Move out any child that
+  stays, delete the folder, and record why on the parent with `manifest:decision`.
 
 ## Check
 
-If `command -v mfd` succeeds, run `mfd check --offline <tree folder>`. Fix its
-findings in files that you changed, and report the rest. Otherwise check quotes,
-IDs, and links yourself, and report that `mfd check` didn't run.
+Run `mfd check --strict --offline <tree>`. Fix its findings in files you
+changed, and report the rest. Without `mfd`, check quotes, IDs, and links yourself,
+and report that it didn't run.
