@@ -313,22 +313,29 @@ Version 21.2.0 removed the line about `200` with an empty list for an empty
 collection, because agents already return it. That is a judgment, not a
 measurement.
 
-Three lines changed on 2026-12-28:
+The lines on idempotency, `Sunset`, and webhooks changed on 2026-12-28:
 
 - **Idempotency keys:** the earlier text stored the key before the work. After a
-  crash, the key stayed and every retry got `409`. When a request does only a write
-  in the key's database, the key, the write, and the response are now in one
-  transaction. A crash then releases the key, and nothing else has happened. That is
-  wrong for a request that also calls another service, because a retry would repeat
-  the call. For that request, the code commits the claim before the call and sends an
-  idempotency key saved in the claim. The claim expires, so a repeat after a crash
-  continues with the same key and doesn't get `409` forever. The code commits only the
-  claim before the call. A row saved there, such as a pending order, would be saved
-  again when a repeat takes over. The transaction after the call fails if a response
-  exists, so a slow first request and its repeat can't both write. Each key belongs to
-  one consumer and one operation, so two consumers can send the same key. A repeat
-  that arrives during a transaction usually waits for it, so the line allows a wait or
-  a `409`. The rule is three lines, in the order of the steps.
+  crash, the key stayed and every retry got `409`. Each key belongs to one consumer
+  and one operation, so two consumers can send the same key. A repeat that arrives
+  during a transaction usually waits for it, so the line allows a wait or a `409`.
+- **A write alone:** the claim, the write, and the response are in one transaction. A
+  crash releases the key, and nothing else has happened.
+- **A call to another service:** with one transaction for everything, a crash after
+  the call would release the key, and a retry would repeat the call. So the claim is
+  committed before the call, and any write is committed with it as pending. A
+  constraint then refuses a second booking of the last seat before anybody pays, and
+  an order exists before its confirmation is sent. A repeat finds the pending write
+  and doesn't insert it again. An earlier draft of this line saved the write only
+  after the call, and a review found both faults.
+- **Claims that expire:** a repeat can continue after a crash, with the same
+  idempotency key. The claim lasts longer than any request can run, so a slow first
+  request and its repeat don't overlap. A temporary failure, such as `503` or `504`,
+  isn't stored, because every later repeat would get it. If no repeat comes, a
+  scheduled job continues the pending write, because it would otherwise block the seat
+  forever, perhaps after the customer paid.
+- **Calls that the response doesn't need:** these go in a job, queued in the write's
+  transaction. That matches the outbox line in `database`.
 - **`Sunset`:** the header needs an end date, so an agent would invent one. The
   agent now sends it only with a date from the user. A compatible addition gets no
   new version.
@@ -446,6 +453,8 @@ only choices. Remove either one if real use shows the same result.
     is a second job. Otherwise, a worker that stopped between the two would leave the
     call undone, and the next delivery would end as finished. A duplicate ID counts as
     finished, because an agent could otherwise put the job on the list of failed jobs.
+    When a service accepts no key, two workers with the same job could both call it, so
+    only one worker at a time runs that job.
     A job from an outbox row uses the row's ID, because the process that reads the
     table can queue one row twice.
   - **IDs over objects:** current data is wrong for a past event. The price on a
