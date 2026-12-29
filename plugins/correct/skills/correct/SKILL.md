@@ -1,7 +1,7 @@
 ---
 name: correct
-description: "Fixes an agent's mistake here, or drafts a Consult issue."
-argument-hint: "<what was wrong> | scan"
+description: "Fixes an agent's mistake, or drafts a Consult issue."
+argument-hint: "<mistake> | scan"
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,8 @@ and only sessions from `sessions.sh`. The user picks one.
   proof. Name its folder, say how to update it, and stop. `claude plugin update` may
   skip `~/.claude/plugins/synced/`.
 - **Skill not loaded:** change its description only if the session listed it and the
-  description doesn't cover the task. Otherwise, name the cause or missing evidence.
+  description doesn't cover the task. Otherwise, name the cause or missing evidence,
+  and stop.
 - **Rule not followed:** add a check, or reword it.
 - **No rule:** add one.
 
@@ -35,8 +36,7 @@ and only sessions from `sessions.sh`. The user picks one.
 ## Fix this repository
 
 Pick the first that works: remove the code path that allowed the mistake, leaving one
-way; a type; a lint rule or CI check that names the replacement; a test; a written
-rule.
+way; a type; a lint or CI check that names the replacement; a test; a written rule.
 
 Show the fix, any deleted rule or CI cost, and a written rule's old and new wording.
 Change no file before a yes. Stop if the user refuses or wants read-only work.
@@ -55,8 +55,8 @@ check, and these steps.
 2. Fill `draft.md` in generic terms. **What went wrong:** each step, and why it's
    wrong. **Example:** invented code, same fault. **Expected:** and why.
    **Versions:** model, coding tool, plugin.
-3. Search open and closed `dawson-design/consult` issues for "Correction:". Link one
-   of the same kind.
+3. Search open and closed `github.com/dawson-design/consult` issues for "Correction:".
+   Link one of the same kind.
 4. Run `check-draft.sh <folder>`. Reword what it finds. Only the user allows terms.
-5. Show the source repository, full title, and full body. After a yes:
+5. Show the source repository, allowed terms, and full title and body. After a yes:
    `approve.sh <folder> <fingerprint>`.
