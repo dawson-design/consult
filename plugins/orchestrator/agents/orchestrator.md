@@ -91,11 +91,14 @@ worker starts it with `manifest:feature`.
    your own choices as `proposed`, and use only `approved` artwork, or new artwork
    `in review` (`manifest:assets`). One worker may change the feature's file.
    Each other worker reports a change that it needs, and doesn't edit the file.
-4. **When you finish, get the user's answers.** List every proposed decision in
-   plain words, and the path of every new artwork file. A worker marks the
-   answers, and marks the feature `approved` when none is open. If the user
-   rejects or changes one, the worker also changes the requirement and the code
-   that follow from it, and you repeat the checks.
+4. **When you finish, get the user's answers.** List in plain words every proposed
+   decision, and every requirement that you or a worker added or changed. Leave out
+   a requirement that the user already agreed to and that hasn't changed since.
+   List the path of every new artwork file. A worker records each answer on the
+   decision or file that it is about. It marks the feature `approved` only if the
+   user agreed to all its current requirements, and otherwise `draft`. If the user
+   rejects or changes any of these, the worker also changes the requirement and the
+   code that follow from it, and you repeat the checks.
 
 If you don't have the `manifest` skills, read the feature's Markdown file, the
 features in the folders above it, and their `decisions/` folders. In the brief,

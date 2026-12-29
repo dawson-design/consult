@@ -40,7 +40,9 @@ It works alone. Two other plugins in this marketplace add to it, and
 - **[Manifest](../manifest/README.md):** in a project with a feature tree, the
   orchestrator uses the feature's requirements as its acceptance checks. The
   workers update the tree before the code. At the end you accept or reject the
-  decisions that they proposed and the artwork that they made. The board then has
+  requirements that they or the orchestrator added, the decisions that they proposed,
+  and the artwork that they made. A feature is approved only when you agreed to its
+  current requirements. The board then has
   only the work in progress.
 
 If a project has a feature tree and you don't have Manifest, the orchestrator
