@@ -349,6 +349,10 @@ plus two reference files with 627 more. These parts changed or stayed behind:
 | Look up WCAG and widget patterns online each time | Cut | Adds web requests to every UI task |
 | Keyboard focus details for composite widgets, SVG roles, system color names | Cut | Agents already write these, and native elements avoid most of them |
 
+Until 2026-12-28 the skill allowed cards for "repeated items of one kind", which also
+describes a list. It now says when each one fits: a list to scan, a table to compare
+fields, and cards for items that each need a preview or controls.
+
 #### The `pr-review` skill
 
 The text is in `skills/pr-review/SKILL.md`. Agents write review comments that
