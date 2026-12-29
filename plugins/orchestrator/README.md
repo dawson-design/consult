@@ -156,5 +156,5 @@ the real multiplexer.
 | `hooks/hooks.json` | Prints the board to an orchestrator when its session starts, resumes, or is compacted |
 | `scripts/board.sh` | Finds the board: one Markdown file per repository in `~/.local/state/orchestrator/`, with the goal, decisions, and workers |
 | `scripts/pane.sh`, `scripts/drivers/` | Open, focus, and close worker tabs |
-| `scripts/watch.sh` | Waits until a worker changes state, such as stopping at a permission prompt |
+| `scripts/watch.sh` | Waits until a worker's state changes, or what it waits for, such as a permission prompt |
 | `scripts/test.sh` | Tests the scripts with stub commands. Run it by hand |

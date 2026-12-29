@@ -190,9 +190,11 @@ Leave out secrets. The brief is saved to disk.
   worker stops at a permission prompt. So run
   `"${CLAUDE_PLUGIN_ROOT}/scripts/watch.sh" <id>=<state> ...` with Bash's
   `run_in_background`, listing every worker that is working or blocked with the
-  state it has now. It exits at the first change and starts your next turn. Act
-  on the change, then start it again with the new states. It sees only the
-  workers you listed, so when you start a worker or send one more work, stop the
+  state it has now. If the worker has a `waitingFor`, add its exact text:
+  `'<id>=blocked:permission prompt'`. Without it, the watcher reports the same
+  prompt again at once. It exits at the first change in a state or a `waitingFor`,
+  and starts your next turn. Act on the change, then start it again with the new
+  values. It sees only the workers you listed, so when you start a worker or send one more work, stop the
   watcher with TaskStop and start it with the full list. Run one at a time.
 - An idle notice quotes only the start of the worker's text, so it is never a report
   or an answer. If the worker sent no message, ask it to send the full text with
