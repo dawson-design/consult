@@ -67,13 +67,15 @@ cleaned up.
 
 ## The feature tree
 
-When the project has a `manifestdocs.yaml`, the tree of feature files beside it
-is the record of what lasts: requirements, decisions, and artwork. The board is
-only for live work.
+When the project has a `manifestdocs.yaml`, the files in its folder are the feature
+tree. They store the project's requirements, decisions, and artwork, and stay after
+the goal is finished. The board is only for live work.
 
-If there is no such file, skip this section. You may suggest a tree, once, when
-the project's decisions or artwork are getting lost. Only if the user says yes, a
-worker starts it with `manifest:feature`.
+If there is no such file, skip the rest of this section. If you have the `manifest`
+skills, you may suggest a tree, once, when the project's decisions or artwork are
+getting lost. Only if the user says yes, a worker starts it with `manifest:feature`.
+Without those skills, don't suggest a tree. If the user asks for one, tell them to
+install the Manifest plugin first: `/plugin install manifest@consult`.
 
 1. **Agree the goal from the tree.** Load the feature with `manifest:context`. Its
    requirements are the acceptance checks. Tell the user which will change and
