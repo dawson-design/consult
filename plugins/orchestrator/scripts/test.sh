@@ -13,6 +13,21 @@ stub() {
     chmod +x "$stubs/$1"
 }
 
+# claude_answers JSON...: a claude command that prints the next JSON at each call, and
+# repeats the last one. Up to nine.
+claude_answers() {
+    local number=0 json
+    rm -f "$stubs"/answer.*
+    for json in "$@"; do number=$((number + 1)); echo "$json" > "$stubs/answer.$number"; done
+    cat > "$stubs/claude" <<OUT
+#!/bin/bash
+answers=("$stubs"/answer.*)
+cat "\${answers[0]}"
+[ "\${#answers[@]}" -eq 1 ] || rm "\${answers[0]}"
+OUT
+    chmod +x "$stubs/claude"
+}
+
 pane() { env -u REX_BLOCK -u HERDR_PANE_ID -u TERN_PANE -u TMUX -u TMUX_PANE \
     PATH="$stubs:$PATH" "${vars[@]}" "$here/pane.sh" "$@" 2>&1; }
 
@@ -87,6 +102,27 @@ stub claude '[{"id":"ab","name":"api","state":"blocked","waitingFor":"permission
 check "watch: reports a change" "$(PATH="$stubs:$PATH" "$here/watch.sh" ab=working)" \
     "api (ab): working -> blocked, waiting for permission prompt"
 check "watch: reports a missing worker" "$(PATH="$stubs:$PATH" "$here/watch.sh" cd=working)" "cd (cd): working -> gone"
+
+watch() { PATH="$stubs:$PATH" WATCH_SECONDS=0.1 "$here/watch.sh" "$@" 2>&1; }
+question='[{"id":"ab","name":"api","state":"blocked"}]'
+prompt='[{"id":"ab","name":"api","state":"blocked","waitingFor":"permission prompt"}]'
+other='[{"id":"ab","name":"api","state":"blocked","waitingFor":"a=b: c"}]'
+finished='[{"id":"ab","name":"api","state":"done"}]'
+
+claude_answers "$question" "$prompt" "$finished"
+check "watch: reports a new prompt while the worker stays blocked" "$(watch ab=blocked)" \
+    "api (ab): blocked -> blocked, waiting for permission prompt"
+claude_answers "$prompt" "$prompt" "$question" "$finished"
+check "watch: reports a cleared prompt while the worker stays blocked" "$(watch 'ab=blocked:permission prompt')" \
+    "api (ab): blocked -> blocked, no longer waiting for permission prompt"
+claude_answers "$prompt" "$prompt" "$prompt" "$finished"
+check "watch: an unchanged prompt doesn't end the wait" "$(watch 'ab=blocked:permission prompt')" \
+    "api (ab): blocked -> done"
+claude_answers "$other" "$other" "$prompt" "$finished"
+check "watch: reports a different prompt, and accepts = and : in the text" "$(watch 'ab=blocked:a=b: c')" \
+    "api (ab): blocked -> blocked, waiting for permission prompt"
+check "watch: rejects an empty WAITING_FOR" "$(watch ab=blocked:; echo $?)" $'invalid argument: ab=blocked:\n2'
+check "watch: rejects a missing state" "$(watch 'ab=:permission prompt'; echo $?)" $'invalid argument: ab=:permission prompt\n2'
 
 if [ "$failures" -gt 0 ]; then echo "$failures failed"; exit 1; fi
 echo "all passed"
