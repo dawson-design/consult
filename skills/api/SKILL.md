@@ -20,17 +20,16 @@ Keep an existing API's response and error format.
 
 ## Status codes
 
-Pick by where the failure happens.
-
 - `400` for malformed input; `422` for input breaking a domain rule.
 - `404` over `403` when the response must not show that the resource exists.
-- `502`, `503`, or `504` for a failed dependency, not its status or body.
+- `503` when a dependency is down, `504` on a timeout, `502` for an unusable
+  response. Don't relay its status or body.
 
 ## Behavior
 
 - **Validation, ownership checks, and authorization in route or domain code, not
   middleware.** Authenticate in middleware.
-- **Cursors over page numbers.** Order by a key with a unique tiebreaker, and
+- **Cursors over page numbers.** Order by a key with a unique tiebreaker;
   cap page size. Return `400` for a bad cursor, not the first page. Page numbers
   suit small, static lists.
 - **Idempotency keys for retried writes.** Claim keys atomically, per consumer
@@ -43,8 +42,8 @@ Pick by where the failure happens.
   write and response in one transaction that fails if a response exists. A
   repeat takes over an expired claim and sends the same key, or checks what
   happened if the service accepts none.
-- **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256, and
-  add a stable event ID. Verify received webhooks as the provider documents.
+- **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256; add
+  a stable event ID. Verify received webhooks as the provider documents.
 - **A timeout on every call to another service.** Limit retries to idempotent
   requests with temporary failures, in one layer, with capped, jittered backoff.
 - **Polling, server-sent events, or WebSockets over a streaming platform.**
