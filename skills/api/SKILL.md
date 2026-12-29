@@ -12,7 +12,7 @@ Keep an existing API's response and error format.
 - **Every response in the contract,** errors included. Use the OpenAPI spec, or
   types if the framework generates it or an existing API has none.
 - **Plain JSON for data, Problem Details for errors.** Report all input errors
-  together, by field.
+  by field.
 - **A request ID in every error and its log entry.**
 - **A new version only for a breaking change,** if the user asks for backward
   compatibility. Send `Deprecation` on the old one, and `Sunset` only with the
@@ -32,13 +32,13 @@ Keep an existing API's response and error format.
 - **Idempotency keys for retried writes.** Claim keys atomically, per consumer
   and operation. A repeat gets the stored response, or `422` for a different
   body. During the first request, it waits or gets `409`.
-- **One transaction for a write alone:** the claim, write, and response.
+- **One transaction for a write alone:** claim, write, and response.
 - **A claim, and any write as pending, committed before a call to another
   service.** The claim outlasts any request. Every attempt sends the same
   idempotency key. Then save the result and final response in one transaction.
-  Don't store a temporary failure; expire the claim. When a claim expires, a
-  repeat continues its pending write. Without key support, first check what
-  happened.
+  Don't store temporary failures; expire the claim. When a claim expires, a
+  repeat or scheduled job continues its pending write. Without key support,
+  first check what happened.
 - **A job for a call the response doesn't need,** queued in the write's
   transaction.
 - **Signed webhooks.** Sign the raw body and a timestamp with HMAC-SHA-256; add

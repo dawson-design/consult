@@ -331,7 +331,9 @@ The lines on idempotency, `Sunset`, and webhooks changed on 2026-12-28:
 - **Claims that expire:** a repeat can continue after a crash, with the same
   idempotency key. The claim lasts longer than any request can run, so a slow first
   request and its repeat don't overlap. A temporary failure, such as `503` or `504`,
-  isn't stored, because every later repeat would get it.
+  isn't stored, because every later repeat would get it. If no repeat comes, a
+  scheduled job continues the pending write, because it would otherwise block the seat
+  forever, perhaps after the customer paid.
 - **Calls that the response doesn't need:** these go in a job, queued in the write's
   transaction. That matches the outbox line in `database`.
 - **`Sunset`:** the header needs an end date, so an agent would invent one. The
