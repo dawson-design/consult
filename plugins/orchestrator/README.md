@@ -102,7 +102,8 @@ reports, and their states again, so it also finds a question that it missed:
   and which it couldn't check.
 - It ends with one list. Permission prompts come first, with the tab to answer each
   one in and what it asks for. The questions are numbered, so you can reply "1 yes,
-  2 no".
+  2 no". If the list is empty but a worker's answer is missing, it names that worker,
+  and doesn't say that nothing is open.
 
 The command starts no new work, and only you can start it. In any other session, it
 says that it works only in the orchestrator.
