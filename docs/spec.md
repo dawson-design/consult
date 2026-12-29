@@ -322,11 +322,13 @@ Three lines changed on 2026-12-28:
   wrong for a request that also calls another service, because a retry would repeat
   the call. For that request, the code commits the claim before the call and sends an
   idempotency key saved in the claim. The claim expires, so a repeat after a crash
-  continues with the same key and doesn't get `409` forever. The write and the
-  response come after the call, once per key, so a slow first request and its repeat
-  can't both write. Each key belongs to one consumer and one operation, so two
-  consumers can send the same key. A repeat that arrives during a transaction usually
-  waits for it, so the line allows a wait or a `409`.
+  continues with the same key and doesn't get `409` forever. The code commits only the
+  claim before the call. A row saved there, such as a pending order, would be saved
+  again when a repeat takes over. The transaction after the call fails if a response
+  exists, so a slow first request and its repeat can't both write. Each key belongs to
+  one consumer and one operation, so two consumers can send the same key. A repeat
+  that arrives during a transaction usually waits for it, so the line allows a wait or
+  a `409`. The rule is three lines, in the order of the steps.
 - **`Sunset`:** the header needs an end date, so an agent would invent one. The
   agent now sends it only with a date from the user. A compatible addition gets no
   new version.
