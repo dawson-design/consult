@@ -1,5 +1,6 @@
 #!/bin/bash
-# Checks pane.sh, board.sh, and watch.sh with stub commands. Run by hand: test.sh
+# Checks pane.sh, board.sh, and watch.sh with stub commands, then runs each
+# workers/*.test.sh. Run by hand: test.sh
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -123,6 +124,11 @@ check "watch: reports a different prompt, and accepts = and : in the text" "$(wa
     "api (ab): blocked -> blocked, waiting for permission prompt"
 check "watch: rejects an empty WAITING_FOR" "$(watch ab=blocked:; echo $?)" $'invalid argument: ab=blocked:\n2'
 check "watch: rejects a missing state" "$(watch 'ab=:permission prompt'; echo $?)" $'invalid argument: ab=:permission prompt\n2'
+
+for suite in "$here"/workers/*.test.sh; do
+    echo "--- $(basename "$suite")"
+    "$suite" || failures=$((failures + 1))
+done
 
 if [ "$failures" -gt 0 ]; then echo "$failures failed"; exit 1; fi
 echo "all passed"
