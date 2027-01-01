@@ -42,13 +42,13 @@ Its row in the folder's `index.md`, as in `manifest:assets`:
    ID, with the reference file.
 
 If they differ, stop and tell the user: the approval was for the old file. Don't
-use the new one or edit the reference file to match. If they approve it, record it
-as a replacement.
+use the new one or edit the reference file to match. If they approve it, add it as
+a replacement.
 
 ## Add or replace one
 
 1. Keep the file out of git. In a job contract, set `"commit": false` on it.
-2. After it passes its checks, upload it with `storage.put`, under a name that
+2. After it passes checks, upload it with `storage.put`, under a name that
    isn't in use. Never overwrite or delete a remote file.
 3. Commit its reference file and its row, `in review` until a person answers.
 
