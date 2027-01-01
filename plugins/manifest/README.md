@@ -49,6 +49,7 @@ docs/
         assets/
           index.md               what each file shows, its status, and its source
           dragon-v2.png
+          theme.wav.ref.json     where a file outside the repository is, and its hash
 ```
 
 A new tree goes in its own folder, `docs/features/` unless you name another one.
@@ -68,6 +69,7 @@ They load when the work needs them. You can also name one.
 | `manifest:feature` | Starts a tree. Adds, changes, moves, or retires a feature |
 | `manifest:decision` | Records, accepts, rejects, or replaces a decision |
 | `manifest:assets` | Files artwork and other files, and marks which are approved |
+| `manifest:links` | Uses, adds, or replaces a file in outside storage, and links a feature to its tickets |
 
 An agent marks a decision `accepted` only when a person made or confirmed it. A
 choice that the agent made itself is `proposed`. A feature is `approved` only when
@@ -85,6 +87,44 @@ For artwork, the tree also records:
 | A rule about the look, with your reason | An accepted decision. What you turned down goes under "Rejected" in it |
 | A look that later work must avoid, with nothing chosen instead | A rejected decision |
 | A file that you rejected or didn't pick | Its status, `rejected`. The file stays, and code stops using it |
+
+## Files and tickets outside the repository
+
+The tree is always in git. Its files can be in S3, Google Drive, or any other
+storage. Each one has a small reference file in `assets/`, such as
+`dragon-v2.png.ref.json`, with its address, its type, and its hash or revision ID.
+The `index.md` links the reference file and gives its status.
+
+Before an agent uses a remote file, it compares the file with that hash or revision
+ID. If they differ, it stops and tells you, because you approved the old version. An
+agent never overwrites a remote file. A replacement gets a new name.
+
+A feature's file can also have a `## Tickets` section, with links only. The
+tracker keeps each ticket's status.
+
+To tell agents how to reach your storage and your tracker, commit a
+`.consult/project.json` at the repository's root:
+
+```json
+{
+  "version": 1,
+  "storage": {
+    "default": "s3://acme-design/game",
+    "get": "aws s3 cp <uri> <path>",
+    "put": "aws s3 cp <path> <uri>"
+  },
+  "tracker": {
+    "kind": "jira",
+    "use": "REST API at https://acme.atlassian.net. The token is in JIRA_TOKEN",
+    "create": "A Story under the epic, labelled with the feature's path",
+    "done": "Move it to Review. Never close it"
+  }
+}
+```
+
+Both sections are optional. An agent reads them as instructions, and no script runs
+them. Name the environment variable that has a secret, and never write its value.
+Without them, the agent asks you.
 
 ## The hook
 
@@ -128,7 +168,7 @@ not both, because each loads skills for the same tree. To turn one off, run
 
 | File | Job |
 |---|---|
-| `skills/` | The four skills, each at most 400 words |
+| `skills/` | The five skills, each at most 400 words |
 | `hooks/hooks.json` | Runs `outline.sh` when a session starts, or is cleared or compacted |
 | `scripts/outline.sh` | Finds the tree and prints the outline |
 | `scripts/own-files.awk` | Without git, leaves out the repositories inside the folder |
