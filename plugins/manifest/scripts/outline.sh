@@ -100,7 +100,7 @@ main() {
     [ -n "$trees" ] || trees=$(find_trees "$here" "$top")
     [ -n "$trees" ] || return 0
 
-    echo "This project's feature tree is the source of truth for how the software works, its decisions, and its artwork. Load the manifest:context skill before you plan or change code for a feature, and use manifest:feature, manifest:decision, and manifest:assets to change the tree."
+    echo "This project's feature tree is the source of truth for how the software works, its decisions, and its artwork. Load the manifest:context skill before you plan or change code for a feature, and use manifest:feature, manifest:decision, and manifest:assets to change the tree. Use manifest:links for a .ref.json file or a ticket."
     count=$(echo "$trees" | wc -l | tr -d ' ')
     if [ "$count" -gt "$max_trees" ]; then
         echo "There are $count trees here. These are the first $max_trees. Each has a manifestdocs.yaml."
