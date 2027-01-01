@@ -75,7 +75,7 @@ The rules for planning, checking, and joining work are the same in both. Only th
 
 **One copy of the rules.** They move from `agents/orchestrator.md` to a skill, `skills/lead/SKILL.md`. Two files beside it, `claude-code.md` and `codex.md`, have the steps in the table. The agent file becomes short: it tells the agent to load the skill and its Claude Code file with the Skill tool. Its `skills` field can't do this, because Claude Code ignores that field in a main session. After each compaction, the board's hook prints a line that tells the lead agent to load the skill again. A rule is never written in both host files.
 
-**Codex's sandbox.** By default, Codex's `workspace-write` sandbox has no network and can write only inside the workspace. Worktrees and the board need paths outside it. A job needs more: every process that a command leaves behind in the sandbox dies when that command returns, and a `codex exec` inside the sandbox can't run a command. So the README gives two settings, and never tells the user to turn the sandbox off:
+**Codex's sandbox.** By default, Codex's `workspace-write` sandbox has no network and can write only inside the workspace. Worktrees and the board need paths outside it. A job needs more: a `codex exec` inside the sandbox can't run a command, and on Linux every process that a command leaves behind in the sandbox dies when that command returns. So the README gives two settings, and never tells the user to turn the sandbox off:
 
 - **A permission profile** for the lead agent's own commands. It allows writes to the repository's `.git`, the worktrees' folder, and the board's folder. `.git/hooks` and `.git/config` stay read-only, and the network stays off.
 - **A rule that runs `job.sh` outside the sandbox.** It names that one script. Each Codex worker that `job.sh` starts still has its own sandbox. A Claude Code worker has Claude Code's permissions instead, as it does today.
@@ -91,7 +91,7 @@ The rule is a change from the accepted design, so it needs the maintainer's yes 
   "version": 1,
   "workers": {
     "claude": { "driver": "claude", "capabilities": ["code"], "paid": false },
-    "codex": { "driver": "codex", "capabilities": ["code"], "paid": false },
+    "codex": { "driver": "codex", "capabilities": ["code", "image"], "paid": false },
     "images": {
       "driver": "openai-image",
       "capabilities": ["image"],
@@ -278,6 +278,8 @@ Each worker is one file, `scripts/workers/<driver>.sh`, in the style of `scripts
 
 **`codex`** runs `codex exec --sandbox workspace-write --json` in the worktree, with the brief on standard input. `--output-schema` sets the report's format, and `-o` writes it to `report.json`. The thread ID is in `thread.started`, and the token counts are in `turn.completed`. A fix round uses `codex exec --sandbox workspace-write resume <thread-id>`. Without the flag, the resumed thread can only read. Codex uses its own default model unless the configuration names one.
 
+For an image, the brief names `$imagegen` and the deliverable's path. Codex makes the image with the user's ChatGPT plan, saves it under `$CODEX_HOME/generated_images/`, and copies it into the worktree. It needs no API key. The image counts toward the plan's usage limits, so this worker isn't `paid`.
+
 The exit code is 1 after `turn.failed`. It is 0 when Codex refused a command, and that command's `command_execution` item has the status `failed` and no exit code. The driver reads the log for both. It doesn't treat an existing `report.json` as success, because a failed turn leaves an empty one.
 
 **`claude`** runs `claude -p --output-format json` in the worktree, with the brief on standard input. The session ID and the cost are in its output. A fix round adds `--resume <session-id>`. Nobody can answer a permission prompt in this mode, so a refused step is in the output's `permission_denials`. The exit code is still 0 and `is_error` is false, so the driver reads that list.
@@ -375,19 +377,22 @@ Use a throwaway repository, and delete it afterwards. Ask the maintainer before 
 
 ### Package 0: answers
 
-Tested on 2027-01-01 on Linux, with Codex 0.180.0 and Claude Code 2.1.358. The machine had no login for either, so both real command-line tools ran against a local stand-in for the model that returned fixed replies. This shows what the tools do with a reply. It doesn't show what a real model does, or what OpenAI's service returns. Nothing ran on macOS.
+Tested on 2027-01-01 with Codex 0.180.0 and Claude Code 2.1.358, on Linux and on macOS 26.6 (arm64).
+
+- **Linux:** the machine had no login for either tool, so both ran against a local stand-in for the model that returned fixed replies. This shows what the tools do with a reply, and not what a real model does.
+- **macOS:** the Codex lead agent used a stand-in too. The image test used a real Codex sign-in, and the Claude Code lead agent was a real interactive session. Questions 2, 8, and 9 were tested only on Linux.
 
 | # | Answer | Source |
 |---|---|---|
-| 1 | No. Git can't create `index.lock`, because the sandbox makes the worktree's git folder read-only. The main checkout's `.git` is read-only too. `job.sh` makes the commit, as designed | Tested |
-| 2 | `codex exec` refuses the command at once and continues. The exit code is 0 if the turn completes, and 1 after `turn.failed`. Files from before the failure stay in the worktree | Tested |
-| 3 | Open. Codex has a built-in image tool that uses `gpt-image-2` and counts toward the plan's usage limits. Its bundled skill says that it needs no API key and saves under `$CODEX_HOME/generated_images/`, so the agent must copy the file into the worktree. With a fake API key, `codex exec` didn't offer the tool to the model | Documentation, and one test |
+| 1 | No. Git can't create `index.lock`, because the sandbox makes the worktree's git folder read-only. On Linux, the main checkout's `.git` was read-only too. `job.sh` makes the commit, as designed | Tested on both |
+| 2 | `codex exec` refuses the command at once and continues. The exit code is 0 if the turn completes, and 1 after `turn.failed`. Files from before the failure stay in the worktree | Tested on Linux |
+| 3 | Yes, when Codex is signed in with a ChatGPT plan. With a prompt that named `$imagegen`, `codex exec --sandbox workspace-write` made one image and copied it to the path in the worktree. It used no API key. So `codex` gets the `image` capability. On Linux with a fake API key, `codex exec` didn't offer the image tool to the model | One run on macOS. The plan's limits are from the documentation |
 | 4 | Probably yes to both. OpenAI's model page lists `gpt-image-2.6-sunburst` as the latest, and the API reference has `usage` with input, output, and total tokens. The reference marks `usage` as optional, so the driver must accept a reply without it | Documentation |
-| 5 | In Claude Code, yes, after a `claude -p` session ended. In Codex, only outside the sandbox and in its own process group. Inside the sandbox the job died when the command returned, before the session closed | Tested, except closing an interactive session |
-| 6 | The profile and the rule below | Tested |
-| 7 | No. The inner `codex exec` starts if it can write to `$CODEX_HOME` and use the network, but each command it runs fails with "error building bubblewrap command". It works when the rule runs the outer script outside the sandbox, and the inner sandbox still blocks writes outside its worktree | Tested |
-| 8 | Codex loads the skills as `orchestrator:<name>`. It runs the session hook only after the user trusts it, and otherwise skips it with no message in `codex exec`. The hook also runs after compaction. Its input has `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `model`, `permission_mode`, and `source`. It has no `agent_type`, so `board.sh` prints nothing today | Tested, with a flag that skips the trust step |
-| 9 | Not with the `skills` field: a main session ignores it. The Skill tool works, and so does `/orchestrator:lead` as the first prompt. The text is still there after compaction in the same process. It is gone if the session was closed and resumed before the compaction. So the hook prints the line | Tested |
+| 5 | Yes in both hosts, when `job.sh` runs outside Codex's sandbox and the job has its own process group. On macOS, the job finished after the terminal of an interactive lead agent was closed, in each host. Inside the sandbox, the job always died on Linux when the command returned. On macOS, a process in its own session survived, and one started with only `nohup` didn't | Tested on both. Closing an interactive session was tested only on macOS |
+| 6 | The profile and the rule below | Tested on both |
+| 7 | No. The inner `codex exec` starts if it can write to `$CODEX_HOME` and use the network, but each command it runs fails. The error is "error building bubblewrap command" on Linux, and "sandbox_apply: Operation not permitted" on macOS. It works when the rule runs the outer script outside the sandbox, and the inner sandbox still blocks writes outside its worktree | Tested on both |
+| 8 | Codex loads the skills as `orchestrator:<name>`. It runs the session hook only after the user trusts it, and otherwise skips it with no message in `codex exec`. The hook also runs after compaction. Its input has `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `model`, `permission_mode`, and `source`. It has no `agent_type`, so `board.sh` prints nothing today | Tested on Linux, with a flag that skips the trust step |
+| 9 | Not with the `skills` field: a main session ignores it. The Skill tool works, and so does `/orchestrator:lead` as the first prompt. The text is still there after compaction in the same process. It is gone if the session was closed and resumed before the compaction. So the hook prints the line | Tested on Linux |
 
 **The settings for question 6.** The profile goes in `~/.codex/lead.config.toml`, and `codex -p lead` loads it. The two folders are examples:
 
@@ -419,14 +424,10 @@ prefix_rule(
 - With both, a lead agent added a worktree, committed in it, merged it, removed it, wrote the board, and started a job that used the network and continued after the session ended.
 - From the documentation: Codex ignores the profile if `--sandbox` is passed or `sandbox_mode` is set in any loaded configuration file.
 - The older setting, `writable_roots` with `.git` in it, also allows worktrees. It leaves `.git/hooks` and `.git/config` writable, so an agent could add a hook that runs later outside the sandbox.
+- The rule goes in the home folder. Codex ignores a rule in the repository's `.codex/rules/` until the user trusts the project, so `job.sh` then runs inside the sandbox, and the job fails.
 - The rule matches the start of the command exactly. The lead agent runs `job.sh` by its full path. Joined with `&&` to a command that has no rule, it ran inside the sandbox.
 
-**What is still needed:**
-
-- **Question 3:** a machine where Codex is signed in with a ChatGPT plan. Run `codex exec --sandbox workspace-write` with a prompt that names `$imagegen` and a path in the worktree, then check that the file is there.
-- **Question 4:** an OpenAI API key and the maintainer's yes to one paid call. The organization may also need OpenAI's verification for image models.
-- **Questions 5 to 7 on macOS:** Codex uses a different sandbox there. Run a job with the two settings, and check that it continues after Codex closes.
-- **Question 5:** close an interactive session, in each host, while a job runs.
+**What is still needed:** for question 4, an OpenAI API key and the maintainer's yes to one paid call. The organization may also need OpenAI's verification for image models.
 
 ### Package 1: done when
 
