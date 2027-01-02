@@ -27,6 +27,7 @@ The maintainer decided these on 2027-01-01:
 - **Any ticket tracker, with no connectors.** Agents use `gh` or the tracker's API. An adapter contract may come later.
 - **The project's settings are in `.consult/project.json`,** committed to each project.
 - **The default for paid calls is to ask once for each goal.** A team can change it.
+- **Under Codex, `job.sh` runs outside Codex's sandbox.** The user adds one rule that names only that script. Decided after package 0 showed that a job can't run inside the sandbox.
 
 The maintainer accepted the design below on the same day. If package 0 shows that a part doesn't work, change this RFC and ask the maintainer before building that part.
 
@@ -80,7 +81,7 @@ The rules for planning, checking, and joining work are the same in both. Only th
 - **A permission profile** for the lead agent's own commands. It allows writes to the repository's `.git`, the worktrees' folder, and the board's folder. `.git/hooks` and `.git/config` stay read-only, and the network stays off.
 - **A rule that runs `job.sh` outside the sandbox.** It names that one script. Each Codex worker that `job.sh` starts still has its own sandbox. A Claude Code worker has Claude Code's permissions instead, as it does today.
 
-The rule is a change from the accepted design, so it needs the maintainer's yes before package 6. "Package 0: answers" has the text of both settings.
+"Package 0: answers" has the text of both settings.
 
 ### Project configuration
 
